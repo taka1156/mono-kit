@@ -82,12 +82,6 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 [data-isolate] .stage{padding:16px}
 
 /* stylelint-enable */
-/* ===== 表（まだ Web Component にしていない。値を持たず、変数だけ参照） ===== */
-.c-table{width:min(100%,560px);border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;font-size:var(--text-sm)}
-.c-table th{text-align:left;font:700 var(--text-xs) var(--mono);color:var(--fg-2);background:var(--chip);padding:var(--space-3) var(--space-4)}
-.c-table td{padding:var(--space-3) var(--space-4);border-top:1px solid var(--line)}
-.c-table.striped tr:nth-child(even) td{background:color-mix(in srgb,var(--chip) 50%,transparent)}
-.c-table tr:hover td{background:var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -174,7 +168,7 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
 <span class="k">export default</span> app</mk-code>`},
  {id:'table',name:'Table',desc:'表。行にカーソルを乗せるとアクセントの薄色。',
   c:[['style','seg',['plain','striped']]],
-  r:p=>`<table class="c-table ${p.style==='striped'?'striped':''}"><thead><tr><th>サービス</th><th>無料枠</th><th>状態</th></tr></thead><tbody>${[['Workers','10万 req/日','ok'],['D1','5GB','ok'],['R2','10GB','warn'],['KV','1GB','ok']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><mk-pill level="${r[2]}">${r[2]==='ok'?'余裕':'注意'}</mk-pill></td></tr>`).join('')}</tbody></table>`},
+  r:p=>`<mk-table variant="${p.style}"><table><thead><tr><th>サービス</th><th>無料枠</th><th>状態</th></tr></thead><tbody>${[['Workers','10万 req/日','ok'],['D1','5GB','ok'],['R2','10GB','warn'],['KV','1GB','ok']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><mk-pill level="${r[2]}">${r[2]==='ok'?'余裕':'注意'}</mk-pill></td></tr>`).join('')}</tbody></table></mk-table>`},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},

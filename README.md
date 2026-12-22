@@ -73,7 +73,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
-| Table | not a component yet (`c-table` class in `src/index.html`) |
+| Table | `mk-table` (wraps a table element) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |

@@ -73,7 +73,7 @@
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
-| Table | まだ部品になっていない（`src/index.html` の `c-table` クラス） |
+| Table | `mk-table`（table 要素を包む） |
 | Input | `mk-field` の中の `mk-input` |
 | Textarea | `mk-field` の中の `mk-textarea` |
 | Select | `mk-field` の中の `mk-select` |

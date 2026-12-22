@@ -23,3 +23,4 @@ import './mk-checkbox/mk-checkbox';
 import './mk-radio/mk-radio';
 import './mk-radio-group/mk-radio-group';
 import './mk-switch/mk-switch';
+import './mk-table/mk-table';
