@@ -8,7 +8,7 @@ for (const theme of ['light', 'dark'] as const) {
   for (const c of cases) {
     test(`${c.name} (${theme})`, async ({ page }) => {
       const q = new URLSearchParams({ component: c.component, ...c.params, theme, accent: 'cyan', isolate: '1' });
-      await page.goto(`${catalog}?${q}`);
+      await page.goto(`${catalog}?${q}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('#canvas')).toHaveScreenshot(`${c.name}-${theme}.png`);
     });
