@@ -29,8 +29,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font);overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 部品が中で使うネイティブの入力欄は部品側で整えるので、ここではカタログの枠の入力欄だけにかける */
+button,.ctl select,.ctl input{font:inherit;color:inherit}
+:focus-visible:not(#canvas :is(input,select,textarea)){outline:2px solid var(--accent);outline-offset:2px}
 
 /* ===== カタログの枠 ===== */
 .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
@@ -81,128 +82,19 @@ button,select,input{font:inherit;color:inherit}
 [data-isolate] .stage{padding:16px}
 
 /* stylelint-enable */
-/* ===== 部品（値を持たず、変数だけ参照） ===== */
-.c-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:40px;padding:0 var(--space-5);border-radius:var(--radius-sm);
- border:1px solid transparent;cursor:pointer;font-weight:700;transition:background .15s,color .15s,border-color .15s}
-.c-btn.primary{background:var(--accent);color:var(--on-accent)}
-.c-btn.primary:hover{background:color-mix(in srgb,var(--accent) 85%,var(--fg))}
-.c-btn.secondary{background:var(--surface);border-color:var(--line);color:var(--fg)}
-.c-btn.secondary:hover{border-color:var(--accent);color:var(--accent)}
-.c-btn.ghost{background:none;color:var(--accent)}.c-btn.ghost:hover{background:var(--accent-soft)}
-.c-btn.danger{background:var(--ng);color:var(--on-ng)}
-.c-btn.sm{min-height:32px;padding:0 var(--space-3);font-size:var(--text-sm)}.c-btn.lg{min-height:48px;padding:0 var(--space-6);font-size:var(--text-md)}
-.c-btn:disabled{opacity:.45;cursor:not-allowed}
-.c-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.c-link:hover{text-decoration-thickness:2px}
-.c-h{margin:0;line-height:1.2;color:var(--fg)}
-.c-h.accent{color:var(--accent);font-family:var(--mono);letter-spacing:.08em}
-.c-h.bar{padding-left:var(--space-4);border-left:4px solid var(--accent)}
-.c-h.under{padding-bottom:var(--space-2);border-bottom:2px solid var(--accent)}
-.c-text{margin:0;max-width:60ch}.c-text.muted{color:var(--fg-2)}.c-text strong{color:var(--accent)}
-.c-pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:700;
- background:color-mix(in srgb,var(--pc) 14%,transparent);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 35%,transparent)}
-.c-pill::before{content:"";width:7px;height:7px;border-radius:var(--radius-full);background:currentColor}
-.c-pill.ok{--pc:var(--ok)}.c-pill.warn{--pc:var(--warn)}.c-pill.danger{--pc:var(--ng)}.c-pill.muted{--pc:var(--fg-2)}.c-pill.accent{--pc:var(--accent)}
-.c-tag{display:inline-block;padding:var(--space-1) var(--space-3);border-radius:var(--radius-sm);background:var(--chip);color:var(--fg-2);font:500 var(--text-xs) var(--mono)}
-.c-tag.on{background:var(--accent-soft);color:var(--accent)}
-.c-callout{max-width:560px;padding:var(--space-4) var(--space-5);border-radius:var(--radius-md);border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);
- background:color-mix(in srgb,var(--cc) 8%,var(--surface))}
-.c-callout b{display:block;color:var(--cc);margin-bottom:var(--space-1)}
-.c-callout.point{--cc:var(--accent)}.c-callout.info{--cc:var(--fg-2)}.c-callout.warn{--cc:var(--warn)}.c-callout.danger{--cc:var(--ng)}
-.c-panel{width:min(100%,340px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
-.c-panel>header{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);font-weight:700}
-.c-panel.accent>header{border-top:3px solid var(--accent)}
-.c-panel>div{padding:var(--space-4);display:grid;gap:var(--space-4)}
-.c-tabs{display:inline-flex;gap:var(--space-1);padding:var(--space-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
-.c-tabs button{min-height:36px;padding:0 var(--space-4);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;color:var(--fg-2);font:600 var(--text-sm) var(--mono)}
-.c-tabs button:hover{color:var(--accent)}
-.c-tabs button[aria-selected=true]{background:var(--chip);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
-.c-tabs.pill button[aria-selected=true]{background:var(--accent);color:var(--on-accent);box-shadow:none}
-.c-meter{width:min(100%,360px);display:grid;gap:var(--space-2)}
-.c-meter .top{display:flex;justify-content:space-between;font-size:var(--text-sm)}
-.c-meter .top span:last-child{font-family:var(--mono);color:var(--fg-2)}
-.c-meter .track{height:10px;border-radius:var(--radius-full);background:var(--chip);overflow:hidden}
-.c-meter .fill{height:100%;border-radius:inherit;background:var(--mc,var(--accent));transition:width .3s}
-.c-meter .legend{font-size:var(--text-xs);color:var(--fg-2)}
-.c-card{display:flex;width:min(100%,480px);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .15s}
-.c-card:hover{border-color:var(--accent)}
-.c-card .tx{flex:1;padding:var(--space-4) var(--space-4);display:grid;gap:var(--space-2)}
-.c-card .t{font-weight:700;line-height:1.4}.c-card .d{font-size:var(--text-sm);color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.c-card .u{font:500 var(--text-xs) var(--mono);color:var(--accent)}
-.c-card .img{flex:0 0 120px;background:linear-gradient(135deg,var(--accent-soft),var(--chip));display:grid;place-items:center;color:var(--accent);font:700 var(--text-lg) var(--mono)}
-.c-card.vert{flex-direction:column}.c-card.vert .img{flex-basis:140px}
-.c-feed{width:min(100%,560px);list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
-.c-feed li{display:grid;gap:var(--space-1);padding:var(--space-3) var(--space-4);border-top:1px solid var(--line)}
-.c-feed li:first-child{border-top:0}
-.c-feed li:hover{background:var(--chip)}
-.c-feed a{color:var(--fg);font-weight:500;text-decoration:none}.c-feed a:hover{color:var(--accent)}
-.c-feed .meta{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);align-items:center;font-size:var(--text-xs);color:var(--fg-2)}
-.c-feed .src{color:var(--accent);font-family:var(--mono)}
-.c-nav{display:flex;flex-wrap:wrap;gap:var(--space-1);padding:var(--space-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
-.c-nav a{display:inline-flex;align-items:center;gap:var(--space-2);min-height:36px;padding:0 var(--space-4);border-radius:var(--radius-sm);color:var(--fg-2);text-decoration:none;font:600 var(--text-xs) var(--mono)}
-.c-nav a:hover{color:var(--accent)}
-.c-nav a[aria-current=page]{background:var(--chip);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
-.c-nav.vertical{flex-direction:column;width:200px}
-.c-spin{width:var(--s,32px);height:var(--s,32px);border-radius:var(--radius-full);border:3px solid var(--chip);border-top-color:var(--accent);animation:sp .8s linear infinite}
-.c-dots{display:inline-flex;gap:var(--space-2)}.c-dots i{width:8px;height:8px;border-radius:var(--radius-full);background:var(--accent);animation:dt 1s ease-in-out infinite}
-.c-dots i:nth-child(2){animation-delay:.15s}.c-dots i:nth-child(3){animation-delay:.3s}
-.c-skel{width:min(100%,360px);display:grid;gap:var(--space-3)}.c-skel i{display:block;height:12px;border-radius:var(--radius-sm);background:linear-gradient(90deg,var(--chip),var(--line),var(--chip));background-size:200% 100%;animation:sk 1.2s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}@keyframes dt{50%{opacity:.3;transform:translateY(-3px)}}@keyframes sk{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.c-spin,.c-dots i,.c-skel i{animation:none}}
-.c-toggle{width:40px;height:40px;border-radius:var(--radius-full);border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--fg)}
-.c-toggle:hover{border-color:var(--accent);color:var(--accent)}
-.c-code{width:min(100%,560px);border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);background:var(--chip)}
-.c-code header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--line);font:500 var(--text-xs) var(--mono);color:var(--fg-2)}
-.c-code pre{margin:0;padding:var(--space-4) var(--space-4);font:var(--text-sm)/1.6 var(--mono)}
-.c-code .k{color:var(--accent)}.c-code .s{color:var(--ok)}.c-code .m{color:var(--fg-2)}
+/* ===== 表（まだ Web Component にしていない。値を持たず、変数だけ参照） ===== */
 .c-table{width:min(100%,560px);border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;font-size:var(--text-sm)}
 .c-table th{text-align:left;font:700 var(--text-xs) var(--mono);color:var(--fg-2);background:var(--chip);padding:var(--space-3) var(--space-4)}
 .c-table td{padding:var(--space-3) var(--space-4);border-top:1px solid var(--line)}
 .c-table.striped tr:nth-child(even) td{background:color-mix(in srgb,var(--chip) 50%,transparent)}
 .c-table tr:hover td{background:var(--accent-soft)}
-.c-input{display:grid;gap:var(--space-2);width:min(100%,320px)}
-.c-input label{font-size:var(--text-sm);color:var(--fg-2)}
-.c-input input{min-height:44px;padding:0 var(--space-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:var(--text-md)}
-.c-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.c-input.error input{border-color:var(--ng)}.c-input .hint{font-size:var(--text-xs);color:var(--fg-2)}.c-input.error .hint{color:var(--ng)}
-.c-input textarea,.c-input select{min-height:44px;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-sm);background-color:var(--surface);font-size:var(--text-md);color:var(--fg)}
-.c-input textarea{min-height:96px;resize:vertical;line-height:1.6}
-.c-input select{padding:0 calc(var(--space-6) + var(--space-4)) 0 var(--space-4);appearance:none;cursor:pointer;
- background-image:linear-gradient(45deg,transparent 50%,var(--fg-2) 50%),linear-gradient(135deg,var(--fg-2) 50%,transparent 50%);
- background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-.c-input textarea:focus,.c-input select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.c-input.error textarea,.c-input.error select{border-color:var(--ng)}
-.c-input :disabled{opacity:.45;cursor:not-allowed}
-.c-check,.c-switch{position:relative;display:inline-flex;align-items:center;gap:var(--space-3);min-height:36px;cursor:pointer;color:var(--fg)}
-.c-check input,.c-switch input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
-.c-check .box{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);transition:background .15s,border-color .15s}
-.c-check .box::after{content:"";width:10px;height:6px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:translateY(-1px) rotate(-45deg);opacity:0}
-.c-check.radio .box{border-radius:var(--radius-full)}
-.c-check.radio .box::after{width:8px;height:8px;border:0;border-radius:var(--radius-full);background:var(--on-accent);transform:none}
-.c-check:hover .box{border-color:var(--accent)}
-.c-check input:checked+.box{background:var(--accent);border-color:var(--accent)}
-.c-check input:checked+.box::after{opacity:1}
-.c-check input:focus-visible+.box,.c-switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
-.c-check:has(input:disabled),.c-switch:has(input:disabled){opacity:.45;cursor:not-allowed}
-.c-radios{display:grid;gap:var(--space-1);margin:0;padding:0;border:0}
-.c-radios legend{padding:0;margin-bottom:var(--space-2);font-size:var(--text-sm);color:var(--fg-2)}
-.c-radios.row{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}.c-radios.row legend{flex:1 1 100%}
-.c-switch .track{position:relative;flex:0 0 40px;width:40px;height:24px;border-radius:var(--radius-full);border:1px solid var(--line);background:var(--chip);transition:background .15s,border-color .15s}
-.c-switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:var(--radius-full);background:var(--fg-2);transition:transform .15s,background .15s}
-.c-switch:hover .track{border-color:var(--accent)}
-.c-switch input:checked+.track{background:var(--accent);border-color:var(--accent)}
-.c-switch input:checked+.track::after{background:var(--on-accent);transform:translateX(16px)}
-@media(prefers-reduced-motion:reduce){.c-check .box,.c-switch .track,.c-switch .track::after{transition:none}}
-@media(max-width:600px){.c-card{flex-direction:column}.c-card .img{flex-basis:100px}}
 </style>
 </head>
 <body>
 <div class="bar">
   <h1>COMPONENTS</h1>
   <div class="tools">
-    <div class="c-tabs" role="tablist" aria-label="表示モード" id="mode">
-      <button role="tab" data-m="">自動</button><button role="tab" data-m="light">ライト</button><button role="tab" data-m="dark">ダーク</button>
-    </div>
+    <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
     <div class="swatches" id="sw" aria-label="アクセント色"></div>
   </div>
 </div>
@@ -223,91 +115,89 @@ button,select,input{font:inherit;color:inherit}
   </main>
   <aside class="panel" aria-label="操作"><h2>操作</h2><div id="ctls"></div></aside>
 </div>
-<script>
+<script type="module">
+import './components/index.ts';
 {
 const ACCENTS=[['cyan','シアン','#00d4ff','#0077b6'],['mint','ミント','#3ddc97','#0f7a50'],['amber','アンバー','#ffb454','#a15c00'],['lavender','ラベンダー','#b392f0','#6f42c1'],['sky','スカイ','#79c0ff','#0969da'],['coral','コーラル','#ff7b72','#c0362c'],['pink','ピンク','#ff79c6','#b5307a'],['lime','ライム','#c3e88d','#4d7a12']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sun='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const moon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const S=[
  {id:'button',name:'Button',desc:'操作のボタン。primary はアクセントの塗り、その上の文字は on-accent。',
   c:[['variant','seg',['primary','secondary','ghost','danger']],['size','seg',['sm','md','lg']],['label','text','保存する'],['disabled','seg',['off','on']]],
-  r:p=>`<button class="c-btn ${p.variant} ${p.size==='md'?'':p.size}"${p.disabled==='on'?' disabled':''}>${esc(p.label)}</button>`},
+  r:p=>`<mk-button variant="${p.variant}" size="${p.size}"${p.disabled==='on'?' disabled':''}>${esc(p.label)}</mk-button>`},
  {id:'link',name:'Link',desc:'本文中のリンク。色はアクセントの文字用。',
   c:[['text','text','Cloudflare Workers の制限']],
-  r:p=>`<p class="c-text">詳しくは <a class="c-link" href="#">${esc(p.text)}</a> を見てください。</p>`},
+  r:p=>`<mk-text>詳しくは <mk-link href="#">${esc(p.text)}</mk-link> を見てください。</mk-text>`},
  {id:'heading',name:'Heading',desc:'見出し。アクセントを使うのは装飾の線か文字のどちらか一方。',
   c:[['level','seg',['h1','h2','h3']],['style','seg',['plain','accent','bar','under']],['text','text','D1 と KV の使い分け']],
-  r:p=>`<${p.level} class="c-h ${p.style}" style="font-size:${({h1:'2rem',h2:'1.5rem',h3:'1.15rem'})[p.level]}">${esc(p.text)}</${p.level}>`},
+  r:p=>`<mk-heading variant="${p.style}"><${p.level} style="font-size:${({h1:'2rem',h2:'1.5rem',h3:'1.15rem'})[p.level]}">${esc(p.text)}</${p.level}></mk-heading>`},
  {id:'text',name:'Text',desc:'本文と補助テキスト。強調はアクセント。',
   c:[['tone','seg',['default','muted']]],
-  r:p=>`<p class="c-text ${p.tone==='muted'?'muted':''}">Workers の無料枠は 1 日 <strong>10 万リクエスト</strong>です。超えるとその日はエラーを返すので、通知を早めに出しておくと安心です。</p>`},
+  r:p=>`<mk-text${p.tone==='muted'?' tone="muted"':''}>Workers の無料枠は 1 日 <strong>10 万リクエスト</strong>です。超えるとその日はエラーを返すので、通知を早めに出しておくと安心です。</mk-text>`},
  {id:'pill',name:'Status pill',desc:'状態の表示。状態色だけはアクセントと別枠（区別のため）。',
   c:[['level','seg',['ok','warn','danger','muted','accent']],['label','text','有効']],
-  r:p=>`<span class="c-pill ${p.level}">${esc(p.label)}</span>`},
+  r:p=>`<mk-pill level="${p.level}">${esc(p.label)}</mk-pill>`},
  {id:'tag',name:'Tag',desc:'記事やフィードのタグ。選択中だけアクセント。',
   c:[['selected','seg',['off','on']]],
-  r:p=>['workers','d1','r2','hono'].map((t,i)=>`<span class="c-tag${p.selected==='on'&&i===0?' on':''}">#${t}</span>`).join(' ')},
+  r:p=>['workers','d1','r2','hono'].map((t,i)=>`<mk-tag${p.selected==='on'&&i===0?' selected':''}>#${t}</mk-tag>`).join(' ')},
  {id:'callout',name:'Callout',desc:'注意書き。point はアクセント、warn / danger は状態色。',
   c:[['kind','seg',['point','info','warn','danger']],['title','text','ポイント']],
-  r:p=>`<div class="c-callout ${p.kind}"><b>${esc(p.title)}</b>KV は書き込みが反映されるまで最大 60 秒かかります。読み直しが必要な処理は D1 を使います。</div>`},
+  r:p=>`<mk-callout kind="${p.kind}"><span slot="title">${esc(p.title)}</span>KV は書き込みが反映されるまで最大 60 秒かかります。読み直しが必要な処理は D1 を使います。</mk-callout>`},
  {id:'panel',name:'Panel',desc:'見出し付きの枠。ダッシュボードの区画などに使う。',
   c:[['style','seg',['plain','accent']],['title','text','Workers']],
-  r:p=>`<section class="c-panel ${p.style}"><header>${esc(p.title)}<span class="c-pill ok">正常</span></header><div>${meter({label:'リクエスト',value:62,max:100,unit:'k',tone:'auto'})}${meter({label:'CPU 時間',value:91,max:100,unit:'%',tone:'auto'})}</div></section>`,wide:false},
+  r:p=>`<mk-panel variant="${p.style}"><span slot="header">${esc(p.title)}</span><mk-pill slot="header" level="ok">正常</mk-pill>${meter({label:'リクエスト',value:62,max:100,unit:'k',tone:'auto'})}${meter({label:'CPU 時間',value:91,max:100,unit:'%',tone:'auto'})}</mk-panel>`,wide:false},
  {id:'tabs',name:'Tabs',desc:'切り替えタブ。',
   c:[['style','seg',['line','pill']],['count','seg',['2','3','4']]],
-  r:p=>`<div class="c-tabs ${p.style==='pill'?'pill':''}" role="tablist">${['GitHub','Cloudflare','PR','設定'].slice(0,+p.count).map((t,i)=>`<button role="tab" aria-selected="${i===0}">${t}</button>`).join('')}</div>`},
+  r:p=>`<mk-tabs variant="${p.style}">${['GitHub','Cloudflare','PR','設定'].slice(0,+p.count).map((t,i)=>`<mk-tab${i===0?' selected':''}>${t}</mk-tab>`).join('')}</mk-tabs>`},
  {id:'meter',name:'Meter',desc:'使用量のバー。auto は 80% 以上で warn、95% 以上で danger。',
   c:[['label','text','Codespaces 使用時間'],['value','number',42],['max','number',60],['unit','text','h'],['tone','seg',['auto','accent']]],
   r:p=>meter(p)},
  {id:'linkcard',name:'Link card',desc:'OGP 風のリンクカード。画像はサンプルの代わり。',
   c:[['layout','seg',['row','vert']],['title','text','サンプル記事のタイトル'],['domain','text','example.com']],
-  r:p=>`<a class="c-card ${p.layout==='vert'?'vert':''}" href="#"><span class="img">OGP</span><span class="tx"><span class="t">${esc(p.title)}</span><span class="d">リンク先ページの説明文が入ります。長いときは 2 行で切ります。</span><span class="u">${esc(p.domain)}</span></span></a>`},
+  r:p=>`<mk-link-card href="#" layout="${p.layout}"><span slot="image">OGP</span>${esc(p.title)}<span slot="description">リンク先ページの説明文が入ります。長いときは 2 行で切ります。</span><span slot="url">${esc(p.domain)}</span></mk-link-card>`},
  {id:'feed',name:'Feed list',desc:'記事やお知らせのフィード一覧。',
   c:[['count','seg',['3','5']],['tags','seg',['on','off']]],
-  r:p=>`<ul class="c-feed">${FEED.slice(0,+p.count).map(f=>`<li><a href="#">${esc(f[0])}</a><span class="meta"><span class="src">${esc(f[1])}</span><span>${esc(f[2])}</span>${p.tags==='on'?f[3].map(t=>`<span class="c-tag">#${esc(t)}</span>`).join(''):''}</span></li>`).join('')}</ul>`},
+  r:p=>`<mk-feed>${FEED.slice(0,+p.count).map(f=>`<mk-feed-item href="#">${esc(f[0])}<span slot="source">${esc(f[1])}</span><span slot="date">${esc(f[2])}</span>${p.tags==='on'?f[3].map(t=>`<mk-tag slot="tags">#${esc(t)}</mk-tag>`).join(''):''}</mk-feed-item>`).join('')}</mk-feed>`},
  {id:'nav',name:'Nav',desc:'サイト内ナビ。今いるページだけアクセント。',
   c:[['direction','seg',['row','vertical']],['current','seg',['一覧','クイズ','設定']]],
-  r:p=>`<nav class="c-nav ${p.direction==='vertical'?'vertical':''}">${['一覧','クイズ','ロードマップ','設定'].map(t=>`<a href="#"${t===p.current?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`},
+  r:p=>`<mk-nav direction="${p.direction}">${['一覧','クイズ','ロードマップ','設定'].map(t=>`<a href="#"${t===p.current?' aria-current="page"':''}>${t}</a>`).join('')}</mk-nav>`},
  {id:'loading',name:'Loading',desc:'読み込み中の表示。動きは「動きを減らす」設定で止まる。',
   c:[['kind','seg',['spinner','dots','skeleton']],['size','seg',['24','32','48']]],
-  r:p=>p.kind==='spinner'?`<div class="c-spin" style="--s:${p.size}px" role="status" aria-label="読み込み中"></div>`:p.kind==='dots'?`<span class="c-dots" role="status" aria-label="読み込み中"><i></i><i></i><i></i></span>`:`<div class="c-skel" aria-hidden="true"><i style="width:60%"></i><i></i><i style="width:80%"></i></div>`},
+  r:p=>`<mk-loading kind="${p.kind}" size="${p.size}" label="読み込み中"></mk-loading>`},
  {id:'toggle',name:'Theme toggle',desc:'ダーク/ライトの切り替えボタン。押すとこのページも切り替わる。',
   c:[],
-  r:()=>`<button class="c-toggle" type="button" id="demo-toggle" aria-label="表示モードを切り替える">${isDark()?sun:moon}</button>`},
+  r:()=>`<mk-theme-toggle id="demo-toggle" theme="${isDark()?'dark':'light'}" label="表示モードを切り替える"></mk-theme-toggle>`},
  {id:'code',name:'Code block',desc:'コードブロック。キーワードはアクセント、文字列は ok 色。',
   c:[['header','seg',['on','off']]],
-  r:p=>`<div class="c-code">${p.header==='on'?'<header><span>src/index.ts</span><button class="copy" type="button">コピー</button></header>':''}<pre><span class="k">import</span> { Hono } <span class="k">from</span> <span class="s">'hono'</span>
+  r:p=>`<mk-code>${p.header==='on'?'<span slot="header">src/index.ts</span><button slot="header" class="copy" type="button">コピー</button>':''}<span class="k">import</span> { Hono } <span class="k">from</span> <span class="s">'hono'</span>
 <span class="k">const</span> app = <span class="k">new</span> Hono()
 app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>)) <span class="m">// ヘルスチェック</span>
-<span class="k">export default</span> app</pre></div>`},
+<span class="k">export default</span> app</mk-code>`},
  {id:'table',name:'Table',desc:'表。行にカーソルを乗せるとアクセントの薄色。',
   c:[['style','seg',['plain','striped']]],
-  r:p=>`<table class="c-table ${p.style==='striped'?'striped':''}"><thead><tr><th>サービス</th><th>無料枠</th><th>状態</th></tr></thead><tbody>${[['Workers','10万 req/日','ok'],['D1','5GB','ok'],['R2','10GB','warn'],['KV','1GB','ok']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="c-pill ${r[2]}">${r[2]==='ok'?'余裕':'注意'}</span></td></tr>`).join('')}</tbody></table>`},
+  r:p=>`<table class="c-table ${p.style==='striped'?'striped':''}"><thead><tr><th>サービス</th><th>無料枠</th><th>状態</th></tr></thead><tbody>${[['Workers','10万 req/日','ok'],['D1','5GB','ok'],['R2','10GB','warn'],['KV','1GB','ok']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><mk-pill level="${r[2]}">${r[2]==='ok'?'余裕':'注意'}</mk-pill></td></tr>`).join('')}</tbody></table>`},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
-  r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-in">${esc(p.label)}</label><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"><span class="hint">${p.state==='error'?'リポジトリ名が空です':'owner/name の形で入れます'}</span></div>`},
+  r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},
  {id:'textarea',name:'Textarea',desc:'複数行の入力欄。Input と同じ枠と状態を持つ。',
   c:[['state','seg',['default','error','disabled']],['label','text','メモ']],
-  r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-ta">${esc(p.label)}</label><textarea id="demo-ta"${p.state==='disabled'?' disabled':''}>${p.state==='error'?'':'ここに文章が入ります。'}</textarea><span class="hint">${p.state==='error'?'入力してください':'500 文字まで入れられます'}</span></div>`},
+  r:p=>`<mk-field><label for="demo-ta">${esc(p.label)}</label><mk-textarea><textarea id="demo-ta"${p.state==='disabled'?' disabled':''}${p.state==='error'?' aria-invalid="true"':''}>${p.state==='error'?'':'ここに文章が入ります。'}</textarea></mk-textarea>${p.state==='error'?'<span slot="error">入力してください</span>':'<span slot="hint">500 文字まで入れられます</span>'}</mk-field>`},
  {id:'select',name:'Select',desc:'選択肢から 1 つ選ぶ欄。中身はネイティブの select。',
   c:[['state','seg',['default','error','disabled']],['label','text','並び順']],
-  r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-sel">${esc(p.label)}</label><select id="demo-sel"${p.state==='disabled'?' disabled':''}>${['新しい順','古い順','名前順'].map(o=>`<option>${o}</option>`).join('')}</select><span class="hint">${p.state==='error'?'選んでください':'一覧の並び順を変えます'}</span></div>`},
+  r:p=>`<mk-field><label for="demo-sel">${esc(p.label)}</label><mk-select><select id="demo-sel"${p.state==='disabled'?' disabled':''}${p.state==='error'?' aria-invalid="true"':''}>${['新しい順','古い順','名前順'].map(o=>`<option>${o}</option>`).join('')}</select></mk-select>${p.state==='error'?'<span slot="error">選んでください</span>':'<span slot="hint">一覧の並び順を変えます</span>'}</mk-field>`},
  {id:'checkbox',name:'Checkbox',desc:'オン/オフのチェック。オンはアクセントの塗り。中身はネイティブの checkbox。',
   c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','通知を受け取る']],
-  r:p=>`<label class="c-check"><input type="checkbox"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><span class="box" aria-hidden="true"></span><span>${esc(p.label)}</span></label>`},
+  r:p=>`<mk-checkbox><input type="checkbox" id="demo-cb"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-cb">${esc(p.label)}</label></mk-checkbox>`},
  {id:'radio',name:'Radio group',desc:'複数から 1 つを選ぶ。選択中はアクセント。中身はネイティブの radio。',
   c:[['direction','seg',['column','row']],['disabled','seg',['off','on']],['legend','text','表示する件数']],
-  r:p=>`<fieldset class="c-radios ${p.direction==='row'?'row':''}"${p.disabled==='on'?' disabled':''}><legend>${esc(p.legend)}</legend>${['10 件','20 件','50 件'].map((o,i)=>`<label class="c-check radio"><input type="radio" name="demo-radio"${i===0?' checked':''}><span class="box" aria-hidden="true"></span><span>${o}</span></label>`).join('')}</fieldset>`},
+  r:p=>`<mk-radio-group direction="${p.direction}"><span slot="legend">${esc(p.legend)}</span>${['10 件','20 件','50 件'].map((o,i)=>`<mk-radio><input type="radio" name="demo-radio" id="demo-r${i}"${i===0?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-r${i}">${o}</label></mk-radio>`).join('')}</mk-radio-group>`},
  {id:'switch',name:'Switch',desc:'すぐに反映される設定のオン/オフ。オンはアクセントのトラック。',
   c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','自動で保存する']],
-  r:p=>`<label class="c-switch"><input type="checkbox" role="switch"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><span class="track" aria-hidden="true"></span><span>${esc(p.label)}</span></label>`},
+  r:p=>`<mk-switch><input type="checkbox" role="switch" id="demo-sw"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-sw">${esc(p.label)}</label></mk-switch>`},
 ];
 const FEED=[['Workers の新しい料金プランが発表された','cloudflare-blog','2026-12-20',['workers']],['Hono 5 のリリースノート','github','2026-12-19',['hono','release']],['D1 の読み取りレプリカが一般提供に','cloudflare-blog','2026-12-18',['d1']],['Go 1.27 の新機能まとめ','zenn','2026-12-17',['go']],['Rust で書く小さな CLI','qiita','2026-12-15',['rust','cli']]];
 function meter(p){
- const v=Math.max(0,+p.value||0),m=Math.max(1,+p.max||1),pc=Math.min(100,v/m*100);
- const mc=p.tone==='auto'?(pc>=95?'var(--ng)':pc>=80?'var(--warn)':'var(--accent)'):'var(--accent)';
- return `<div class="c-meter"><div class="top"><span>${esc(p.label)}</span><span>${v} / ${m}${esc(p.unit||'')}</span></div><div class="track" role="progressbar" aria-valuenow="${Math.round(pc)}" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:${pc}%;--mc:${mc}"></div></div><div class="legend">バーは上限に対する使用割合（${Math.round(pc)}%）</div></div>`;
+ const v=Math.max(0,+p.value||0),m=Math.max(1,+p.max||1),pc=Math.round(Math.min(100,v/m*100));
+ return `<mk-meter value="${esc(p.value)}" max="${esc(p.max)}" unit="${esc(p.unit||'')}" tone="${p.tone}">${esc(p.label)}<span slot="legend">バーは上限に対する使用割合（${pc}%）</span></mk-meter>`;
 }
 const root=document.documentElement,$=i=>document.getElementById(i);
 let st={story:'button',mode:'',accent:'cyan',props:{}};
@@ -327,7 +217,7 @@ const defaults=s=>Object.fromEntries(s.c.map(([k,t,o])=>[k,t==='seg'?o[0]:o]));
 function applyTheme(){
  if(st.mode)root.dataset.theme=st.mode;else delete root.dataset.theme;
  root.dataset.accent=st.accent;
- $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===st.mode));
+ $('mode').querySelectorAll('mk-tab').forEach(b=>b.selected=b.dataset.m===st.mode);
  $('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.accent));
  const cs=getComputedStyle(root);
  $('tokens').innerHTML=['--accent','--on-accent','--bg','--surface','--fg','--fg-2','--line','--chip','--ok','--warn','--ng'].map(k=>`<div class="tk" style="--c:var(${k})"><i></i><span>${k}</span></div>`).join('');
@@ -349,14 +239,13 @@ function renderStage(){
 }
 function all(){applyTheme();renderCtls();renderStage()}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.story=b.dataset.s;save();renderCtls();renderStage()});
-$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;save();applyTheme();if(st.story==='toggle')renderStage()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('mk-tab');if(!b)return;st.mode=b.dataset.m;save();applyTheme();if(st.story==='toggle')renderStage()});
 $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.accent=b.dataset.a;save();applyTheme()});
 const setProp=(k,v)=>{const id=story().id;st.props[id]=Object.assign({},st.props[id],{[k]:v});save();renderStage()};
 $('ctls').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;setProp(b.dataset.k,b.dataset.v);renderCtls()});
 $('ctls').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)setProp(t.dataset.k,t.value)});
 $('canvas').addEventListener('click',e=>{
- if(e.target.closest('a'))e.preventDefault();
- const tab=e.target.closest('[role=tab]');if(tab){tab.parentElement.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===tab))}
+ if(e.composedPath().some(n=>n instanceof HTMLAnchorElement))e.preventDefault();
  if(e.target.closest('#demo-toggle')){st.mode=isDark()?'light':'dark';save();applyTheme();renderStage()}
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='コピー',1500)});
