@@ -96,7 +96,7 @@ Import `src/components/index.ts` to register all of them. Variants and states ar
 
 - Locally: run `npm run dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
 - Build: `npm run build` writes the catalog to `dist/`; `npm run preview` serves `dist/`.
-- Online: the GitHub Actions workflow `.github/workflows/pages.yml` runs the build and publishes `dist/` to GitHub Pages on every push to `master` that changes `src/`, the package files or the Vite config (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
+- Online: the Worker serves the catalog at the top of the site, built by `npm run build:kit` (see [Worker and MCP server](#worker-and-mcp-server)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
