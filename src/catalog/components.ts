@@ -1,0 +1,492 @@
+// Judgment information for each component, for AI agents that pick components to build a UI.
+// Only what the code cannot say lives here: what a component is for, when to use it or not,
+// how it differs from similar ones, a minimal example and pitfalls. Attributes, properties,
+// events, slots and parts are read from the component code (scripts/kit/api.ts), and the
+// distribution build fails if the tags here and the registered tags differ.
+// Written in Japanese: the distributed docs are Japanese only.
+
+export type Category = 'action' | 'navigation' | 'form' | 'layout' | 'content' | 'data' | 'feedback' | 'overlay';
+
+export const categories: Record<Category, string> = {
+  action: '操作',
+  navigation: '移動・切り替え',
+  form: 'フォーム',
+  layout: 'レイアウト',
+  content: '本文・表示',
+  data: 'データ表示',
+  feedback: '状態・通知',
+  overlay: '重ねて出す',
+};
+
+export type ComponentMeta = {
+  tag: `mk-${string}`;
+  name: string;
+  category: Category;
+  purpose: string;
+  useWhen: string[];
+  avoidWhen: string[];
+  alternatives?: string[];
+  /** Tags that only work inside this component (mk-tab inside mk-tabs). */
+  children?: { tag: `mk-${string}`; purpose: string }[];
+  /** The smallest correct markup (an HTML fragment for the page body). */
+  example: string;
+  notes?: string[];
+};
+
+export const components: ComponentMeta[] = [
+  {
+    tag: 'mk-button',
+    name: 'Button',
+    category: 'action',
+    purpose: 'クリックで操作を実行するボタン。',
+    useWhen: ['保存・送信・追加・削除など、その場で何かを実行するとき', 'mk-popover や mk-dropdown を開くトリガー'],
+    avoidWhen: ['別のページへ移動するだけのとき（mk-link か a 要素を使う）', 'オン/オフの設定（mk-switch を使う）'],
+    alternatives: ['mk-link: 移動用', 'mk-dropdown: 1 つのボタンから複数の操作を選ばせるとき', 'mk-theme-toggle: ダーク/ライト切り替え専用'],
+    example: `<mk-button variant="primary">保存する</mk-button>
+<mk-button variant="secondary">キャンセル</mk-button>`,
+    notes: [
+      'variant は primary（アクセントの塗り）・secondary・ghost・danger。1 つの画面で primary は主な操作 1 つにする',
+      'アイコンは slot="icon" に svg を入れる。文字なしのアイコンだけのボタンにするときは label 属性に読み上げ用の名前を付ける',
+      'loading の間は押しても click が外へ伝わらない。いつ loading にするかは使う側が決める',
+      '中は type="button" の button なので、form の送信ボタンにはならない。送信は使う側が click で form.requestSubmit() を呼ぶ',
+    ],
+  },
+  {
+    tag: 'mk-link',
+    name: 'Link',
+    category: 'navigation',
+    purpose: '本文の中のリンク。アクセント色の文字になる。',
+    useWhen: ['文章の中から別のページへ移動させるとき'],
+    avoidWhen: ['操作の実行（mk-button を使う）', 'リンク先の概要をカードで見せたいとき（mk-link-card を使う）'],
+    alternatives: ['mk-link-card: タイトル・説明・ドメインをカードで見せるリンク', 'mk-nav: サイト内のナビゲーション'],
+    example: `<mk-text>詳しくは <mk-link href="https://example.com/">ヘルプ</mk-link> を見てください。</mk-text>`,
+    notes: ['href・target・rel は中の a 要素にそのまま渡る'],
+  },
+  {
+    tag: 'mk-heading',
+    name: 'Heading',
+    category: 'content',
+    purpose: 'light DOM に書いた見出し要素（h1〜h6）に、アクセントの装飾を付ける。',
+    useWhen: ['ページや区画の見出し'],
+    avoidWhen: ['mk-panel の見出し（slot="header" に書く）'],
+    example: `<mk-heading variant="bar"><h2>月ごとの利用状況</h2></mk-heading>`,
+    notes: [
+      '見出し要素は使う側が書く。文字の大きさは見出し要素側（ページの CSS）で決める',
+      'variant を付けないと装飾なし。accent は文字がアクセント、bar は左に線、under は下に線',
+    ],
+  },
+  {
+    tag: 'mk-text',
+    name: 'Text',
+    category: 'content',
+    purpose: '本文の段落。中の strong はアクセント色になる。',
+    useWhen: ['説明文・本文の段落', 'tone="muted" で補足の文'],
+    avoidWhen: ['注意書きとして目立たせたいとき（mk-callout を使う）'],
+    example: `<mk-text>設定はこのブラウザの中だけに保存されます。<strong>別の端末には引き継がれません。</strong></mk-text>
+<mk-text tone="muted">最終更新は 5 分前です。</mk-text>`,
+  },
+  {
+    tag: 'mk-pill',
+    name: 'Status pill',
+    category: 'feedback',
+    purpose: '状態を色付きの小さなラベルで示す（正常・注意・異常など）。',
+    useWhen: ['表の行やパネルの見出しで状態を示すとき'],
+    avoidWhen: ['絞り込み用の分類（mk-tag を使う）', '文章で説明が要る注意（mk-callout を使う）'],
+    alternatives: ['mk-tag: 記事やデータの分類ラベル'],
+    example: `<mk-pill level="ok">正常</mk-pill> <mk-pill level="warn">注意</mk-pill> <mk-pill level="danger">停止</mk-pill>`,
+    notes: ['level を付けないと muted（灰色）。ok・warn・danger は状態色で、アクセントとは別。accent はアクセント色'],
+  },
+  {
+    tag: 'mk-tag',
+    name: 'Tag',
+    category: 'content',
+    purpose: '記事やデータに付ける分類のラベル。selected で選択中をアクセントで示す。',
+    useWhen: ['分類を並べて見せるとき', 'フィード項目の分類（mk-feed-item の slot="tags"）'],
+    avoidWhen: ['状態を示すとき（mk-pill を使う）'],
+    example: `<mk-tag selected>#design</mk-tag> <mk-tag>#release</mk-tag>`,
+    notes: ['mk-tag 自体はボタンではない。押して絞り込む動作が要るなら、使う側が button などで包んで処理を持つ'],
+  },
+  {
+    tag: 'mk-callout',
+    name: 'Callout',
+    category: 'feedback',
+    purpose: '本文から区別した注意書き・補足の枠。',
+    useWhen: ['読み飛ばされると困る注意', 'フォームや一覧の上に出すエラーの説明'],
+    avoidWhen: ['一時的な通知（mk-toast を使う）', '状態の一語表示（mk-pill を使う）'],
+    alternatives: ['mk-toast: 操作の結果を一時的に知らせる', 'mk-empty: 中身がまだないことを示す'],
+    example: `<mk-callout kind="warn"><span slot="title">保存されていません</span>ページを離れると、入力した内容は消えます。</mk-callout>`,
+    notes: ['kind を付けないと point（アクセント）。info・warn・danger は状態色'],
+  },
+  {
+    tag: 'mk-panel',
+    name: 'Panel',
+    category: 'layout',
+    purpose: '見出し付きの枠。ダッシュボードの区画や設定のまとまりに使う。',
+    useWhen: ['関係する内容を見出し付きでまとめるとき', 'ダッシュボードのカード'],
+    avoidWhen: ['開け閉めしたいまとまり（mk-accordion を使う）'],
+    example: `<mk-panel>
+  <span slot="header">ストレージ</span>
+  <mk-pill slot="header" level="ok">正常</mk-pill>
+  <mk-meter value="3.2" max="10" unit="GB">使用量</mk-meter>
+</mk-panel>`,
+    notes: ['slot="header" には複数の要素を入れられる（見出しの文字と mk-pill など）', 'variant="accent" で見出しの上にアクセントの線'],
+  },
+  {
+    tag: 'mk-tabs',
+    name: 'Tabs',
+    category: 'navigation',
+    purpose: '同じ場所に出す内容を切り替えるタブ。',
+    useWhen: ['1 つの画面の中で表示を切り替えるとき（期間、種類など）'],
+    avoidWhen: ['別のページへの移動（mk-nav を使う）', '2 択の設定値（mk-radio-group や mk-switch を使う）'],
+    alternatives: ['mk-nav: ページ間の移動'],
+    children: [{ tag: 'mk-tab', purpose: 'タブ 1 つ。selected で選択中、disabled で無効' }],
+    example: `<mk-tabs label="表示する期間">
+  <mk-tab selected>今日</mk-tab>
+  <mk-tab>今週</mk-tab>
+  <mk-tab>今月</mk-tab>
+</mk-tabs>`,
+    notes: [
+      'タブを押すか矢印キー・Home・End で選ぶと mk-change が出る（detail.index と detail.tab）。中身の出し分けは使う側が mk-change で行う',
+      'variant を付けないと下線のタブ、variant="pill" で選択中がアクセントの塗り',
+      'label はタブの並びの読み上げ用の名前',
+    ],
+  },
+  {
+    tag: 'mk-meter',
+    name: 'Meter',
+    category: 'data',
+    purpose: '上限に対する使用量のバー。',
+    useWhen: ['容量・回数・時間などの使用量を上限と一緒に見せるとき'],
+    avoidWhen: ['処理の進み具合のように終わりのない待ち（mk-loading を使う）'],
+    example: `<mk-meter value="42" max="60" unit="h">今月の使用時間<span slot="legend">バーは上限に対する割合</span></mk-meter>`,
+    notes: [
+      'tone を付けないと auto: 80% 以上で warn、95% 以上で danger の色。tone="accent" は常にアクセント',
+      '数値の表示は「value / max + unit」。slot="legend" にバーの読み方の説明を書く',
+    ],
+  },
+  {
+    tag: 'mk-link-card',
+    name: 'Link card',
+    category: 'content',
+    purpose: 'リンク先のタイトル・説明・ドメインを OGP 風のカードで見せる。',
+    useWhen: ['外部ページや記事への誘導を目立たせたいとき'],
+    avoidWhen: ['文章の中のリンク（mk-link を使う）', '多数の記事の一覧（mk-feed を使う）'],
+    example: `<mk-link-card href="https://example.com/">
+  <img slot="image" src="https://example.com/ogp.png" alt="">
+  サンプル記事のタイトル
+  <span slot="description">リンク先ページの説明文が入ります。</span>
+  <span slot="url">example.com</span>
+</mk-link-card>`,
+    notes: ['layout を付けないと画像が左、layout="vert" で画像が上', '部品は画像を読み込まない。slot="image" の img は使う側が置く'],
+  },
+  {
+    tag: 'mk-feed',
+    name: 'Feed list',
+    category: 'data',
+    purpose: '記事やお知らせを新しい順などで並べる一覧。',
+    useWhen: ['タイトル・出典・日付・タグを持つ項目の一覧'],
+    avoidWhen: ['列ごとに比べたいデータ（mk-table を使う）'],
+    alternatives: ['mk-table: 列を持つデータの一覧'],
+    children: [{ tag: 'mk-feed-item', purpose: '一覧の 1 項目。href でリンク、slot="source" / "date" / "tags"' }],
+    example: `<mk-feed>
+  <mk-feed-item href="https://example.com/a">新しいバージョンを公開しました<span slot="source">お知らせ</span><time slot="date">2026-01-10</time><mk-tag slot="tags">#release</mk-tag></mk-feed-item>
+  <mk-feed-item href="https://example.com/b">メンテナンスの予定<span slot="source">お知らせ</span><time slot="date">2026-01-05</time></mk-feed-item>
+  <mk-empty slot="empty"><span slot="title">まだお知らせがありません</span></mk-empty>
+</mk-feed>`,
+    notes: ['slot="empty" の中身（mk-empty など）は mk-feed-item が 1 つもないときだけ出る'],
+  },
+  {
+    tag: 'mk-nav',
+    name: 'Nav',
+    category: 'navigation',
+    purpose: 'サイト内のナビゲーション。中に a 要素を並べ、今のページを aria-current でアクセントにする。',
+    useWhen: ['ページ上部やサイドのメニュー'],
+    avoidWhen: ['同じページ内の表示切り替え（mk-tabs を使う）'],
+    example: `<mk-nav>
+  <a href="/" aria-current="page">ホーム</a>
+  <a href="/reports">レポート</a>
+  <a href="/settings">設定</a>
+</mk-nav>`,
+    notes: ['direction を付けないと横並び、direction="vertical" で縦並び（サイドバー）', 'a 要素は使う側が light DOM に書く'],
+  },
+  {
+    tag: 'mk-loading',
+    name: 'Loading',
+    category: 'feedback',
+    purpose: '読み込み中の表示（スピナー・ドット・スケルトン）。',
+    useWhen: ['データの取得や処理を待っている間'],
+    avoidWhen: ['進み具合が数値で分かるとき（mk-meter を使う）', 'ボタンを押した後の待ち（mk-button の loading を使う）'],
+    example: `<mk-loading kind="spinner" label="読み込み中"></mk-loading>
+<mk-loading kind="skeleton"></mk-loading>`,
+    notes: [
+      'label は読み上げ用の名前。既定値が英語の "Loading" なので、日本語の画面では付ける',
+      'skeleton は一覧や本文の形の仮表示で、読み上げられない。いつ出していつ消すかは使う側が決める',
+      'size はスピナーの大きさ（px の数値）',
+    ],
+  },
+  {
+    tag: 'mk-theme-toggle',
+    name: 'Theme toggle',
+    category: 'action',
+    purpose: 'ダーク/ライトを切り替えるボタン。theme の値に合わせて太陽か月のアイコンを出す。',
+    useWhen: ['利用者が表示モードを切り替えられるようにするとき'],
+    avoidWhen: ['その他の切り替え（mk-switch を使う）'],
+    example: `<mk-theme-toggle theme="light" label="表示モードを切り替える"></mk-theme-toggle>`,
+    notes: [
+      '押しても mk-* イベントは出ない。click を受けて、使う側が html 要素の data-theme と、この部品の theme 属性を書き換える',
+      '選んだモードを保存するかどうかは使う側が決める',
+      'label の既定値は英語の "Toggle dark mode" なので、日本語の画面では付ける',
+    ],
+  },
+  {
+    tag: 'mk-code',
+    name: 'Code block',
+    category: 'content',
+    purpose: 'コードを等幅で見せる枠。トークンを span で包むと色が付く。',
+    useWhen: ['コマンドや設定、コード片を見せるとき'],
+    avoidWhen: ['文中の短いコード（code 要素で足りる）'],
+    example: `<mk-code><span slot="header">example.sh</span><span class="k">echo</span> <span class="s">"hello"</span> <span class="m"># 挨拶を出す</span></mk-code>`,
+    notes: [
+      'class="k" はキーワード（アクセント）、class="s" は文字列（ok 色）、class="m" はコメント（灰色）',
+      '中身は pre の中に入るので、改行と空白はそのまま出る。HTML として解釈される文字（< や &）はエスケープする',
+      'slot="header" にファイル名やコピー用のボタンを置ける。コピーの処理は使う側が持つ',
+    ],
+  },
+  {
+    tag: 'mk-field',
+    name: 'Field',
+    category: 'form',
+    purpose: 'フォームの 1 項目の並び（ラベル・入力欄・補足・エラー）を整える。',
+    useWhen: ['mk-input・mk-textarea・mk-select にラベルや補足を付けるとき'],
+    avoidWhen: ['チェックボックス・ラジオ・スイッチ（それぞれの部品の中に label を書く）'],
+    example: `<mk-field required>
+  <label for="email">メールアドレス</label>
+  <mk-input><input id="email" type="email" name="email" required></mk-input>
+  <span slot="hint">確認のメールが届きます</span>
+</mk-field>`,
+    notes: [
+      'label と入力欄は使う側が light DOM に書き、for と id で結ぶ',
+      'エラーは slot="error" に文を入れ、入力欄に aria-invalid="true" を付ける。いつエラーにするか（検証）は使う側が持つ',
+      'required は必須の印を描くだけ。入力欄にも required を付ける',
+    ],
+  },
+  {
+    tag: 'mk-input',
+    name: 'Input',
+    category: 'form',
+    purpose: 'light DOM に書いたネイティブの input（1 行の入力欄）に見た目を付ける。',
+    useWhen: ['1 行のテキスト・数値・メールなどの入力'],
+    avoidWhen: ['複数行（mk-textarea）', '決まった選択肢から選ぶ（mk-select や mk-radio-group）', 'チェックボックス（mk-checkbox）'],
+    example: `<mk-field>
+  <label for="name">名前</label>
+  <mk-input><input id="name" type="text" name="name"></mk-input>
+</mk-field>`,
+    notes: ['input は使う側が書くので、そのままフォームに参加する。value の読み書きや検証は input に対して行う', 'aria-invalid="true" でエラーの枠、disabled で無効の見た目'],
+  },
+  {
+    tag: 'mk-textarea',
+    name: 'Textarea',
+    category: 'form',
+    purpose: 'light DOM に書いたネイティブの textarea（複数行の入力欄）に見た目を付ける。',
+    useWhen: ['メモ・説明など複数行の入力'],
+    avoidWhen: ['1 行の入力（mk-input）'],
+    example: `<mk-field>
+  <label for="memo">メモ</label>
+  <mk-textarea><textarea id="memo" name="memo"></textarea></mk-textarea>
+  <span slot="hint">500 文字まで</span>
+</mk-field>`,
+    notes: ['aria-invalid="true" でエラーの枠、disabled で無効の見た目'],
+  },
+  {
+    tag: 'mk-select',
+    name: 'Select',
+    category: 'form',
+    purpose: 'light DOM に書いたネイティブの select（選択肢から 1 つ選ぶ欄）に見た目を付ける。',
+    useWhen: ['選択肢が多い（5 つ以上など）か、画面の場所を取りたくないとき'],
+    avoidWhen: ['選択肢が少なく全部見せたいとき（mk-radio-group）', '操作のメニュー（mk-dropdown）'],
+    alternatives: ['mk-radio-group: 選択肢を全部並べて見せる', 'mk-dropdown: 値ではなく操作を選ぶメニュー'],
+    example: `<mk-field>
+  <label for="sort">並び順</label>
+  <mk-select><select id="sort" name="sort"><option>新しい順</option><option>古い順</option></select></mk-select>
+</mk-field>`,
+    notes: ['aria-invalid="true" でエラーの枠、disabled で無効の見た目'],
+  },
+  {
+    tag: 'mk-checkbox',
+    name: 'Checkbox',
+    category: 'form',
+    purpose: 'ネイティブの checkbox に見た目を付ける。オンの状態をアクセントの塗りで示す。',
+    useWhen: ['送信時にまとめて反映するオン/オフ', '複数の項目から当てはまるものを選ぶとき'],
+    avoidWhen: ['押した瞬間に反映される設定（mk-switch）', '1 つだけ選ぶ（mk-radio-group）'],
+    alternatives: ['mk-switch: すぐ反映される設定', 'mk-radio-group: 1 つだけ選ぶ'],
+    example: `<mk-checkbox><input type="checkbox" id="notify" name="notify"><label for="notify">通知を受け取る</label></mk-checkbox>`,
+    notes: [
+      'input と label は使う側が light DOM に書く。checked・disabled は input に付ける',
+      '一部だけ選ばれた状態は、スクリプトで input.indeterminate = true にすると横線になる（属性はない）',
+      'スクリプトで input.checked を書き換えても見た目は追従する',
+    ],
+  },
+  {
+    tag: 'mk-radio-group',
+    name: 'Radio group',
+    category: 'form',
+    purpose: '複数の選択肢から 1 つを選ぶラジオボタンの組。',
+    useWhen: ['2〜5 個程度の選択肢を全部見せて 1 つ選ばせるとき'],
+    avoidWhen: ['選択肢が多いとき（mk-select）', '複数選べるとき（mk-checkbox）'],
+    children: [{ tag: 'mk-radio', purpose: '選択肢 1 つ。中にネイティブの radio と label を書く' }],
+    example: `<mk-radio-group>
+  <span slot="legend">表示する件数</span>
+  <mk-radio><input type="radio" name="size" id="size-10" value="10" checked><label for="size-10">10 件</label></mk-radio>
+  <mk-radio><input type="radio" name="size" id="size-50" value="50"><label for="size-50">50 件</label></mk-radio>
+</mk-radio-group>`,
+    notes: ['同じ組の input には同じ name を付ける', 'direction を付けないと縦並び、direction="row" で横並び', '組ごと無効にするには、各 input に disabled を付ける'],
+  },
+  {
+    tag: 'mk-switch',
+    name: 'Switch',
+    category: 'form',
+    purpose: '押した瞬間に反映される設定のオン/オフ。',
+    useWhen: ['設定画面で、保存ボタンなしにすぐ効く切り替え'],
+    avoidWhen: ['送信ボタンでまとめて反映するフォームの項目（mk-checkbox）'],
+    example: `<mk-switch><input type="checkbox" role="switch" id="autosave" name="autosave" checked><label for="autosave">自動で保存する</label></mk-switch>`,
+    notes: ['input には type="checkbox" と role="switch" を付ける', '反映の処理は使う側が input の change で行う'],
+  },
+  {
+    tag: 'mk-table',
+    name: 'Table',
+    category: 'data',
+    purpose: 'light DOM に書いたネイティブの table に見た目を付ける。',
+    useWhen: ['列を持つデータを行ごとに比べて見せるとき'],
+    avoidWhen: ['タイトルと日付だけのような一覧（mk-feed）'],
+    alternatives: ['mk-feed: 記事やお知らせの一覧'],
+    example: `<mk-table>
+  <table>
+    <thead><tr><th aria-sort="ascending">名前</th><th data-num>件数</th><th>状態</th><th data-actions>操作</th></tr></thead>
+    <tbody>
+      <tr><td>項目 A</td><td data-num>1,204</td><td><mk-pill level="ok">正常</mk-pill></td><td data-actions><mk-button size="sm" variant="secondary">編集</mk-button></td></tr>
+    </tbody>
+  </table>
+</mk-table>`,
+    notes: [
+      'th に aria-sort="ascending" / "descending" で並び順の矢印。並べ替えの処理は使う側が持つ',
+      '数値の列は th と td に data-num で右寄せ。最後のセルに data-actions で行の操作ボタンを右端に並べる',
+      '空のときは、全部の列にまたがるセル（colspan）1 つに mk-empty を入れる',
+      'variant="striped" で 1 行おきに色を付ける。絞り込み・ページ送りは使う側が持つ',
+    ],
+  },
+  {
+    tag: 'mk-dialog',
+    name: 'Dialog',
+    category: 'overlay',
+    purpose: 'ネイティブの dialog を使うモーダル。placement で横から出るドロワーや下からのシートにもなる。',
+    useWhen: ['確認・編集など、他の操作を止めて答えてもらうとき', 'start / end でサイドのドロワー、bottom で下からのシート'],
+    avoidWhen: ['操作の結果を知らせるだけ（mk-toast）', 'ボタンの横の短い説明（mk-popover）'],
+    alternatives: ['mk-popover: 操作を止めない小さな枠', 'mk-toast: 一時的な通知'],
+    example: `<mk-button id="open-dialog" variant="secondary">設定を変える</mk-button>
+<mk-dialog id="edit-dialog" close-label="閉じる">
+  <span slot="header">変更を保存しますか</span>
+  <mk-text>保存しないで閉じると、入力した内容は消えます。</mk-text>
+  <mk-button slot="footer" variant="secondary" data-close>キャンセル</mk-button>
+  <mk-button slot="footer" data-close>保存する</mk-button>
+</mk-dialog>
+<script type="module">
+  const dialog = document.getElementById('edit-dialog');
+  document.getElementById('open-dialog').addEventListener('click', () => dialog.show());
+  dialog.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dialog.close(); });
+</script>`,
+    notes: [
+      'open 属性か show() で開き、close() で閉じる。Esc と閉じるボタンでも閉じ、背景のクリックでは閉じない',
+      '閉じると mk-close（detail.reason は escape / button / method）。保存などの処理は使う側が持つ',
+      'close-label は閉じるボタンの読み上げ名。既定値が英語の "Close" なので、日本語の画面では付ける',
+      'size は sm・md・lg、placement は center・start・end・bottom',
+    ],
+  },
+  {
+    tag: 'mk-popover',
+    name: 'Popover',
+    category: 'overlay',
+    purpose: 'トリガーのボタンの横に出す小さな枠（ネイティブの popover）。',
+    useWhen: ['項目の補足説明や、ちょっとした設定をボタンの横に出すとき'],
+    avoidWhen: ['操作の一覧（mk-dropdown）', '他の操作を止めて答えてもらうとき（mk-dialog）'],
+    alternatives: ['mk-dropdown: メニュー', 'mk-dialog: モーダル'],
+    example: `<mk-popover placement="bottom">
+  <mk-button slot="trigger" variant="secondary">詳しく</mk-button>
+  <mk-text>数値は毎日 0 時に更新されます。</mk-text>
+</mk-popover>`,
+    notes: [
+      'トリガーのボタンを slot="trigger" に入れる。押すと開閉し、Esc と外側のクリックで閉じる',
+      '開閉のたびに mk-toggle（detail.open）',
+      'placement は bottom・top・left・right。画面の端に当たったときの位置の調整はしない',
+    ],
+  },
+  {
+    tag: 'mk-dropdown',
+    name: 'Dropdown menu',
+    category: 'overlay',
+    purpose: 'ボタンから開く操作のメニュー。',
+    useWhen: ['行やカードに対する複数の操作（編集・複製・削除など）を 1 つのボタンにまとめるとき'],
+    avoidWhen: ['フォームの値を選ぶ（mk-select）', '操作が 1〜2 個だけ（mk-button を並べる）'],
+    alternatives: ['mk-select: フォームの値を選ぶ', 'mk-popover: メニューではない内容を出す'],
+    children: [{ tag: 'mk-menu-item', purpose: 'メニューの 1 項目。value で識別、disabled で無効、danger で ng 色' }],
+    example: `<mk-dropdown>
+  <mk-button slot="trigger" variant="secondary">操作</mk-button>
+  <mk-menu-item value="edit">編集する</mk-menu-item>
+  <mk-menu-item value="copy">複製する</mk-menu-item>
+  <hr>
+  <mk-menu-item value="delete" danger>削除する</mk-menu-item>
+</mk-dropdown>`,
+    notes: [
+      '項目を選ぶと mk-select（detail.value と detail.item）が出てメニューが閉じる。選んだ後の処理は使う側が持つ',
+      '矢印キー・Home・End で項目を移動し、Enter かクリックで選ぶ。区切りは hr',
+      '開閉のたびに mk-toggle（detail.open）',
+    ],
+  },
+  {
+    tag: 'mk-toast-region',
+    name: 'Toast',
+    category: 'feedback',
+    purpose: '画面の隅に重ねて出す通知。mk-toast-region が置き場所（読み上げ領域）で、その中に mk-toast を足し引きする。',
+    useWhen: ['保存の完了やエラーなど、操作の結果を一時的に知らせるとき'],
+    avoidWhen: ['読み飛ばされると困る注意（mk-callout）', '答えを求める確認（mk-dialog）'],
+    alternatives: ['mk-callout: 画面に残る注意書き'],
+    children: [{ tag: 'mk-toast', purpose: '通知 1 つ。tone で色、slot="title" / "action"、閉じるボタンで mk-close' }],
+    example: `<mk-toast-region placement="bottom-end">
+  <mk-toast tone="ok" close-label="閉じる"><span slot="title">保存しました</span>変更はすぐに反映されます。</mk-toast>
+</mk-toast-region>
+<script type="module">
+  document.querySelector('mk-toast-region').addEventListener('mk-close', (e) => e.target.remove());
+</script>`,
+    notes: [
+      'mk-toast-region はページに 1 つ、通知より先に置く。出す・消す・表示時間・並べる数は使う側が持つ',
+      'mk-toast の閉じるボタンは mk-close を出すだけで、自分では消えない。使う側が要素を取り除く',
+      'tone は info・ok・warn・danger。close-label の既定値は英語の "Close" なので、日本語の画面では付ける',
+    ],
+  },
+  {
+    tag: 'mk-accordion',
+    name: 'Accordion',
+    category: 'layout',
+    purpose: 'light DOM に書いたネイティブの details を、開け閉めできる項目の並びとして整える。',
+    useWhen: ['よくある質問、詳細設定など、普段は閉じておく内容'],
+    avoidWhen: ['常に見せておく区画（mk-panel）', '表示の切り替え（mk-tabs）'],
+    example: `<mk-accordion>
+  <details name="faq" open><summary>設定はどこに保存されますか</summary><p>このブラウザの中だけに保存されます。</p></details>
+  <details name="faq"><summary>データを消すには</summary><p>設定画面の「データを消す」から消せます。</p></details>
+</mk-accordion>`,
+    notes: ['開け閉め・キーボード・読み上げはブラウザの details のまま', '同じ name を付けると 1 つだけ開く。summary の後の中身は要素 1 つにまとめる'],
+  },
+  {
+    tag: 'mk-empty',
+    name: 'Empty state',
+    category: 'feedback',
+    purpose: '一覧や画面に中身がまだないときの表示（アイコン・見出し・説明・ボタン）。',
+    useWhen: ['一覧が 0 件のとき', '検索結果が 0 件のとき'],
+    avoidWhen: ['読み込み中（mk-loading）', '取得に失敗したとき（mk-callout の danger）'],
+    example: `<mk-empty>
+  <span slot="title">まだ項目がありません</span>
+  最初の項目を追加すると、ここに一覧が出ます。
+  <mk-button slot="action" size="sm">項目を追加</mk-button>
+</mk-empty>`,
+    notes: ['空かどうかの判断とボタンの処理は使う側が持つ', '表の中では、全部の列にまたがるセル（colspan）1 つに入れる', 'slot="icon" に svg を入れるとアイコンが出る'],
+  },
+];
