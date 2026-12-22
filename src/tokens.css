@@ -1,0 +1,21 @@
+/* stylelint-disable */
+/* mono-kit tokens: the only values the components read. Shared by the catalog (src/index.html)
+   and the distribution build (dist-kit/tokens.css).
+   data-theme="light" | "dark" on <html> fixes the color scheme (no attribute: follow the OS);
+   data-accent picks one of the accent presets below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0a0e14);--surface:light-dark(#fff,#111823);--fg:light-dark(#1c2230,#cdd9e5);
+--fg-2:light-dark(#5a6376,#7d8b9d);--line:light-dark(#dde1e8,#1e2d3d);--chip:light-dark(#eceff4,#18222f);
+--ok:light-dark(#1a7f37,#3fb950);--warn:light-dark(#9a6700,#d29922);--ng:light-dark(#cf222e,#f85149);
+--accent:light-dark(var(--ac-l),var(--ac-d));--on-accent:light-dark(#fff,#0a0e14);
+--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);
+--on-ng:light-dark(#fff,#0a0e14);
+--space-1:2px;--space-2:4px;--space-3:8px;--space-4:12px;--space-5:16px;--space-6:24px;
+--radius-sm:8px;--radius-md:10px;--radius-full:999px;--radius:var(--radius-md);
+--text-xs:.75rem;--text-sm:.85rem;--text-md:1rem;--text-lg:1.4rem;
+--font:'Noto Sans JP',system-ui,sans-serif;--mono:'JetBrains Mono','Noto Sans JP',monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-accent=cyan]{--ac-d:#00d4ff;--ac-l:#0077b6}[data-accent=mint]{--ac-d:#3ddc97;--ac-l:#0f7a50}
+[data-accent=amber]{--ac-d:#ffb454;--ac-l:#a15c00}[data-accent=lavender]{--ac-d:#b392f0;--ac-l:#6f42c1}
+[data-accent=sky]{--ac-d:#79c0ff;--ac-l:#0969da}[data-accent=coral]{--ac-d:#ff7b72;--ac-l:#c0362c}
+[data-accent=pink]{--ac-d:#ff79c6;--ac-l:#b5307a}[data-accent=lime]{--ac-d:#c3e88d;--ac-l:#4d7a12}
