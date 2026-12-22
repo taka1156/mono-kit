@@ -90,7 +90,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select` です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
 
 ## カタログの開き方
 

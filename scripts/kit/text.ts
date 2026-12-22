@@ -29,7 +29,7 @@ export const prohibitions = [
   'Shadow DOM の内側を外部 CSS で触らない（mk-button button { … } のようなセレクタは効かず、効いても壊れる）。調整は CSS 変数と公開された ::part() だけ',
   '部品がある UI を素の button・input・table・dialog などで作り直さない。ただしフォーム部品や mk-table・mk-accordion・mk-nav が求めるネイティブ要素を子要素に置くのは正しい使い方',
   '部品に色や大きさを直書きしない。色を変えたいときはトークン（--accent など）を :root で上書きする',
-  'アプリ側の処理を部品に期待しない（mk-table は並べ替えない、mk-toast は自分では消えない、mk-theme-toggle はページのテーマを切り替えない）',
+  'アプリ側の処理を部品に期待しない（mk-table は並べ替えない、mk-toast は自分では消えない、mk-theme-toggle は自分の表示だけを切り替え、ページの data-theme は変えない）',
 ];
 
 export const themeText = (accents: string[]) => [

@@ -29,7 +29,7 @@ export const patterns: Pattern[] = [
       '上限のある数値は mk-meter（80% 以上で自動で warn 色）。数値だけなら mk-text の strong',
       '期間や種類の切り替えは mk-tabs、ページ間の移動は mk-nav',
       '注意が要るものは mk-callout、最近の出来事は mk-table か mk-feed',
-      '表示モードの切り替えは mk-theme-toggle（処理は使う側）',
+      '表示モードの切り替えは mk-theme-toggle（mk-change を受けて data-theme を付けるのは使う側）',
     ],
     style: `.top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); background: var(--surface); border-bottom: 1px solid var(--line); }
 .top h1 { margin: 0; font-size: var(--text-lg); }
@@ -83,14 +83,13 @@ main { display: grid; gap: var(--space-6); padding: var(--space-6); max-width: 1
     </mk-table>
   </mk-panel>
 </main>`,
-    script: `// 表示モード: 部品は切り替えない。使う側が data-theme と theme 属性を書き換える
+    script: `// 表示モード: toggle は自分の theme を切り替えて mk-change を出す。ページの data-theme は使う側が付ける
 const root = document.documentElement;
 const toggle = document.getElementById('theme');
-const dark = () => root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-toggle.setAttribute('theme', dark() ? 'dark' : 'light');
-toggle.addEventListener('click', () => {
-  root.dataset.theme = dark() ? 'light' : 'dark';
-  toggle.setAttribute('theme', root.dataset.theme);
+const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+toggle.setAttribute('theme', dark ? 'dark' : 'light');
+toggle.addEventListener('mk-change', (e) => {
+  root.dataset.theme = e.detail.theme;
 });
 
 // 期間の切り替え: 集計し直すのはアプリ側の処理

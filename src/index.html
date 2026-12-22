@@ -153,7 +153,7 @@ const S=[
  {id:'loading',name:'Loading',desc:'読み込み中の表示。動きは「動きを減らす」設定で止まる。',
   c:[['kind','seg',['spinner','dots','skeleton']],['size','seg',['24','32','48']]],
   r:p=>`<mk-loading kind="${p.kind}" size="${p.size}" label="読み込み中"></mk-loading>`},
- {id:'toggle',name:'Theme toggle',desc:'ダーク/ライトの切り替えボタン。押すとこのページも切り替わる。',
+ {id:'toggle',name:'Theme toggle',desc:'ダーク/ライトの切り替えボタン。押すと自分の theme を切り替えて mk-change を出し、このページはそれを受けて切り替わる。',
   c:[],
   r:()=>`<mk-theme-toggle id="demo-toggle" theme="${isDark()?'dark':'light'}" label="表示モードを切り替える"></mk-theme-toggle>`},
  {id:'code',name:'Code block',desc:'コードブロック。キーワードはアクセント、文字列は ok 色。',
@@ -266,9 +266,10 @@ $('canvas').addEventListener('click',e=>{
  if(e.composedPath().some(n=>n instanceof HTMLAnchorElement))e.preventDefault();
  if(e.target.closest('#demo-open'))$('demo-dialog').show();
  if(e.target.closest('#demo-dialog [data-close]'))$('demo-dialog').close();
- if(e.target.closest('#demo-toggle')){st.mode=isDark()?'light':'dark';save();applyTheme();renderStage()}
 });
 // Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
+// Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
+$('canvas').addEventListener('mk-change',e=>{if(e.target.id!=='demo-toggle')return;st.mode=e.detail.theme;save();applyTheme();renderStage()});
 $('canvas').addEventListener('mk-close',e=>{if(e.target.localName==='mk-toast')e.target.remove()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='コピー',1500)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(st.story==='toggle')renderStage()});

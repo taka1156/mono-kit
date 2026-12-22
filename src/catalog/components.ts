@@ -72,7 +72,7 @@ export const components: ComponentMeta[] = [
     example: `<mk-heading variant="bar"><h2>月ごとの利用状況</h2></mk-heading>`,
     notes: [
       '見出し要素は使う側が書く。文字の大きさは見出し要素側（ページの CSS）で決める',
-      'variant を付けないと装飾なし。accent は文字がアクセント、bar は左に線、under は下に線',
+      'variant は plain（既定、装飾なし）・accent（文字がアクセント）・bar（左に線）・under（下に線）',
     ],
   },
   {
@@ -94,7 +94,7 @@ export const components: ComponentMeta[] = [
     avoidWhen: ['絞り込み用の分類（mk-tag を使う）', '文章で説明が要る注意（mk-callout を使う）'],
     alternatives: ['mk-tag: 記事やデータの分類ラベル'],
     example: `<mk-pill level="ok">正常</mk-pill> <mk-pill level="warn">注意</mk-pill> <mk-pill level="danger">停止</mk-pill>`,
-    notes: ['level を付けないと muted（灰色）。ok・warn・danger は状態色で、アクセントとは別。accent はアクセント色'],
+    notes: ['level は muted（既定、灰色）・ok・warn・danger・accent。ok・warn・danger は状態色で、アクセントとは別'],
   },
   {
     tag: 'mk-tag',
@@ -115,7 +115,7 @@ export const components: ComponentMeta[] = [
     avoidWhen: ['一時的な通知（mk-toast を使う）', '状態の一語表示（mk-pill を使う）'],
     alternatives: ['mk-toast: 操作の結果を一時的に知らせる', 'mk-empty: 中身がまだないことを示す'],
     example: `<mk-callout kind="warn"><span slot="title">保存されていません</span>ページを離れると、入力した内容は消えます。</mk-callout>`,
-    notes: ['kind を付けないと point（アクセント）。info・warn・danger は状態色'],
+    notes: ['kind は point（既定、アクセント）・info・warn・danger。info 以外の 3 つは状態色'],
   },
   {
     tag: 'mk-panel',
@@ -129,7 +129,7 @@ export const components: ComponentMeta[] = [
   <mk-pill slot="header" level="ok">正常</mk-pill>
   <mk-meter value="3.2" max="10" unit="GB">使用量</mk-meter>
 </mk-panel>`,
-    notes: ['slot="header" には複数の要素を入れられる（見出しの文字と mk-pill など）', 'variant="accent" で見出しの上にアクセントの線'],
+    notes: ['slot="header" には複数の要素を入れられる（見出しの文字と mk-pill など）', 'variant は plain（既定）か accent（見出しの上にアクセントの線）'],
   },
   {
     tag: 'mk-tabs',
@@ -147,7 +147,7 @@ export const components: ComponentMeta[] = [
 </mk-tabs>`,
     notes: [
       'タブを押すか矢印キー・Home・End で選ぶと mk-change が出る（detail.index と detail.tab）。中身の出し分けは使う側が mk-change で行う',
-      'variant を付けないと下線のタブ、variant="pill" で選択中がアクセントの塗り',
+      'variant は line（既定、選択中に下線）か pill（選択中をアクセントで塗る）',
       'label はタブの並びの読み上げ用の名前',
     ],
   },
@@ -160,7 +160,7 @@ export const components: ComponentMeta[] = [
     avoidWhen: ['処理の進み具合のように終わりのない待ち（mk-loading を使う）'],
     example: `<mk-meter value="42" max="60" unit="h">今月の使用時間<span slot="legend">バーは上限に対する割合</span></mk-meter>`,
     notes: [
-      'tone を付けないと auto: 80% 以上で warn、95% 以上で danger の色。tone="accent" は常にアクセント',
+      'tone は auto（既定、80% 以上で warn、95% 以上で danger の色）か accent（常にアクセント）',
       '数値の表示は「value / max + unit」。slot="legend" にバーの読み方の説明を書く',
     ],
   },
@@ -177,7 +177,7 @@ export const components: ComponentMeta[] = [
   <span slot="description">リンク先ページの説明文が入ります。</span>
   <span slot="url">example.com</span>
 </mk-link-card>`,
-    notes: ['layout を付けないと画像が左、layout="vert" で画像が上', '部品は画像を読み込まない。slot="image" の img は使う側が置く'],
+    notes: ['layout は row（既定、画像が左）か vert（画像が上）', '部品は画像を読み込まない。slot="image" の img は使う側が置く'],
   },
   {
     tag: 'mk-feed',
@@ -207,7 +207,7 @@ export const components: ComponentMeta[] = [
   <a href="/reports">レポート</a>
   <a href="/settings">設定</a>
 </mk-nav>`,
-    notes: ['direction を付けないと横並び、direction="vertical" で縦並び（サイドバー）', 'a 要素は使う側が light DOM に書く'],
+    notes: ['direction は row（既定、横並び）か vertical（縦並び、サイドバー）', 'a 要素は使う側が light DOM に書く'],
   },
   {
     tag: 'mk-loading',
@@ -231,10 +231,15 @@ export const components: ComponentMeta[] = [
     purpose: 'ダーク/ライトを切り替えるボタン。theme の値に合わせて太陽か月のアイコンを出す。',
     useWhen: ['利用者が表示モードを切り替えられるようにするとき'],
     avoidWhen: ['その他の切り替え（mk-switch を使う）'],
-    example: `<mk-theme-toggle theme="light" label="表示モードを切り替える"></mk-theme-toggle>`,
+    example: `<mk-theme-toggle theme="light" label="表示モードを切り替える"></mk-theme-toggle>
+<script type="module">
+  document.querySelector('mk-theme-toggle').addEventListener('mk-change', (e) => {
+    document.documentElement.dataset.theme = e.detail.theme;
+  });
+</script>`,
     notes: [
-      '押しても mk-* イベントは出ない。click を受けて、使う側が html 要素の data-theme と、この部品の theme 属性を書き換える',
-      '選んだモードを保存するかどうかは使う側が決める',
+      '押すと自分の theme を切り替えて mk-change（detail.theme は新しい値）を出す。ページの表示モード（html 要素の data-theme）を切り替えるのは使う側',
+      '最初の theme はページの今の表示モードに合わせて使う側が付ける。選んだモードを保存するかどうかも使う側が決める',
       'label の既定値は英語の "Toggle dark mode" なので、日本語の画面では付ける',
     ],
   },
@@ -339,7 +344,7 @@ export const components: ComponentMeta[] = [
   <mk-radio><input type="radio" name="size" id="size-10" value="10" checked><label for="size-10">10 件</label></mk-radio>
   <mk-radio><input type="radio" name="size" id="size-50" value="50"><label for="size-50">50 件</label></mk-radio>
 </mk-radio-group>`,
-    notes: ['同じ組の input には同じ name を付ける', 'direction を付けないと縦並び、direction="row" で横並び', '組ごと無効にするには、各 input に disabled を付ける'],
+    notes: ['同じ組の input には同じ name を付ける', 'direction は column（既定、縦並び）か row（横並び）', '組ごと無効にするには、各 input に disabled を付ける'],
   },
   {
     tag: 'mk-switch',
@@ -371,7 +376,7 @@ export const components: ComponentMeta[] = [
       'th に aria-sort="ascending" / "descending" で並び順の矢印。並べ替えの処理は使う側が持つ',
       '数値の列は th と td に data-num で右寄せ。最後のセルに data-actions で行の操作ボタンを右端に並べる',
       '空のときは、全部の列にまたがるセル（colspan）1 つに mk-empty を入れる',
-      'variant="striped" で 1 行おきに色を付ける。絞り込み・ページ送りは使う側が持つ',
+      'variant は plain（既定）か striped（1 行おきに色を付ける）。絞り込み・ページ送りは使う側が持つ',
     ],
   },
   {
