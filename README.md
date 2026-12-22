@@ -28,7 +28,10 @@ The repository currently holds a single catalog page (`src/index.html`) that sho
 | `--on-accent` | Text on an accent fill |
 | `--accent-soft` | Accent at 14% (hover, selected backgrounds) |
 | `--ok` / `--warn` / `--ng` | Status colors |
-| `--radius` | Corner radius |
+| `--on-ng` | Text on a `--ng` fill |
+| `--space-1` … `--space-6` | Spacing (2 / 4 / 8 / 12 / 16 / 24px) |
+| `--radius-sm` / `--radius-md` / `--radius-full` | Corner radius (8px / 10px / 999px); `--radius` equals `--radius-md` |
+| `--text-xs` … `--text-lg` | Font size (.75rem / .85rem / 1rem / 1.4rem) |
 | `--font` / `--mono` | Body and monospace fonts |
 
 `--accent` is built from `--ac-d` (dark) and `--ac-l` (light), so a site can override either the pair or `--accent` directly.

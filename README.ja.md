@@ -28,7 +28,10 @@
 | `--on-accent` | アクセントの塗りの上の文字 |
 | `--accent-soft` | アクセントの 14%（ホバー・選択中の背景） |
 | `--ok` / `--warn` / `--ng` | 状態色 |
-| `--radius` | 角丸 |
+| `--on-ng` | `--ng` の塗りの上の文字 |
+| `--space-1` … `--space-6` | 余白（2 / 4 / 8 / 12 / 16 / 24px） |
+| `--radius-sm` / `--radius-md` / `--radius-full` | 角丸（8px / 10px / 999px）。`--radius` は `--radius-md` と同じ |
+| `--text-xs` … `--text-lg` | 文字サイズ（.75rem / .85rem / 1rem / 1.4rem） |
 | `--font` / `--mono` | 本文と等幅のフォント |
 
 `--accent` は `--ac-d`（ダーク）と `--ac-l`（ライト）から作るので、使う側はこの 2 つか `--accent` を直接上書きできます。
