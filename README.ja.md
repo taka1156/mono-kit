@@ -78,6 +78,7 @@
 | Dialog | `mk-dialog`（ネイティブの `<dialog>` を使うモーダル。`placement` の start / end / bottom でドロワーやシート） |
 | Popover | `mk-popover`（`slot="trigger"` のボタンの横に出すネイティブの popover。`placement` は bottom / top / left / right） |
 | Dropdown menu | `mk-dropdown` と `mk-menu-item`（区切りは `<hr>`） |
+| Toast | `mk-toast-region` の中の `mk-toast`（region は画面に固定した読み上げ用の置き場所。通知を足し引きするのは使う側） |
 | Input | `mk-field` の中の `mk-input` |
 | Textarea | `mk-field` の中の `mk-textarea` |
 | Select | `mk-field` の中の `mk-select` |
@@ -85,7 +86,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select` です。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select` です。
 
 ## カタログの開き方
 

@@ -27,3 +27,4 @@ import './mk-table/mk-table';
 import './mk-dialog/mk-dialog';
 import './mk-popover/mk-popover';
 import './mk-dropdown/mk-dropdown';
+import './mk-toast/mk-toast';

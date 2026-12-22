@@ -78,6 +78,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
 | Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |
 | Dropdown menu | `mk-dropdown` with `mk-menu-item` (`<hr>` between groups) |
+| Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |
@@ -85,7 +86,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Radio group | `mk-radio-group` with `mk-radio` |
 | Switch | `mk-switch` |
 
-Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs`, `mk-close` from `mk-dialog`, `mk-toggle` from `mk-popover` and `mk-dropdown`, and `mk-select` from `mk-dropdown`.
+Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, and `mk-select` from `mk-dropdown`.
 
 ## Opening the catalog
 

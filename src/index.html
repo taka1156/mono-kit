@@ -183,6 +183,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'dropdown',name:'Dropdown menu',desc:'ボタンから開くメニュー。矢印キーと Home / End で移動し、Enter かクリックで選ぶ。Esc・Tab・外側のクリックで閉じる。選んだ後の処理は使う側が持つ。',
   c:[['open','seg',['off','on']],['placement','seg',['bottom','top','left','right']]],
   r:p=>`<mk-dropdown placement="${p.placement}"${p.open==='on'?' open':''}><mk-button slot="trigger" variant="secondary">操作</mk-button><mk-menu-item value="edit">編集する</mk-menu-item><mk-menu-item value="copy">複製する</mk-menu-item><mk-menu-item value="archive" disabled>アーカイブする</mk-menu-item><hr><mk-menu-item value="delete" danger>削除する</mk-menu-item></mk-dropdown>`,roomy:true},
+ {id:'toast',name:'Toast',desc:'画面の隅に重ねて出す通知。読み上げ用の領域（mk-toast-region）に入れる。出す判断・表示時間・並べる数は使う側が持つ。閉じるボタンは mk-close を出すだけなので、使う側が取り除く。',
+  c:[['tone','seg',['info','ok','warn','danger']],['placement','seg',['bottom-end','bottom-start','top-end','top-start']],['action','seg',['on','off']]],
+  r:p=>`<mk-toast-region placement="${p.placement}"><mk-toast close-label="閉じる"><span slot="title">同期を始めました</span>終わるまで数分かかります。</mk-toast><mk-toast tone="${p.tone}" close-label="閉じる"><span slot="title">${({info:'新しいバージョンがあります',ok:'保存しました',warn:'接続が不安定です',danger:'保存できませんでした'})[p.tone]}</span>詳しくは履歴で確認できます。${p.action==='on'?'<mk-button slot="action" variant="secondary" size="sm">履歴を見る</mk-button>':''}</mk-toast></mk-toast-region>`},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},
@@ -259,6 +262,8 @@ $('canvas').addEventListener('click',e=>{
  if(e.target.closest('#demo-dialog [data-close]'))$('demo-dialog').close();
  if(e.target.closest('#demo-toggle')){st.mode=isDark()?'light':'dark';save();applyTheme();renderStage()}
 });
+// Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
+$('canvas').addEventListener('mk-close',e=>{if(e.target.localName==='mk-toast')e.target.remove()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='コピー',1500)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(st.story==='toggle')renderStage()});
 all();

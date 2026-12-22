@@ -93,6 +93,13 @@ export const cases: Case[] = [
   { name: 'dropdown-left', component: 'dropdown', params: { open: 'on', placement: 'left' }, shot: 'page' },
   { name: 'dropdown-right', component: 'dropdown', params: { open: 'on', placement: 'right' }, shot: 'page' },
 
+  { name: 'toast-info', component: 'toast', params: { tone: 'info' }, shot: 'page' },
+  { name: 'toast-ok', component: 'toast', params: { tone: 'ok' }, shot: 'page' },
+  { name: 'toast-warn', component: 'toast', params: { tone: 'warn' }, shot: 'page' },
+  { name: 'toast-danger', component: 'toast', params: { tone: 'danger' }, shot: 'page' },
+  { name: 'toast-top-start', component: 'toast', params: { placement: 'top-start' }, shot: 'page' },
+  { name: 'toast-no-action', component: 'toast', params: { action: 'off' }, shot: 'page' },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 
