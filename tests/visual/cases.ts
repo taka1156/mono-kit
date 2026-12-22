@@ -100,6 +100,10 @@ export const cases: Case[] = [
   { name: 'toast-top-start', component: 'toast', params: { placement: 'top-start' }, shot: 'page' },
   { name: 'toast-no-action', component: 'toast', params: { action: 'off' }, shot: 'page' },
 
+  { name: 'accordion-first', component: 'accordion', params: { open: 'first' } },
+  { name: 'accordion-none', component: 'accordion', params: { open: 'none' } },
+  { name: 'accordion-all', component: 'accordion', params: { open: 'all' } },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

@@ -79,6 +79,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |
 | Dropdown menu | `mk-dropdown` with `mk-menu-item` (`<hr>` between groups) |
 | Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
+| Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |

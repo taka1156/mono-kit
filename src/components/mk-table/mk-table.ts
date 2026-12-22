@@ -1,9 +1,9 @@
 import { LitElement, css, html } from 'lit';
 import { base } from '../_shared/base';
+import { adoptLightSheet } from '../_shared/light-sheet';
 
 // Styles for the consumer's own <table>. Styles in a shadow root cannot reach the rows and
-// cells of a slotted table, so this sheet is added once to the document (or the shadow
-// root) that holds the mk-table. Every selector starts at mk-table, so it touches nothing else.
+// cells of a slotted table, so this sheet is added to the document (see adoptLightSheet).
 const tableStyles = css`
   mk-table > table {
     width: min(100%, 560px);
@@ -33,8 +33,6 @@ const tableStyles = css`
   }
 `;
 
-let sheet: CSSStyleSheet | null = null;
-
 /**
  * Styles a native table written in the light DOM. variant="striped" shades every other row.
  * <mk-table variant="striped"><table><thead>…</thead><tbody>…</tbody></table></mk-table>
@@ -45,13 +43,7 @@ export class MkTable extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    const root = this.getRootNode();
-    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-    if (!sheet) {
-      sheet = new CSSStyleSheet();
-      sheet.replaceSync(tableStyles.cssText);
-    }
-    if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+    adoptLightSheet(this, tableStyles);
   }
 
   render() {
