@@ -34,8 +34,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v6
+      # og:url と og:image を Pages の絶対URLにする
       - run: npm run build
-      - uses: actions/configure-pages@v6
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
