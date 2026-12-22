@@ -1,6 +1,31 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { base } from './base';
 
+// The native `checked` property of <input>. Setting it from script fires no event, so each
+// slotted input gets an own `checked` property that calls the native one and then tells every
+// mk-checkbox / mk-radio / mk-switch to read again (checking one radio unchecks the others in
+// its group without any call on them). Removing the own property restores the native one.
+const nativeChecked = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')!;
+const live = new Set<MkChoice>();
+
+function watchChecked(input: HTMLInputElement): void {
+  Object.defineProperty(input, 'checked', {
+    configurable: true,
+    enumerable: nativeChecked.enumerable,
+    get() {
+      return nativeChecked.get!.call(this);
+    },
+    set(value: boolean) {
+      nativeChecked.set!.call(this, value);
+      for (const el of live) el.sync();
+    },
+  });
+}
+
+function unwatchChecked(input: HTMLInputElement): void {
+  if (Object.prototype.hasOwnProperty.call(input, 'checked')) delete (input as { checked?: boolean }).checked;
+}
+
 // Shared by mk-checkbox, mk-radio and mk-switch. The native <input> stays in the light DOM
 // (so it takes part in forms) and is visually hidden; the shadow root draws the box.
 // CSS inside the shadow root cannot read the slotted input's :checked, so its checked,
@@ -68,6 +93,7 @@ export abstract class MkChoice extends LitElement {
     this.root = this.getRootNode();
     this.root.addEventListener('change', this.onChange);
     this.root.addEventListener('reset', this.onReset, true);
+    live.add(this);
     this.attach();
   }
 
@@ -75,16 +101,28 @@ export abstract class MkChoice extends LitElement {
     super.disconnectedCallback();
     this.root?.removeEventListener('change', this.onChange);
     this.root?.removeEventListener('reset', this.onReset, true);
+    live.delete(this);
     this.observer.disconnect();
+    if (this.input) unwatchChecked(this.input);
+    this.input = null;
   }
 
   private attach(): void {
     const input = this.querySelector<HTMLInputElement>(':scope > input');
     if (input !== this.input) {
       this.observer.disconnect();
+      if (this.input) unwatchChecked(this.input);
       this.input = input;
-      if (input) this.observer.observe(input, { attributes: true, attributeFilter: ['checked', 'disabled'] });
+      if (input) {
+        watchChecked(input);
+        this.observer.observe(input, { attributes: true, attributeFilter: ['checked', 'disabled'] });
+      }
     }
+    this.read();
+  }
+
+  /** Reads the input's state again. Called when any watched input's `checked` is set. */
+  sync(): void {
     this.read();
   }
 

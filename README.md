@@ -109,6 +109,8 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 `tests/visual/` holds Playwright screenshot tests of the built catalog: the test runs `npm run build` and opens `dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
+The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event.
+
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:
 
