@@ -63,7 +63,7 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 
 - 手元で見る：`src/index.html` をブラウザで開くか、`npm run dev` で Vite の開発サーバーを立てます。
 - ビルド：`npm run build` でカタログを `dist/` に出します。`npm run preview` で `dist/` を開けます。
-- オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/`・パッケージのファイル・Vite と UnoCSS の設定の変更が push されたとき（または手動実行したとき）に、ビルドして `dist/` を GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
+- オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/`・パッケージのファイル・Vite の設定の変更が push されたとき（または手動実行したとき）に、ビルドして `dist/` を GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 

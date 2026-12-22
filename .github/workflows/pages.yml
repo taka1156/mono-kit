@@ -9,7 +9,6 @@ on:
       - package.json
       - package-lock.json
       - vite.config.ts
-      - uno.config.ts
       - .github/workflows/pages.yml
   workflow_dispatch:
 
