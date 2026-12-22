@@ -189,6 +189,10 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'accordion',name:'Accordion',desc:'開け閉めできる項目の並び。中身はネイティブの details なので、開け閉め・キーボード・読み上げはブラウザのまま。同じ name を付けると 1 つだけ開く。',
   c:[['open','seg',['first','none','all']],['exclusive','seg',['off','on']]],
   r:p=>`<mk-accordion>${[['対応しているブラウザは','最新の Chrome・Edge・Firefox・Safari です。'],['設定はどこに保存されますか','このブラウザの中だけに保存されます。'],['データを消すには','設定画面の「データを消す」から消せます。']].map((q,i)=>`<details${p.exclusive==='on'?' name="demo-acc"':''}${p.open==='all'||(p.open==='first'&&i===0)?' open':''}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</mk-accordion>`},
+ {id:'empty',name:'Empty state',desc:'中身がまだないときの表示。空かどうかの判断とボタンの処理は使う側が持つ。表の中に置くときは、1 行を全部の列にまたがるセルにして入れる。',
+  c:[['place','seg',['plain','table']],['icon','seg',['on','off']],['action','seg',['on','off']]],
+  r:p=>{const e=`<mk-empty>${p.icon==='on'?'<svg slot="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>':''}<span slot="title">まだ項目がありません</span>最初の項目を追加すると、ここに一覧が出ます。${p.action==='on'?'<mk-button slot="action" size="sm">項目を追加</mk-button>':''}</mk-empty>`;
+   return p.place==='table'?`<mk-table><table><thead><tr><th>名前</th><th>更新日</th><th>状態</th></tr></thead><tbody><tr><td colspan="3">${e}</td></tr></tbody></table></mk-table>`:e}},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},

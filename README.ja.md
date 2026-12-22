@@ -80,6 +80,7 @@
 | Dropdown menu | `mk-dropdown` と `mk-menu-item`（区切りは `<hr>`） |
 | Toast | `mk-toast-region` の中の `mk-toast`（region は画面に固定した読み上げ用の置き場所。通知を足し引きするのは使う側） |
 | Accordion | `mk-accordion`（ネイティブの `details` を包む。同じ `name` で 1 つだけ開く） |
+| Empty state | `mk-empty` |
 | Input | `mk-field` の中の `mk-input` |
 | Textarea | `mk-field` の中の `mk-textarea` |
 | Select | `mk-field` の中の `mk-select` |

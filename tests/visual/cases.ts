@@ -104,6 +104,10 @@ export const cases: Case[] = [
   { name: 'accordion-none', component: 'accordion', params: { open: 'none' } },
   { name: 'accordion-all', component: 'accordion', params: { open: 'all' } },
 
+  { name: 'empty-plain', component: 'empty', params: { place: 'plain' } },
+  { name: 'empty-text-only', component: 'empty', params: { icon: 'off', action: 'off' } },
+  { name: 'empty-table', component: 'empty', params: { place: 'table' } },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

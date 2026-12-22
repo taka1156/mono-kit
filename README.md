@@ -80,6 +80,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Dropdown menu | `mk-dropdown` with `mk-menu-item` (`<hr>` between groups) |
 | Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
 | Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |
+| Empty state | `mk-empty` |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |
