@@ -61,6 +61,8 @@ export class MkToastRegion extends LitElement {
  * <mk-toast tone="ok"><span slot="title">Saved</span>Text<mk-button slot="action">Undo</mk-button></mk-toast>
  */
 export class MkToast extends LitElement {
+  static events = ['mk-close'] as const;
+
   static properties = { tone: { reflect: true }, closeLabel: { attribute: 'close-label' }, _action: { state: true } };
   static styles = [
     base,
@@ -141,7 +143,7 @@ export class MkToast extends LitElement {
         ><span part="title" class="title"><slot name="title"></slot></span
         ><span part="body"><slot></slot></span
         ><span part="action" class="action" ?hidden=${!this._action}><slot name="action" @slotchange=${this.onAction}></slot></span></div
-      ><button part="close" class="close" type="button" aria-label=${this.closeLabel} @click=${() => emit(this, 'mk-close', {})}>${closeIcon}</button
+      ><button part="close" class="close" type="button" aria-label=${this.closeLabel} @click=${() => emit(this, MkToast, 'mk-close', {})}>${closeIcon}</button
     ></div>`;
   }
 }

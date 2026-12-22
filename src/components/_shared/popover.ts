@@ -11,6 +11,9 @@ let count = 0;
 // Where anchor positioning is not supported, the popover opens just below the trigger.
 // Collisions with the viewport edge are not handled.
 export abstract class MkPopoverBase extends LitElement {
+  // Widened so a subclass can add its own (mk-dropdown adds mk-select).
+  static events: readonly `mk-${string}`[] = ['mk-toggle'];
+
   static properties = {
     open: { type: Boolean, reflect: true },
     placement: { reflect: true },
@@ -155,7 +158,7 @@ export abstract class MkPopoverBase extends LitElement {
     this.syncTrigger();
     if (!open && this.focusInside) this.trigger?.focus();
     this.focusInside = false;
-    emit(this, 'mk-toggle', { open });
+    emit(this, MkPopoverBase, 'mk-toggle', { open });
   }
 
   render() {

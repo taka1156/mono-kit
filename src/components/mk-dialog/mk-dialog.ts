@@ -16,6 +16,8 @@ type CloseReason = 'escape' | 'button' | 'method';
  * side) or bottom (a sheet). close-label is the close button's accessible name.
  */
 export class MkDialog extends LitElement {
+  static events = ['mk-close'] as const;
+
   static properties = {
     open: { type: Boolean, reflect: true },
     size: { reflect: true },
@@ -184,7 +186,7 @@ export class MkDialog extends LitElement {
     const to = this.returnTo;
     this.returnTo = null;
     if (to?.isConnected) to.focus();
-    emit(this, 'mk-close', { reason });
+    emit(this, MkDialog, 'mk-close', { reason });
   }
 
   private onFooter(e: Event): void {

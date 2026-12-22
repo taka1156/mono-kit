@@ -14,6 +14,8 @@ import { MkPopoverBase } from '../_shared/popover';
  * close it. What happens after a pick is the consumer's job.
  */
 export class MkDropdown extends MkPopoverBase {
+  static events = [...MkPopoverBase.events, 'mk-select'] as const;
+
   static styles = [
     ...MkPopoverBase.styles,
     css`
@@ -82,7 +84,7 @@ export class MkDropdown extends MkPopoverBase {
   private onMenuClick(e: MouseEvent): void {
     const item = e.composedPath().find((n): n is MkMenuItem => n instanceof MkMenuItem);
     if (!item || item.parentElement !== this || item.disabled) return;
-    emit(this, 'mk-select', { value: item.value, item });
+    emit(this, MkDropdown, 'mk-select', { value: item.value, item });
     this.hide();
   }
 

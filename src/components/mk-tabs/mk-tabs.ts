@@ -10,6 +10,8 @@ import { base, emit } from '../_shared/base';
  * A disabled tab is greyed out and skipped.
  */
 export class MkTabs extends LitElement {
+  static events = ['mk-change'] as const;
+
   static properties = { label: {} };
   static styles = [
     base,
@@ -45,7 +47,7 @@ export class MkTabs extends LitElement {
     const tabs = this.tabs();
     for (const t of tabs) t.selected = t === tab;
     this.roving();
-    emit(this, 'mk-change', { index: tabs.indexOf(tab), tab });
+    emit(this, MkTabs, 'mk-change', { index: tabs.indexOf(tab), tab });
   }
 
   // The selected tab (or the first one that is not disabled) is the one in the Tab order.

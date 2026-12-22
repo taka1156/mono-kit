@@ -27,7 +27,14 @@ export const base = css`
 `;
 
 // One event naming pattern for every component: `mk-<what happened>`, bubbling and
-// crossing shadow roots, with the details in `detail`.
-export function emit<T>(el: HTMLElement, name: `mk-${string}`, detail: T): void {
+// crossing shadow roots, with the details in `detail`. A component declares the events it
+// fires on its class (`static events = ['mk-change'] as const`) and passes that class here,
+// so only a declared name type-checks; the distribution build reads the same list.
+export function emit<C extends { readonly events: readonly `mk-${string}`[] }, T>(
+  el: HTMLElement,
+  owner: C,
+  name: C['events'][number],
+  detail: T,
+): void {
   el.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
 }
