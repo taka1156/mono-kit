@@ -5,7 +5,9 @@ import { base, emit } from '../_shared/base';
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
  * <mk-tabs label="Views"><mk-tab selected>One</mk-tab><mk-tab>Two</mk-tab></mk-tabs>
- * Clicking a tab selects it and fires `mk-change` with { index, tab }.
+ * Clicking a tab selects it and fires `mk-change` with { index, tab }. Only the selected tab
+ * is in the Tab order; ArrowLeft / ArrowRight, Home and End move to and select another tab.
+ * A disabled tab is greyed out and skipped.
  */
 export class MkTabs extends LitElement {
   static properties = { label: {} };
@@ -30,16 +32,50 @@ export class MkTabs extends LitElement {
 
   declare label?: string;
 
+  /** Recomputes which tab is in the Tab order (after a change from outside). */
+  requestRoving(): void {
+    queueMicrotask(() => this.roving());
+  }
+
   private tabs(): MkTab[] {
     return [...this.querySelectorAll<MkTab>(':scope > mk-tab')];
   }
 
-  private onClick(e: MouseEvent): void {
-    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
-    if (!tab || tab.parentElement !== this || tab.selected) return;
+  private select(tab: MkTab): void {
     const tabs = this.tabs();
     for (const t of tabs) t.selected = t === tab;
+    this.roving();
     emit(this, 'mk-change', { index: tabs.indexOf(tab), tab });
+  }
+
+  // The selected tab (or the first one that is not disabled) is the one in the Tab order.
+  private roving(): void {
+    const tabs = this.tabs();
+    const stop = tabs.find((t) => t.selected && !t.disabled) ?? tabs.find((t) => !t.disabled);
+    for (const t of tabs) t.focusable = t === stop;
+  }
+
+  private onClick(e: MouseEvent): void {
+    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
+    if (!tab || tab.parentElement !== this || tab.selected || tab.disabled) return;
+    this.select(tab);
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
+    if (!tab || tab.parentElement !== this) return;
+    const tabs = this.tabs().filter((t) => !t.disabled);
+    const i = tabs.indexOf(tab);
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next < 0 || !tabs.length) return;
+    e.preventDefault();
+    const to = tabs[next];
+    if (!to.selected) this.select(to);
+    to.focus();
   }
 
   render() {
@@ -48,13 +84,19 @@ export class MkTabs extends LitElement {
       role="tablist"
       aria-label=${ifDefined(this.label)}
       @click=${this.onClick}
-    ><slot></slot></div>`;
+      @keydown=${this.onKey}
+    ><slot @slotchange=${() => this.roving()}></slot></div>`;
   }
 }
 
-/** One tab inside mk-tabs. The selected attribute marks the current tab. */
+/** One tab inside mk-tabs. The selected attribute marks the current tab; disabled skips it. */
 export class MkTab extends LitElement {
-  static properties = { selected: { type: Boolean, reflect: true } };
+  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static properties = {
+    selected: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+    focusable: { state: true },
+  };
   static styles = [
     base,
     css`
@@ -71,6 +113,11 @@ export class MkTab extends LitElement {
       button:hover {
         color: var(--accent);
       }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        color: var(--fg-2);
+      }
       button[aria-selected='true'] {
         background: var(--tab-on-bg, var(--chip));
         color: var(--tab-on-fg, var(--accent));
@@ -80,10 +127,22 @@ export class MkTab extends LitElement {
   ];
 
   declare selected: boolean;
+  declare disabled: boolean;
+  declare focusable: boolean;
 
   constructor() {
     super();
     this.selected = false;
+    this.disabled = false;
+    this.focusable = true;
+  }
+
+  protected updated(changed: Map<string, unknown>): void {
+    // A selected or disabled tab set from outside moves the Tab stop.
+    if (changed.has('selected') || changed.has('disabled')) {
+      const tabs = this.parentElement;
+      if (tabs instanceof MkTabs) tabs.requestRoving();
+    }
   }
 
   render() {
@@ -92,6 +151,8 @@ export class MkTab extends LitElement {
       type="button"
       role="tab"
       aria-selected=${this.selected ? 'true' : 'false'}
+      tabindex=${this.focusable ? '0' : '-1'}
+      ?disabled=${this.disabled}
     ><slot></slot></button>`;
   }
 }

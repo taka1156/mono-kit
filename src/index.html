@@ -141,9 +141,9 @@ const S=[
  {id:'panel',name:'Panel',desc:'見出し付きの枠。ダッシュボードの区画などに使う。',
   c:[['style','seg',['plain','accent']],['title','text','Workers']],
   r:p=>`<mk-panel variant="${p.style}"><span slot="header">${esc(p.title)}</span><mk-pill slot="header" level="ok">正常</mk-pill>${meter({label:'リクエスト',value:62,max:100,unit:'k',tone:'auto'})}${meter({label:'CPU 時間',value:91,max:100,unit:'%',tone:'auto'})}</mk-panel>`,wide:false},
- {id:'tabs',name:'Tabs',desc:'切り替えタブ。',
-  c:[['style','seg',['line','pill']],['count','seg',['2','3','4']]],
-  r:p=>`<mk-tabs variant="${p.style}">${['GitHub','Cloudflare','PR','設定'].slice(0,+p.count).map((t,i)=>`<mk-tab${i===0?' selected':''}>${t}</mk-tab>`).join('')}</mk-tabs>`},
+ {id:'tabs',name:'Tabs',desc:'切り替えタブ。矢印キーと Home / End で移動して選ぶ。無効のタブは飛ばす。',
+  c:[['style','seg',['line','pill']],['count','seg',['2','3','4']],['disabled','seg',['off','on']]],
+  r:p=>`<mk-tabs variant="${p.style}">${['GitHub','Cloudflare','PR','設定'].slice(0,+p.count).map((t,i,a)=>`<mk-tab${i===0?' selected':''}${p.disabled==='on'&&i===a.length-1?' disabled':''}>${t}</mk-tab>`).join('')}</mk-tabs>`},
  {id:'meter',name:'Meter',desc:'使用量のバー。auto は 80% 以上で warn、95% 以上で danger。',
   c:[['label','text','Codespaces 使用時間'],['value','number',42],['max','number',60],['unit','text','h'],['tone','seg',['auto','accent']]],
   r:p=>meter(p)},
@@ -260,7 +260,7 @@ function renderStage(){
 }
 function all(){applyTheme();renderCtls();renderStage()}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.story=b.dataset.s;save();renderCtls();renderStage()});
-$('mode').addEventListener('click',e=>{const b=e.target.closest('mk-tab');if(!b)return;st.mode=b.dataset.m;save();applyTheme();if(st.story==='toggle')renderStage()});
+$('mode').addEventListener('mk-change',e=>{st.mode=e.detail.tab.dataset.m;save();applyTheme();if(st.story==='toggle')renderStage()});
 $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.accent=b.dataset.a;save();applyTheme()});
 const setProp=(k,v)=>{const id=story().id;st.props[id]=Object.assign({},st.props[id],{[k]:v});save();renderStage()};
 $('ctls').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;setProp(b.dataset.k,b.dataset.v);renderCtls()});

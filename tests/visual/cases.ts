@@ -49,6 +49,7 @@ export const cases: Case[] = [
 
   { name: 'tabs-line', component: 'tabs', params: { style: 'line', count: '3' } },
   { name: 'tabs-pill', component: 'tabs', params: { style: 'pill', count: '3' } },
+  { name: 'tabs-disabled', component: 'tabs', params: { style: 'line', count: '3', disabled: 'on' } },
 
   { name: 'meter-auto-normal', component: 'meter', params: { value: '42', max: '60', tone: 'auto' } },
   { name: 'meter-auto-warn', component: 'meter', params: { value: '50', max: '60', tone: 'auto' } },
