@@ -56,6 +56,8 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
 .canvas>*{flex:0 1 auto}
 .canvas.wide>*{flex:1 1 100%}
+/* 横に出す部品の置き場所を空ける */
+.canvas.roomy{justify-content:center;align-items:center;min-height:320px}
 .panel{border-left:1px solid var(--line);padding:12px 16px;background:var(--surface)}
 .ctl{display:grid;gap:4px;margin:0 0 14px}
 .ctl label{font-size:.8rem;color:var(--fg-2)}
@@ -175,6 +177,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'dialog',name:'Dialog',desc:'モーダルのダイアログ。Esc と閉じるボタンで閉じ、背景のクリックでは閉じない。閉じたらフォーカスは開く前の場所に戻る。start / end はドロワー、bottom はシート。',
   c:[['open','seg',['off','on']],['placement','seg',['center','start','end','bottom']],['size','seg',['md','sm','lg']]],
   r:p=>`<mk-button variant="secondary" id="demo-open">ダイアログを開く</mk-button><mk-dialog id="demo-dialog" placement="${p.placement}" size="${p.size}" close-label="閉じる"${p.open==='on'?' open':''}><span slot="header">変更を保存しますか</span><mk-text>保存しないで閉じると、入力した内容は消えます。</mk-text><mk-button slot="footer" variant="secondary" data-close>キャンセル</mk-button><mk-button slot="footer" data-close>保存する</mk-button></mk-dialog>`},
+ {id:'popover',name:'Popover',desc:'ボタンの横に出す小さな枠。もう一度押すか、Esc か外側のクリックで閉じる。位置は上下左右から選び、画面の端での位置の調整はしない。',
+  c:[['open','seg',['off','on']],['placement','seg',['bottom','top','left','right']]],
+  r:p=>`<mk-popover placement="${p.placement}"${p.open==='on'?' open':''}><mk-button slot="trigger" variant="secondary">詳しく</mk-button><mk-text>数値は毎日 0 時に更新されます。</mk-text></mk-popover>`,roomy:true},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},
@@ -233,6 +238,7 @@ function renderCtls(){
 function renderStage(){
  const s=story(),p=props(),html=s.r(p);
  $('sname').textContent=s.name;$('sdesc').textContent=s.desc;
+ $('canvas').classList.toggle('roomy',!!s.roomy);
  $('canvas').innerHTML=html;
  $('code').textContent=html.replace(/></g,'>\n<');
  $('list').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s.id));

@@ -83,6 +83,11 @@ export const cases: Case[] = [
   { name: 'dialog-end', component: 'dialog', params: { open: 'on', placement: 'end' }, shot: 'page' },
   { name: 'dialog-bottom', component: 'dialog', params: { open: 'on', placement: 'bottom' }, shot: 'page' },
 
+  { name: 'popover-bottom', component: 'popover', params: { open: 'on', placement: 'bottom' }, shot: 'page' },
+  { name: 'popover-top', component: 'popover', params: { open: 'on', placement: 'top' }, shot: 'page' },
+  { name: 'popover-left', component: 'popover', params: { open: 'on', placement: 'left' }, shot: 'page' },
+  { name: 'popover-right', component: 'popover', params: { open: 'on', placement: 'right' }, shot: 'page' },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

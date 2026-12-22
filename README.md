@@ -76,6 +76,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Table | `mk-table` (wraps a table element) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
+| Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |
@@ -83,7 +84,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Radio group | `mk-radio-group` with `mk-radio` |
 | Switch | `mk-switch` |
 
-Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs` and `mk-close` from `mk-dialog`.
+Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs`, `mk-close` from `mk-dialog` and `mk-toggle` from `mk-popover`.
 
 ## Opening the catalog
 
@@ -111,7 +112,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 `tests/visual/` holds Playwright screenshot tests of the built catalog: the test runs `npm run build` and opens `dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
-The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event, and `dialog.spec.ts`, which checks how `mk-dialog` opens and closes (Esc, the close button, a backdrop click, focus return). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
+The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `dialog.spec.ts` and `popover.spec.ts` check how `mk-dialog` and `mk-popover` open and close (Esc, the close button or trigger, a click outside, focus return). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:

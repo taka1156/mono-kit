@@ -76,6 +76,7 @@
 | Table | `mk-table`（table 要素を包む） |
 | Field | `mk-field`（ラベル・入力欄・補足・エラーを並べる。`required` で必須の印） |
 | Dialog | `mk-dialog`（ネイティブの `<dialog>` を使うモーダル。`placement` の start / end / bottom でドロワーやシート） |
+| Popover | `mk-popover`（`slot="trigger"` のボタンの横に出すネイティブの popover。`placement` は bottom / top / left / right） |
 | Input | `mk-field` の中の `mk-input` |
 | Textarea | `mk-field` の中の `mk-textarea` |
 | Select | `mk-field` の中の `mk-select` |
@@ -83,7 +84,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change` と `mk-dialog` の `mk-close` です。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` の `mk-close`、`mk-popover` の `mk-toggle` です。
 
 ## カタログの開き方
 
@@ -111,7 +112,7 @@
 
 `tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストは `npm run build` を回し、`dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
-同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`dialog.spec.ts` は、`mk-dialog` の開け閉め（Esc、閉じるボタン、背景のクリック、フォーカスの戻り）を確かめます。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
+同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`dialog.spec.ts` と `popover.spec.ts` は、`mk-dialog` と `mk-popover` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）を確かめます。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。

@@ -25,3 +25,4 @@ import './mk-radio-group/mk-radio-group';
 import './mk-switch/mk-switch';
 import './mk-table/mk-table';
 import './mk-dialog/mk-dialog';
+import './mk-popover/mk-popover';

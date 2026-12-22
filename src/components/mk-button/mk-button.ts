@@ -1,12 +1,20 @@
 import { LitElement, css, html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { base } from '../_shared/base';
 
-/** A button for actions. <mk-button variant="primary" size="md">Label</mk-button> */
+/**
+ * A button for actions. <mk-button variant="primary" size="md">Label</mk-button>
+ * Focusing the element focuses its button, and aria-expanded / aria-haspopup set on the
+ * element are passed to the button, so it can be the trigger of mk-popover or mk-dropdown.
+ */
 export class MkButton extends LitElement {
+  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties = {
     variant: { reflect: true },
     size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
+    expanded: { attribute: 'aria-expanded' },
+    haspopup: { attribute: 'aria-haspopup' },
   };
 
   static styles = [
@@ -81,6 +89,8 @@ export class MkButton extends LitElement {
   declare variant: 'primary' | 'secondary' | 'ghost' | 'danger';
   declare size: 'sm' | 'md' | 'lg';
   declare disabled: boolean;
+  declare expanded?: string;
+  declare haspopup?: string;
 
   constructor() {
     super();
@@ -90,7 +100,13 @@ export class MkButton extends LitElement {
   }
 
   render() {
-    return html`<button part="button" type="button" ?disabled=${this.disabled}><slot></slot></button>`;
+    return html`<button
+      part="button"
+      type="button"
+      ?disabled=${this.disabled}
+      aria-expanded=${ifDefined(this.expanded)}
+      aria-haspopup=${ifDefined(this.haspopup)}
+    ><slot></slot></button>`;
   }
 }
 
