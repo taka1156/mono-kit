@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 // The catalog (src/index.html) is the entry; `npm run build` writes it to dist/.
 export default defineConfig({
   root: 'src',
+  // Relative asset URLs, so the built catalog works under any path (GitHub Pages serves it
+  // under /<repository>/, not at the site root).
+  base: './',
   build: {
     outDir: '../dist',
     emptyOutDir: true,
