@@ -47,6 +47,11 @@ export class MkMeter extends LitElement {
         font-size: var(--text-xs);
         color: var(--fg-2);
       }
+      @media (prefers-reduced-motion: reduce) {
+        .fill {
+          transition: none;
+        }
+      }
     `,
   ];
 

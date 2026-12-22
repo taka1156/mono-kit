@@ -75,6 +75,9 @@ export class MkButton extends LitElement {
         flex: 0 0 auto;
       }
       @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
         .spin {
           animation: none;
         }

@@ -62,6 +62,11 @@ export class MkLinkCard extends LitElement {
       :host([layout='vert']) .img {
         flex-basis: 140px;
       }
+      @media (prefers-reduced-motion: reduce) {
+        a {
+          transition: none;
+        }
+      }
       @media (max-width: 600px) {
         a {
           flex-direction: column;
