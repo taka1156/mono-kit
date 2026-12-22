@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-A shared set of UI components for taka1156's blog and tools, built on "monochrome + one accent".
+A general-purpose set of UI components built on "monochrome + one accent".
 
 The repository currently holds a single catalog page (`src/index.html`) that shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
