@@ -57,7 +57,7 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 .canvas>*{flex:0 1 auto}
 .canvas.wide>*{flex:1 1 100%}
 /* 横に出す部品の置き場所を空ける */
-.canvas.roomy{justify-content:center;align-items:center;min-height:320px}
+.canvas.roomy{justify-content:center;align-items:center;min-height:440px}
 .panel{border-left:1px solid var(--line);padding:12px 16px;background:var(--surface)}
 .ctl{display:grid;gap:4px;margin:0 0 14px}
 .ctl label{font-size:.8rem;color:var(--fg-2)}
@@ -180,6 +180,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'popover',name:'Popover',desc:'ボタンの横に出す小さな枠。もう一度押すか、Esc か外側のクリックで閉じる。位置は上下左右から選び、画面の端での位置の調整はしない。',
   c:[['open','seg',['off','on']],['placement','seg',['bottom','top','left','right']]],
   r:p=>`<mk-popover placement="${p.placement}"${p.open==='on'?' open':''}><mk-button slot="trigger" variant="secondary">詳しく</mk-button><mk-text>数値は毎日 0 時に更新されます。</mk-text></mk-popover>`,roomy:true},
+ {id:'dropdown',name:'Dropdown menu',desc:'ボタンから開くメニュー。矢印キーと Home / End で移動し、Enter かクリックで選ぶ。Esc・Tab・外側のクリックで閉じる。選んだ後の処理は使う側が持つ。',
+  c:[['open','seg',['off','on']],['placement','seg',['bottom','top','left','right']]],
+  r:p=>`<mk-dropdown placement="${p.placement}"${p.open==='on'?' open':''}><mk-button slot="trigger" variant="secondary">操作</mk-button><mk-menu-item value="edit">編集する</mk-menu-item><mk-menu-item value="copy">複製する</mk-menu-item><mk-menu-item value="archive" disabled>アーカイブする</mk-menu-item><hr><mk-menu-item value="delete" danger>削除する</mk-menu-item></mk-dropdown>`,roomy:true},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},

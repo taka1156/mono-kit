@@ -26,3 +26,4 @@ import './mk-switch/mk-switch';
 import './mk-table/mk-table';
 import './mk-dialog/mk-dialog';
 import './mk-popover/mk-popover';
+import './mk-dropdown/mk-dropdown';

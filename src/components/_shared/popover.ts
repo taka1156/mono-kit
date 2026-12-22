@@ -1,6 +1,6 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { base, emit } from './base';
-import { activeElement } from './focus';
+import { activeElement, containsDeep } from './focus';
 
 const anchorSupported = typeof CSS !== 'undefined' && CSS.supports('anchor-name: --a');
 let count = 0;
@@ -146,7 +146,7 @@ export abstract class MkPopoverBase extends LitElement {
   private onBeforeToggle(e: Event): void {
     if ((e as ToggleEvent).newState !== 'closed') return;
     const a = activeElement();
-    this.focusInside = !!a && (this.contains(a) || this.renderRoot.contains(a)) && a !== this.trigger;
+    this.focusInside = !!a && containsDeep(this, a) && !(this.trigger && containsDeep(this.trigger, a));
   }
 
   private onToggle(e: Event): void {
