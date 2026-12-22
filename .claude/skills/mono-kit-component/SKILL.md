@@ -11,6 +11,12 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 - Make tints with `color-mix()` from a token: backgrounds 8–14%, borders 35–40%.
 - Status colors (`--ok`, `--warn`, `--ng`) stay separate from the accent.
 
+## Styling with UnoCSS
+- Components are styled with UnoCSS utilities, using its shadow-dom mode so each component's own utilities are injected into its shadow root.
+- The UnoCSS theme maps every color, spacing, radius and font-size key to the tokens above (e.g. `accent` → `var(--accent)`, spacing `1` → `var(--space-1)`). The theme holds no literal values.
+- Use only utilities that come from that theme. Arbitrary values (`p-[13px]`, `text-[#333]`, `rounded-[7px]`) are not allowed.
+- Component-local variables (`--pc`, `--cc`, `--mc`) may still be set in plain CSS when a utility can't express it.
+
 ## Accent usage
 - One emphasis per component.
 - Selected state: accent text + `--accent-soft` background, or a 2px inset accent line at the bottom.
