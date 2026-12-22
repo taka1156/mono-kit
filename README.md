@@ -61,8 +61,9 @@ The classes (`c-btn`, `c-pill`, `c-meter`, ...) and their CSS live inside `src/i
 
 ## Opening the catalog
 
-- Locally: open `src/index.html` in a browser. No build step.
-- Online: the GitHub Actions workflow `.github/workflows/pages.yml` publishes only `src/index.html` to GitHub Pages on every push to `master` that changes it (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
+- Locally: open `src/index.html` in a browser, or run `npm run dev` for the Vite dev server.
+- Build: `npm run build` writes the catalog to `dist/`; `npm run preview` serves `dist/`.
+- Online: the GitHub Actions workflow `.github/workflows/pages.yml` runs the build and publishes `dist/` to GitHub Pages on every push to `master` that changes `src/`, the package files or the Vite/UnoCSS config (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
@@ -82,7 +83,7 @@ Example: `src/index.html?component=button&variant=danger&theme=dark&accent=cyan&
 
 ## Visual snapshot tests
 
-`tests/visual/` holds Playwright screenshot tests of the catalog. The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
+`tests/visual/` holds Playwright screenshot tests of the built catalog: the test runs `npm run build` and opens `dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:

@@ -61,8 +61,9 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 
 ## カタログの開き方
 
-- 手元で見る：`src/index.html` をブラウザで開くだけです。ビルドは要りません。
-- オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/index.html` の変更が push されたとき（または手動実行したとき）に、`src/index.html` だけを GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
+- 手元で見る：`src/index.html` をブラウザで開くか、`npm run dev` で Vite の開発サーバーを立てます。
+- ビルド：`npm run build` でカタログを `dist/` に出します。`npm run preview` で `dist/` を開けます。
+- オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/`・パッケージのファイル・Vite と UnoCSS の設定の変更が push されたとき（または手動実行したとき）に、ビルドして `dist/` を GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 
@@ -82,7 +83,7 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 
 ## 見た目の差分テスト
 
-`tests/visual/` に、カタログを Playwright でスクリーンショットするテストがあります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
+`tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストは `npm run build` を回し、`dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。
