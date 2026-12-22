@@ -20,3 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build:kit
+      - run: npm run test:worker
+      # Worker の設定と bundle を確かめる（デプロイはしない）
+      - run: npx wrangler deploy --dry-run

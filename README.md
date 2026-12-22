@@ -117,6 +117,19 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 
 The docs are in Japanese. Attributes, properties, events, slots and parts are read from the component code (`scripts/kit/api.ts`); what the code cannot say (purpose, when to use, examples, pitfalls) is in `src/catalog/components.ts`, and the screen examples are in `src/catalog/patterns.ts`. The build fails when a registered tag has no metadata or the examples use a tag, attribute, value or event that does not exist; `.github/workflows/kit.yml` runs it on every push. The public site defaults to `https://mono-kit.taka1156.site/` and can be changed with `SITE_URL`. The build needs Node 22.18 or later (it runs TypeScript files directly).
 
+### Worker and MCP server
+
+One Cloudflare Worker serves `dist-site/` (`wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `worker/src/` answers only `/mcp`. It is a public, read-only MCP server (Streamable HTTP, JSON responses, no session, no auth):
+
+| Method | Returns |
+| --- | --- |
+| `tools/call` `mono_kit_list_components` | The light index of components to choose from (optional `category`, `pattern`, `query`) |
+| `tools/call` `mono_kit_get_context` | The chosen components' API and examples, the install tags, theme and token usage, and prohibitions; candidates for unknown names (`components`, optional `pattern`) |
+| `skills/list`, `skills/get` | The skill `skill://mono-kit/SKILL.md` with the SHA-256 digest and size of each of its files (Skills extension `io.modelcontextprotocol/skills`, SEP-2640) |
+| `resources/list`, `resources/read` | The skill's files (`SKILL.md` and `references/`) as `skill://mono-kit/...` resources |
+
+Deploys run on Cloudflare Workers Builds (Git integration) with `npm run build:kit` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `npm run build:kit` and then `npm run dev:worker` (wrangler dev) serve the same site, and `npm run test:worker` tests `/mcp` against `dist-site/`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+
 ## Opening a component by URL
 
 The catalog takes query parameters, which override the values kept in `localStorage`:

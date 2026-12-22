@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "scripts/kit", "vite.config.ts"]
+  "include": ["src", "scripts/kit", "worker", "vite.config.ts"]
 }

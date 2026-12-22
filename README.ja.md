@@ -117,6 +117,19 @@
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `src/catalog/components.ts`、画面パターンは `src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
+### Worker と MCP サーバー
+
+`dist-site/` は 1 つの Cloudflare Worker で出します（`wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`worker/src/` の Hono アプリは `/mcp` だけに答えます。公開の読み取り専用 MCP サーバーです（Streamable HTTP、JSON で返す、セッションなし、認証なし）。
+
+| メソッド | 返すもの |
+| --- | --- |
+| `tools/call` `mono_kit_list_components` | 部品を選ぶための軽い索引（`category`・`pattern`・`query` は任意） |
+| `tools/call` `mono_kit_get_context` | 選んだ部品の API と作例、導入タグ、テーマとトークンの使い方、禁止事項。存在しない名前には候補（`components`、`pattern` は任意） |
+| `skills/list`・`skills/get` | Skill `skill://mono-kit/SKILL.md` と、そのファイルごとの SHA-256 と大きさ（Skills 拡張 `io.modelcontextprotocol/skills`、SEP-2640） |
+| `resources/list`・`resources/read` | Skill のファイル（`SKILL.md` と `references/`）を `skill://mono-kit/...` のリソースとして |
+
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ビルドコマンドは `npm run build:kit`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `npm run build:kit` のあと `npm run dev:worker`（wrangler dev）で同じサイトを出せ、`npm run test:worker` で `dist-site/` に対して `/mcp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
+
 ## URL で部品を開く
 
 カタログはクエリパラメータを受け取り、`localStorage` に保存された値より優先します。

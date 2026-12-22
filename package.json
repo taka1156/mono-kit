@@ -9,9 +9,12 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint:css": "stylelint \"src/**/*.html\" \"src/components/**/*.ts\"",
-    "test:visual": "playwright test"
+    "test:visual": "playwright test",
+    "test:worker": "node --test tests/worker/*.test.mjs",
+    "dev:worker": "wrangler dev"
   },
   "dependencies": {
+    "hono": "^5.0.5",
     "lit": "^3.3.3"
   },
   "devDependencies": {
@@ -20,6 +23,7 @@
     "postcss-lit": "^1.4.2",
     "stylelint": "^18.2.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
   }
 }
