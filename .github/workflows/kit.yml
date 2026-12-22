@@ -1,0 +1,22 @@
+name: Distribution kit
+
+# 配布物（dist-site/cp/）を生成する。部品のコードとメタデータ（src/catalog/）が食い違うと失敗する
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:kit

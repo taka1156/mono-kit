@@ -16,6 +16,8 @@
 
 ## トークン（CSS 変数）
 
+定義は `src/tokens.css` にあり、カタログと配布物のビルドで共有します。
+
 | 変数 | 用途 |
 | --- | --- |
 | `--bg` | ページの背景 |
@@ -88,7 +90,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select` です。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select` です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
 
 ## カタログの開き方
 
@@ -97,6 +99,23 @@
 - オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/`・パッケージのファイル・Vite の設定の変更が push されたとき（または手動実行したとき）に、ビルドして `dist/` を GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
+
+## AI 向けの配布物
+
+`npm run build:kit` で `dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がカタログ、`cp/` の下が配布物です。
+
+| パス | 中身 |
+| --- | --- |
+| `/` | カタログ（`npm run build` と同じ） |
+| `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
+| `/cp/tokens.css` | `src/tokens.css` の写し |
+| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル（Skills over MCP でも同じものを出す） |
+| `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
+| `/cp/custom-elements.json` | Custom Elements Manifest |
+| `/cp/mcp/` | MCP Tool `mono_kit_list_components`・`mono_kit_get_context` が返すデータと Tool の定義 |
+| `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
+
+文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `src/catalog/components.ts`、画面パターンは `src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
 ## URL で部品を開く
 
@@ -116,7 +135,7 @@
 
 `tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストは `npm run build` を回し、`dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
-同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
+同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `dist-site/cp/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは `npm run build:kit` も回します）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。

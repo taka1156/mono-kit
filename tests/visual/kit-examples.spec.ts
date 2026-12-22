@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { test, expect, type Page } from '@playwright/test';
+
+// Renders every example of the distribution docs (each component's minimal example and the
+// screen patterns) with the built dist-site/cp/components.js and tokens.css, and checks that
+// it uses only existing tags, attributes, values and slots and logs no errors. No screenshots.
+// dist-site/ is made by `npm run build:kit` (the webServer command runs it).
+
+type Api = { tag: string; attributes: { name: string; values?: string[] }[]; slots: string[] };
+type Data = {
+  baseUrl: string;
+  install: { html: string };
+  components: { tag: string; example: string; api: Api[] }[];
+  patterns: { id: string; page: string }[];
+};
+const data: Data = JSON.parse(readFileSync('dist-site/cp/mcp/data.json', 'utf8'));
+const apis = Object.fromEntries(data.components.flatMap((c) => c.api).map((a) => [a.tag, a]));
+const origin = new URL(data.baseUrl).origin;
+
+const componentPage = (example: string) =>
+  `<!DOCTYPE html><html lang="ja" data-accent="cyan"><head><meta charset="UTF-8">${data.install.html}</head><body>${example}</body></html>`;
+
+async function render(page: Page, html: string): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Anything outside the site (sample images, web fonts) gets an empty answer.
+  await page.route('**/*', (route) => route.fulfill({ status: 204 }));
+  await page.route(`${origin}/**`, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/example.html') return route.fulfill({ contentType: 'text/html', body: html });
+    return route.fulfill({ path: `dist-site${path}` });
+  });
+  await page.goto(`${origin}/example.html`);
+  await page.waitForFunction(() => !!customElements.get('mk-button'));
+  await page.waitForTimeout(600);
+  return errors;
+}
+
+// Problems in the page: undefined or not upgraded mk-* elements, unknown attributes or values,
+// and slot names the parent mk-* element does not have. <template> contents are checked too.
+function problems(page: Page): Promise<string[]> {
+  return page.evaluate((apis: Record<string, Api>) => {
+    const out: string[] = [];
+    const global = /^(id|class|style|slot|hidden|title|lang|dir|tabindex|role|inert|part|aria-[a-z-]+|data-[a-z0-9-]*)$/;
+    const roots: ParentNode[] = [document, ...[...document.querySelectorAll('template')].map((t) => t.content)];
+    for (const root of roots) {
+      for (const el of root.querySelectorAll('*')) {
+        const tag = el.localName;
+        const parent = el.parentElement?.localName;
+        const slot = el.getAttribute('slot');
+        if (slot !== null && parent?.startsWith('mk-') && !apis[parent]?.slots.includes(slot)) out.push(`${parent} に slot="${slot}" はない`);
+        if (!tag.startsWith('mk-')) continue;
+        const api = apis[tag];
+        if (!api) {
+          out.push(`${tag} は存在しない`);
+          continue;
+        }
+        if (root === document && (!customElements.get(tag) || !el.shadowRoot)) out.push(`${tag} が登録されていない`);
+        for (const { name, value } of el.attributes) {
+          if (global.test(name)) continue;
+          const def = api.attributes.find((a) => a.name === name);
+          if (!def) out.push(`${tag} に ${name} 属性はない`);
+          else if (def.values && value !== '' && !def.values.includes(value)) out.push(`${tag} の ${name}="${value}" はない`);
+        }
+      }
+    }
+    if (!getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) out.push('--accent が決まっていない');
+    return out;
+  }, apis);
+}
+
+for (const c of data.components) {
+  test(`kit example ${c.tag}`, async ({ page }) => {
+    const errors = await render(page, componentPage(c.example));
+    expect(await problems(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const p of data.patterns) {
+  test(`kit pattern ${p.id}`, async ({ page }) => {
+    const errors = await render(page, p.page);
+    expect(await problems(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}

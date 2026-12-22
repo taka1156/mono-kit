@@ -16,6 +16,8 @@ The components are Lit Web Components in `src/components/` (one folder per compo
 
 ## Tokens (CSS variables)
 
+They are defined in `src/tokens.css`, which the catalog and the distribution build share.
+
 | Variable | Use |
 | --- | --- |
 | `--bg` | Page background |
@@ -88,7 +90,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Radio group | `mk-radio-group` with `mk-radio` |
 | Switch | `mk-switch` |
 
-Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, and `mk-select` from `mk-dropdown`.
+Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, and `mk-select` from `mk-dropdown`. Each component lists the events it fires in `static events` on its class.
 
 ## Opening the catalog
 
@@ -97,6 +99,23 @@ Import `src/components/index.ts` to register all of them. Variants and states ar
 - Online: the GitHub Actions workflow `.github/workflows/pages.yml` runs the build and publishes `dist/` to GitHub Pages on every push to `master` that changes `src/`, the package files or the Vite config (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
+
+## Distribution for AI agents
+
+`npm run build:kit` writes `dist-site/` (not in Git), laid out for Workers Assets: the catalog at the top and the distribution files under `cp/`, so one site serves both.
+
+| Path | Contents |
+| --- | --- |
+| `/` | The catalog (same as `npm run build`) |
+| `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
+| `/cp/tokens.css` | Copy of `src/tokens.css` |
+| `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern (also served as Skills over MCP) |
+| `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
+| `/cp/custom-elements.json` | Custom Elements Manifest |
+| `/cp/mcp/` | Data and tool definitions for the MCP tools `mono_kit_list_components` and `mono_kit_get_context` |
+| `/_headers` | CORS and `no-cache` on `/cp/*` |
+
+The docs are in Japanese. Attributes, properties, events, slots and parts are read from the component code (`scripts/kit/api.ts`); what the code cannot say (purpose, when to use, examples, pitfalls) is in `src/catalog/components.ts`, and the screen examples are in `src/catalog/patterns.ts`. The build fails when a registered tag has no metadata or the examples use a tag, attribute, value or event that does not exist; `.github/workflows/kit.yml` runs it on every push. The public site defaults to `https://mono-kit.taka1156.site/` and can be changed with `SITE_URL`. The build needs Node 22.18 or later (it runs TypeScript files directly).
 
 ## Opening a component by URL
 
@@ -116,7 +135,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 `tests/visual/` holds Playwright screenshot tests of the built catalog: the test runs `npm run build` and opens `dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
-The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
+The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. `kit-examples.spec.ts` renders each example of the distribution with the built `dist-site/cp/` files and checks that it uses only existing tags, attributes, values and slots and logs no errors (no screenshots; the test server also runs `npm run build:kit`). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:
