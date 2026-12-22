@@ -62,3 +62,4 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 - It is added to the snapshot case list for light and dark.
 - Wording and sample content are generic (no site- or repo-specific names; use example.com-style samples).
 - Stylelint passes (npm run lint:css).
+- The blocked-class check passes (npm run lint:unocss).

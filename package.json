@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint:css": "stylelint \"src/**/*.html\"",
+    "lint:unocss": "node scripts/unocss-blocked.mjs",
     "test:visual": "playwright test"
   },
   "dependencies": {

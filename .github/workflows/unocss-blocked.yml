@@ -1,0 +1,21 @@
+name: UnoCSS blocked classes
+
+# 部品の中に uno.config.ts の禁止リストに当たるクラスがあれば、ファイル・行・クラスを出して失敗させる
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  blocked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:unocss
