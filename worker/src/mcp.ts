@@ -20,7 +20,8 @@ const SKILL_URI = `${SKILL_ROOT}/SKILL.md`;
 
 const INSTRUCTIONS = [
   'mono-kit は、個人用Webアプリ・ツールのUI（ダッシュボード、フォーム、一覧、設定画面）を作るための Web Components（mk-* 要素）のセット。',
-  'UI を書き始める前に mono_kit_list_components で部品の一覧を見て、画面に合う部品を選び、mono_kit_get_context で選んだ部品の導入タグ・API・作例・禁止事項を取ってから実装する。',
+  'UI を書き始める前に list_components で部品の一覧を見て、画面に合う部品を選び、get_context で選んだ部品の導入タグ・API・作例・禁止事項を取ってから実装する。',
+  'MCP ポータル経由では Tool 名に接頭辞が付く（例: mono_kit_list_components）。',
   `同じ手順は Skill ${SKILL_URI} にもある。`,
 ].join('\n');
 
@@ -134,15 +135,15 @@ export class McpServer {
       case 'tools/call': {
         const { data } = await this.data();
         const args = (params.arguments ?? {}) as Record<string, unknown>;
-        if (params.name === 'mono_kit_list_components') {
+        if (params.name === 'list_components') {
           const input: ListInput = {};
           for (const k of ['category', 'pattern', 'query'] as const) if (typeof args[k] === 'string') input[k] = args[k] as string;
           return { content: [{ type: 'text', text: listComponents(data, input) }] };
         }
-        if (params.name === 'mono_kit_get_context') {
+        if (params.name === 'get_context') {
           const components = Array.isArray(args.components) ? args.components.filter((x): x is string => typeof x === 'string') : typeof args.components === 'string' ? [args.components] : [];
           if (!components.length) {
-            return { isError: true, content: [{ type: 'text', text: 'components に部品のタグ名か部品名を 1 つ以上渡す（例: ["mk-button", "mk-table"]）。候補は mono_kit_list_components で見る。' }] };
+            return { isError: true, content: [{ type: 'text', text: 'components に部品のタグ名か部品名を 1 つ以上渡す（例: ["mk-button", "mk-table"]）。候補は list_components で見る。' }] };
           }
           const input: ContextInput = { components };
           if (typeof args.pattern === 'string') input.pattern = args.pattern;

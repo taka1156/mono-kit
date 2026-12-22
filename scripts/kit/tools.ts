@@ -54,7 +54,7 @@ const indexEntry = (c: KitComponent) =>
     ...(c.alternatives?.length ? [`- 似た部品: ${c.alternatives.join(' / ')}`] : []),
   ].join('\n');
 
-/** mono_kit_list_components: the light index to choose from (no API, no examples). */
+/** list_components: the light index to choose from (no API, no examples). */
 export function listComponents(data: KitData, input: ListInput = {}): string {
   const notes: string[] = [];
   let list = data.components;
@@ -80,18 +80,18 @@ export function listComponents(data: KitData, input: ListInput = {}): string {
     '## 全体ルール',
     bullets(data.rules),
     '## 導入タグの形',
-    `\`<link rel="stylesheet" href="${data.install.css}">\` と \`<script type="module" src="${data.install.js}"></script>\` を head に置く（正確なタグは mono_kit_get_context が返す）`,
+    `\`<link rel="stylesheet" href="${data.install.css}">\` と \`<script type="module" src="${data.install.js}"></script>\` を head に置く（正確なタグは get_context が返す）`,
     ...(pattern
       ? [`## ${pattern.name}（${pattern.id}）の選び方`, pattern.purpose, bullets(pattern.howToChoose), `候補: ${pattern.tags.join('、')}`]
       : []),
     '## 部品',
     ...list.map(indexEntry),
     '## 次にすること',
-    '画面に合う部品を選び、その名前（タグ名か部品名）を mono_kit_get_context の components に渡して、API・作例・禁止事項を取る。',
+    '画面に合う部品を選び、その名前（タグ名か部品名）を mono-kit の get_context（MCP ポータル経由では接頭辞付き、例: mono_kit_get_context）の components に渡して、API・作例・禁止事項を取る。',
   ].join('\n\n');
 }
 
-/** mono_kit_get_context: details of the chosen components only, with install tags and rules. */
+/** get_context: details of the chosen components only, with install tags and rules. */
 export function getContext(data: KitData, input: ContextInput): string {
   const chosen: KitComponent[] = [];
   const unknown: string[] = [];
@@ -106,7 +106,7 @@ export function getContext(data: KitData, input: ContextInput): string {
     out.push(
       '## 見つからない部品',
       bullets(unknown.map((u) => `「${u}」はない。近い候補: ${suggest(data, u).map((c) => `${c.tag}（${c.name}）`).join('、')}`)),
-      '候補から選び直して、もう一度 mono_kit_get_context を呼ぶ。候補にないものを作らない。',
+      '候補から選び直して、もう一度 get_context を呼ぶ。候補にないものを作らない。',
     );
   }
   if (input.pattern && !pattern) out.push(`注: pattern「${input.pattern}」はない。dashboard・form・list・settings から選ぶ`);

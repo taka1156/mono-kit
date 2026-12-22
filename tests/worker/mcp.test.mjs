@@ -42,7 +42,7 @@ test('initialize declares tools, resources and the skills extension', async () =
   assert.ok(result.capabilities.resources);
   assert.deepEqual(result.capabilities.extensions['io.modelcontextprotocol/skills'], {});
   assert.equal(result.serverInfo.name, 'mono-kit');
-  assert.match(result.instructions, /mono_kit_list_components/);
+  assert.match(result.instructions, /list_components/);
   assert.match(result.instructions, /skill:\/\/mono-kit\/SKILL\.md/);
 });
 
@@ -62,24 +62,24 @@ test('tools/list returns the two generated tools', async () => {
   const { result } = await rpc('tools/list');
   const tools = JSON.parse(readFileSync(join(site, 'cp/mcp/tools.json'), 'utf8'));
   assert.deepEqual(result.tools, tools);
-  assert.deepEqual(result.tools.map((t) => t.name), ['mono_kit_list_components', 'mono_kit_get_context']);
+  assert.deepEqual(result.tools.map((t) => t.name), ['list_components', 'get_context']);
   for (const word of ['UI生成', 'ダッシュボード', 'フォーム', '一覧', '設定画面', 'Web Components']) {
     assert.ok(result.tools[0].description.includes(word), `list description has ${word}`);
   }
 });
 
-test('mono_kit_list_components returns the light index', async () => {
-  const text = toolText(await rpc('tools/call', { name: 'mono_kit_list_components', arguments: {} }));
+test('list_components returns the light index', async () => {
+  const text = toolText(await rpc('tools/call', { name: 'list_components', arguments: {} }));
   assert.match(text, /mk-button/);
   assert.match(text, /mk-table/);
   assert.doesNotMatch(text, /API: mk-/);
   assert.doesNotMatch(text, /```/);
-  const form = toolText(await rpc('tools/call', { name: 'mono_kit_list_components', arguments: { pattern: 'form' } }));
+  const form = toolText(await rpc('tools/call', { name: 'list_components', arguments: { pattern: 'form' } }));
   assert.match(form, /フォーム（form）の選び方/);
 });
 
-test('mono_kit_get_context returns only the chosen components with the install tags', async () => {
-  const text = toolText(await rpc('tools/call', { name: 'mono_kit_get_context', arguments: { components: ['mk-button', 'Tabs'], pattern: 'list' } }));
+test('get_context returns only the chosen components with the install tags', async () => {
+  const text = toolText(await rpc('tools/call', { name: 'get_context', arguments: { components: ['mk-button', 'Tabs'], pattern: 'list' } }));
   const { install } = JSON.parse(readFileSync(join(site, 'cp/mcp/data.json'), 'utf8'));
   assert.ok(text.includes(install.html));
   assert.ok(text.includes(`${install.css}"`) && text.includes(`${install.js}"`));
@@ -89,14 +89,14 @@ test('mono_kit_get_context returns only the chosen components with the install t
   assert.match(text, /完成形の作例/);
 });
 
-test('mono_kit_get_context offers candidates for an unknown name', async () => {
-  const text = toolText(await rpc('tools/call', { name: 'mono_kit_get_context', arguments: { components: ['mk-buton'] } }));
+test('get_context offers candidates for an unknown name', async () => {
+  const text = toolText(await rpc('tools/call', { name: 'get_context', arguments: { components: ['mk-buton'] } }));
   assert.match(text, /見つからない部品/);
   assert.match(text, /mk-button/);
 });
 
-test('mono_kit_get_context without components is a tool error', async () => {
-  const { result } = await rpc('tools/call', { name: 'mono_kit_get_context', arguments: {} });
+test('get_context without components is a tool error', async () => {
+  const { result } = await rpc('tools/call', { name: 'get_context', arguments: {} });
   assert.equal(result.isError, true);
 });
 

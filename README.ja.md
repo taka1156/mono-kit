@@ -112,19 +112,19 @@
 | `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル（Skills over MCP でも同じものを出す） |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | MCP Tool `mono_kit_list_components`・`mono_kit_get_context` が返すデータと Tool の定義 |
+| `/cp/mcp/` | MCP Tool `list_components`・`get_context` が返すデータと Tool の定義 |
 | `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `src/catalog/components.ts`、画面パターンは `src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
 ### Worker と MCP サーバー
 
-`dist-site/` は 1 つの Cloudflare Worker で出します（`wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`worker/src/` の Hono アプリは `/mcp` だけに答えます。公開の読み取り専用 MCP サーバーです（Streamable HTTP、JSON で返す、セッションなし、認証なし）。
+`dist-site/` は 1 つの Cloudflare Worker で出します（`wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`worker/src/` の Hono アプリは `/mcp` だけに答えます。公開の読み取り専用 MCP サーバーです（Streamable HTTP、JSON で返す、セッションなし、認証なし）。直接つなぐと Tool 名は `list_components`・`get_context` で、MCP ポータル経由ではふつう接頭辞が付きます（例: `mono_kit_list_components`）。Skill と Tool の文にもそう書いてあります。
 
 | メソッド | 返すもの |
 | --- | --- |
-| `tools/call` `mono_kit_list_components` | 部品を選ぶための軽い索引（`category`・`pattern`・`query` は任意） |
-| `tools/call` `mono_kit_get_context` | 選んだ部品の API と作例、導入タグ、テーマとトークンの使い方、禁止事項。存在しない名前には候補（`components`、`pattern` は任意） |
+| `tools/call` `list_components` | 部品を選ぶための軽い索引（`category`・`pattern`・`query` は任意） |
+| `tools/call` `get_context` | 選んだ部品の API と作例、導入タグ、テーマとトークンの使い方、禁止事項。存在しない名前には候補（`components`、`pattern` は任意） |
 | `skills/list`・`skills/get` | Skill `skill://mono-kit/SKILL.md` と、そのファイルごとの SHA-256 と大きさ（Skills 拡張 `io.modelcontextprotocol/skills`、SEP-2640） |
 | `resources/list`・`resources/read` | Skill のファイル（`SKILL.md` と `references/`）を `skill://mono-kit/...` のリソースとして |
 

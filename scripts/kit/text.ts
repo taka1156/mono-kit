@@ -25,7 +25,7 @@ export const rules = [
 ];
 
 export const prohibitions = [
-  '部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら mono_kit_get_context で確かめる',
+  '部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら get_context で確かめる',
   'Shadow DOM の内側を外部 CSS で触らない（mk-button button { … } のようなセレクタは効かず、効いても壊れる）。調整は CSS 変数と公開された ::part() だけ',
   '部品がある UI を素の button・input・table・dialog などで作り直さない。ただしフォーム部品や mk-table・mk-accordion・mk-nav が求めるネイティブ要素を子要素に置くのは正しい使い方',
   '部品に色や大きさを直書きしない。色を変えたいときはトークン（--accent など）を :root で上書きする',
@@ -52,9 +52,10 @@ export const skill = {
   description:
     '個人用Webアプリ、ツール、ダッシュボード、フォーム、一覧、設定画面のUIを作成・修正するときに使う。mono-kitのWeb Componentsを一覧から選び、正しいAPIと作例を取得して組み立てる。既存のデザインシステムが指定されている場合や、Canvas・ゲームなど通常のUI部品を使わない場合は使わない。',
   steps: [
-    'UI を書き始める前に、MCP Tool `mono_kit_list_components` を呼んで部品の一覧を見る（画面の種類が分かれば pattern を付ける）',
+    'UI を書き始める前に、MCP Tool `list_components` を呼んで部品の一覧を見る（画面の種類が分かれば pattern を付ける）',
     '画面に合う部品を自分で選ぶ',
-    '選んだ部品の名前を渡して `mono_kit_get_context` を呼ぶ',
+    '選んだ部品の名前を渡して `get_context` を呼ぶ',
+    'MCP ポータル経由でつなぐと Tool 名に接頭辞が付く（例: mono_kit_list_components）。名前が list_components・get_context で終わる mono-kit の Tool を使う',
     '返ってきた導入タグ・API・作例・禁止事項に従って生成する',
     '存在しないタグ・属性・属性値・イベントを発明しない',
     '素の button・input などで既存の部品を作り直さない。ただしフォーム部品が求めるネイティブ要素を light DOM（部品の子要素）に置くのは現行の正しい使い方',
@@ -68,12 +69,12 @@ export const agentsSnippet =
 
 export const tools = {
   list: {
-    name: 'mono_kit_list_components',
+    name: 'list_components',
     description:
-      'UI生成の前に使う。個人用Webアプリ・ツールのダッシュボード、フォーム、一覧、設定画面のUIを作成・修正する前に呼ぶ。mono-kitで利用可能なWeb Components（UI部品）の索引と、画面に合う部品の選び方・全体ルール・導入タグの形を返す。ここから部品を選び、詳細は mono_kit_get_context で取る。既存のデザインシステムが指定されている場合や、Canvas・ゲームなど通常のUI部品を使わない場合は使わない。',
+      'UI生成の前に使う。個人用Webアプリ・ツールのダッシュボード、フォーム、一覧、設定画面のUIを作成・修正する前に呼ぶ。mono-kitで利用可能なWeb Components（UI部品）の索引と、画面に合う部品の選び方・全体ルール・導入タグの形を返す。ここから部品を選び、詳細は同じ mono-kit サーバーの get_context（MCP ポータル経由では接頭辞付き、例: mono_kit_get_context）で取る。既存のデザインシステムが指定されている場合や、Canvas・ゲームなど通常のUI部品を使わない場合は使わない。',
   },
   context: {
-    name: 'mono_kit_get_context',
+    name: 'get_context',
     description:
       'mono-kitのWeb Components（UI部品）でUIを生成するときに、選んだ部品の詳細を返す。導入タグ（components.js と tokens.css）、テーマとトークンの使い方、属性・property・イベント・slot・CSS part、最小の作例、禁止事項。pattern（dashboard・form・list・settings）を付けるとダッシュボード・フォーム・一覧・設定画面の完成形の作例も返す。存在しない部品名には近い候補を返す。',
   },
