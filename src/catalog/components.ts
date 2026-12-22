@@ -210,6 +210,55 @@ export const components: ComponentMeta[] = [
     notes: ['direction は row（既定、横並び）か vertical（縦並び、サイドバー）', 'a 要素は使う側が light DOM に書く'],
   },
   {
+    tag: 'mk-menu-button',
+    name: 'Menu button',
+    category: 'navigation',
+    purpose: '三本線（ハンバーガー）のアイコンのボタン。メニューやサイドのドロワーを開くトリガー。',
+    useWhen: ['狭い画面や、いつも出しておかなくてよいナビゲーションを、ドロワー（mk-dialog の placement="start"）やメニューにしまうとき'],
+    avoidWhen: ['その場で何かを実行するボタン（mk-button を使う）', '操作の一覧をボタンの横に出すとき（mk-dropdown を使う）'],
+    alternatives: ['mk-button: 文字のあるボタンや、ほかのアイコンのボタン', 'mk-dropdown: ボタンから開く操作のメニュー'],
+    example: `<mk-menu-button id="menu-button" label="メニュー"></mk-menu-button>
+<mk-dialog id="menu" placement="start" size="sm" close-label="閉じる">
+  <span slot="header">メニュー</span>
+  <mk-nav direction="vertical">
+    <a href="/" aria-current="page">ホーム</a>
+    <a href="/settings">設定</a>
+  </mk-nav>
+</mk-dialog>
+<script type="module">
+  const button = document.getElementById('menu-button');
+  const menu = document.getElementById('menu');
+  button.addEventListener('click', () => { menu.show(); button.expanded = true; });
+  menu.addEventListener('mk-close', () => { button.expanded = false; });
+</script>`,
+    notes: [
+      '押したときはふつうの click が出るだけ。メニューやドロワーを開くのは使う側が click で行う',
+      '開いている間は expanded を付ける。読み上げで開いていることが伝わり、アイコンが × になる。閉じたら外す',
+      'label は読み上げ用の名前。既定値が英語の "Menu" なので、日本語の画面では付ける',
+    ],
+  },
+  {
+    tag: 'mk-list',
+    name: 'List',
+    category: 'navigation',
+    purpose: '縦に並んだ項目から 1 つを選ぶリスト。選んだ項目をアクセントにする。',
+    useWhen: ['ドロワーやサイドの列で、同じページの中の表示や対象を切り替えるとき（項目が多くて mk-tabs に並ばないとき）'],
+    avoidWhen: ['別のページへの移動（mk-nav を使う）', 'フォームの値を選ぶとき（mk-select や mk-radio-group を使う）', '数個の表示切り替え（mk-tabs を使う）'],
+    alternatives: ['mk-nav: ページ間の移動（a 要素）', 'mk-tabs: 横に並ぶ少数の切り替え', 'mk-select: フォームの値'],
+    children: [{ tag: 'mk-list-item', purpose: '項目 1 つ。value で識別、selected で選択中、disabled で無効' }],
+    example: `<mk-list label="表示する項目">
+  <mk-list-item value="summary" selected>概要</mk-list-item>
+  <mk-list-item value="members">メンバー</mk-list-item>
+  <mk-list-item value="history">履歴</mk-list-item>
+  <mk-list-item value="archive" disabled>アーカイブ</mk-list-item>
+</mk-list>`,
+    notes: [
+      '項目を押すか Enter・Space で選ぶと、リストがその項目に selected を移して mk-change が出る（detail.index・detail.value・detail.item）。中身の出し分けは使う側が mk-change で行う',
+      '矢印キー（上下）・Home・End はフォーカスを動かすだけで、選ぶのは Enter・Space。ドロワーの中で選んだら閉じる、という使い方ができる',
+      'label はリストの読み上げ用の名前',
+    ],
+  },
+  {
     tag: 'mk-loading',
     name: 'Loading',
     category: 'feedback',

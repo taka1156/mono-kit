@@ -72,6 +72,8 @@
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
 | Nav | `mk-nav`（リンクを包む） |
+| Menu button | `mk-menu-button`（三本線のアイコン。`expanded` で × になる） |
+| List | `mk-list` と `mk-list-item` |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
@@ -90,7 +92,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` と `mk-list` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
 
 ## カタログの開き方
 
@@ -148,7 +150,7 @@
 
 `tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストは `npm run build` を回し、`dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
-同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `dist-site/cp/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは `npm run build:kit` も回します）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
+同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`list.spec.ts` は、`mk-list` のキーボード操作と選択、カタログの Menu button が部品一覧のドロワーを開き、選ぶと閉じることを確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `dist-site/cp/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは `npm run build:kit` も回します）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。

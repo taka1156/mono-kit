@@ -65,6 +65,10 @@ export const cases: Case[] = [
 
   { name: 'nav-row', component: 'nav', params: { direction: 'row' } },
   { name: 'nav-vertical', component: 'nav', params: { direction: 'vertical' } },
+  { name: 'menubutton-closed', component: 'menubutton', params: { expanded: 'off' } },
+  { name: 'menubutton-expanded', component: 'menubutton', params: { expanded: 'on' } },
+  { name: 'list-first', component: 'list', params: { selected: '概要' } },
+  { name: 'list-disabled', component: 'list', params: { selected: 'メンバー', disabled: 'on' } },
 
   { name: 'loading-spinner', component: 'loading', params: { kind: 'spinner' } },
   { name: 'loading-dots', component: 'loading', params: { kind: 'dots' } },
