@@ -1,0 +1,17 @@
+name: UnoCSS ratio
+
+# 部品の素の CSS と UnoCSS ユーティリティの割合を毎回出し、廃止ラインを超えたら失敗させる
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ratio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Measure plain CSS vs UnoCSS
+        run: node scripts/unocss-ratio.mjs src/components
