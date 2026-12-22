@@ -13,6 +13,10 @@ export const cases: Case[] = [
   { name: 'button-sm', component: 'button', params: { size: 'sm' } },
   { name: 'button-lg', component: 'button', params: { size: 'lg' } },
   { name: 'button-disabled', component: 'button', params: { disabled: 'on' } },
+  { name: 'button-icon', component: 'button', params: { icon: 'on' } },
+  { name: 'button-icon-only', component: 'button', params: { icon: 'only' } },
+  { name: 'button-icon-only-secondary', component: 'button', params: { icon: 'only', variant: 'secondary' } },
+  { name: 'button-loading', component: 'button', params: { loading: 'on' } },
 
   { name: 'link', component: 'link' },
 

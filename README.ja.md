@@ -57,7 +57,7 @@
 
 | 部品 | タグ |
 | --- | --- |
-| Button | `mk-button` |
+| Button | `mk-button`（`slot="icon"` でアイコン、アイコンだけなら `label`、`loading`） |
 | Link | `mk-link` |
 | Heading | `mk-heading`（見出し要素を包む） |
 | Text | `mk-text` |
@@ -116,7 +116,7 @@
 
 `tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストは `npm run build` を回し、`dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
-同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
+同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。

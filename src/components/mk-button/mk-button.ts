@@ -4,6 +4,9 @@ import { base } from '../_shared/base';
 
 /**
  * A button for actions. <mk-button variant="primary" size="md">Label</mk-button>
+ * An icon goes in slot="icon", before the label. With an icon and no label text the button is
+ * square; give it label="…" (its accessible name). loading shows a spinner, sets aria-busy and
+ * ignores clicks while it lasts; deciding when it loads is the consumer's job.
  * Focusing the element focuses its button, and aria-expanded / aria-haspopup set on the
  * element are passed to the button, so it can be the trigger of mk-popover or mk-dropdown.
  */
@@ -13,6 +16,9 @@ export class MkButton extends LitElement {
     variant: { reflect: true },
     size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
+    loading: { type: Boolean, reflect: true },
+    label: {},
+    _iconOnly: { state: true },
     expanded: { attribute: 'aria-expanded' },
     haspopup: { attribute: 'aria-haspopup' },
   };
@@ -44,6 +50,34 @@ export class MkButton extends LitElement {
       button:disabled {
         opacity: 0.45;
         cursor: not-allowed;
+      }
+      button.square {
+        width: var(--b-h);
+        padding: 0;
+      }
+      button[aria-busy='true'] {
+        cursor: progress;
+      }
+      .spin {
+        width: 1em;
+        height: 1em;
+        border-radius: var(--radius-full);
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        animation: sp 0.8s linear infinite;
+      }
+      @keyframes sp {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      ::slotted(svg) {
+        flex: 0 0 auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spin {
+          animation: none;
+        }
       }
       :host([variant='primary']) {
         --b-bg: var(--accent);
@@ -89,6 +123,9 @@ export class MkButton extends LitElement {
   declare variant: 'primary' | 'secondary' | 'ghost' | 'danger';
   declare size: 'sm' | 'md' | 'lg';
   declare disabled: boolean;
+  declare loading: boolean;
+  declare label?: string;
+  declare _iconOnly: boolean;
   declare expanded?: string;
   declare haspopup?: string;
 
@@ -97,16 +134,46 @@ export class MkButton extends LitElement {
     this.variant = 'primary';
     this.size = 'md';
     this.disabled = false;
+    this.loading = false;
+    this._iconOnly = false;
+  }
+
+  private icon = false;
+  private text = false;
+
+  private onIcon(e: Event): void {
+    this.icon = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._iconOnly = this.icon && !this.text;
+  }
+
+  private onText(e: Event): void {
+    this.text = (e.target as HTMLSlotElement)
+      .assignedNodes()
+      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== '');
+    this._iconOnly = this.icon && !this.text;
+  }
+
+  // While loading, the click goes no further than the button.
+  private onClick(e: Event): void {
+    if (this.loading) e.stopPropagation();
   }
 
   render() {
     return html`<button
       part="button"
       type="button"
+      class=${this._iconOnly ? 'square' : ''}
       ?disabled=${this.disabled}
+      aria-label=${ifDefined(this.label)}
+      aria-busy=${ifDefined(this.loading ? 'true' : undefined)}
       aria-expanded=${ifDefined(this.expanded)}
       aria-haspopup=${ifDefined(this.haspopup)}
-    ><slot></slot></button>`;
+      @click=${this.onClick}
+    >${this.loading ? html`<span part="spinner" class="spin" aria-hidden="true"></span>` : ''}<slot
+        name="icon"
+        ?hidden=${this.loading}
+        @slotchange=${this.onIcon}
+      ></slot><slot @slotchange=${this.onText}></slot></button>`;
   }
 }
 

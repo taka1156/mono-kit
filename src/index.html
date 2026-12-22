@@ -117,9 +117,9 @@ import './components/index.ts';
 const ACCENTS=[['cyan','シアン','#00d4ff','#0077b6'],['mint','ミント','#3ddc97','#0f7a50'],['amber','アンバー','#ffb454','#a15c00'],['lavender','ラベンダー','#b392f0','#6f42c1'],['sky','スカイ','#79c0ff','#0969da'],['coral','コーラル','#ff7b72','#c0362c'],['pink','ピンク','#ff79c6','#b5307a'],['lime','ライム','#c3e88d','#4d7a12']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S=[
- {id:'button',name:'Button',desc:'操作のボタン。primary はアクセントの塗り、その上の文字は on-accent。',
-  c:[['variant','seg',['primary','secondary','ghost','danger']],['size','seg',['sm','md','lg']],['label','text','保存する'],['disabled','seg',['off','on']]],
-  r:p=>`<mk-button variant="${p.variant}" size="${p.size}"${p.disabled==='on'?' disabled':''}>${esc(p.label)}</mk-button>`},
+ {id:'button',name:'Button',desc:'操作のボタン。primary はアクセントの塗り、その上の文字は on-accent。アイコンだけのときは label が読み上げ用の名前。loading の間は押しても何も起きない。',
+  c:[['variant','seg',['primary','secondary','ghost','danger']],['size','seg',['sm','md','lg']],['label','text','保存する'],['disabled','seg',['off','on']],['icon','seg',['off','on','only']],['loading','seg',['off','on']]],
+  r:p=>`<mk-button variant="${p.variant}" size="${p.size}"${p.disabled==='on'?' disabled':''}${p.loading==='on'?' loading':''}${p.icon==='only'?` label="${esc(p.label)}"`:''}>${p.icon!=='off'?'<svg slot="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':''}${p.icon==='only'?'':esc(p.label)}</mk-button>`},
  {id:'link',name:'Link',desc:'本文中のリンク。色はアクセントの文字用。',
   c:[['text','text','Cloudflare Workers の制限']],
   r:p=>`<mk-text>詳しくは <mk-link href="#">${esc(p.text)}</mk-link> を見てください。</mk-text>`},

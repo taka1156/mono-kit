@@ -57,7 +57,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 
 | Component | Tag |
 | --- | --- |
-| Button | `mk-button` |
+| Button | `mk-button` (an icon in `slot="icon"`, icon-only with `label`, `loading`) |
 | Link | `mk-link` |
 | Heading | `mk-heading` (wraps a heading element) |
 | Text | `mk-text` |
@@ -116,7 +116,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 `tests/visual/` holds Playwright screenshot tests of the built catalog: the test runs `npm run build` and opens `dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
-The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
+The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:
