@@ -24,3 +24,4 @@ import './mk-radio/mk-radio';
 import './mk-radio-group/mk-radio-group';
 import './mk-switch/mk-switch';
 import './mk-table/mk-table';
+import './mk-dialog/mk-dialog';

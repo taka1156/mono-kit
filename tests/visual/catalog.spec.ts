@@ -9,7 +9,9 @@ for (const theme of ['light', 'dark'] as const) {
       const q = new URLSearchParams({ component: c.component, ...c.params, theme, accent: 'cyan', isolate: '1' });
       await page.goto(`/?${q}`);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('#canvas')).toHaveScreenshot(`${c.name}-${theme}.png`);
+      const name = `${c.name}-${theme}.png`;
+      if (c.shot === 'page') await expect(page).toHaveScreenshot(name);
+      else await expect(page.locator('#canvas')).toHaveScreenshot(name);
     });
   }
 }

@@ -1,8 +1,9 @@
 // Snapshot cases for the catalog. Each case is one component with control values
 // (catalog URL params). Every case is captured in light and dark with the cyan accent.
-// Controls left out use the component's default values.
+// Controls left out use the component's default values. shot: 'page' captures the whole
+// viewport instead of the preview area, for overlays that sit in the top layer.
 
-export type Case = { name: string; component: string; params?: Record<string, string> };
+export type Case = { name: string; component: string; params?: Record<string, string>; shot?: 'page' };
 
 export const cases: Case[] = [
   { name: 'button-primary', component: 'button', params: { variant: 'primary' } },
@@ -74,6 +75,13 @@ export const cases: Case[] = [
   { name: 'field-hint', component: 'field', params: { state: 'hint', required: 'off' } },
   { name: 'field-required', component: 'field', params: { state: 'hint', required: 'on' } },
   { name: 'field-error', component: 'field', params: { state: 'error', required: 'on' } },
+
+  { name: 'dialog-center', component: 'dialog', params: { open: 'on', placement: 'center' }, shot: 'page' },
+  { name: 'dialog-sm', component: 'dialog', params: { open: 'on', size: 'sm' }, shot: 'page' },
+  { name: 'dialog-lg', component: 'dialog', params: { open: 'on', size: 'lg' }, shot: 'page' },
+  { name: 'dialog-start', component: 'dialog', params: { open: 'on', placement: 'start' }, shot: 'page' },
+  { name: 'dialog-end', component: 'dialog', params: { open: 'on', placement: 'end' }, shot: 'page' },
+  { name: 'dialog-bottom', component: 'dialog', params: { open: 'on', placement: 'bottom' }, shot: 'page' },
 
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },

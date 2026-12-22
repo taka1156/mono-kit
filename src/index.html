@@ -172,6 +172,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'field',name:'Field',desc:'ラベル・補足・エラーの並び。ラベルと入力欄は使う側が書く。必須の印は表示だけなので、入力欄にも required を付ける。',
   c:[['state','seg',['hint','error']],['required','seg',['off','on']],['label','text','メールアドレス']],
   r:p=>`<mk-field${p.required==='on'?' required':''}><label for="demo-fd">${esc(p.label)}</label><mk-input><input id="demo-fd" type="email" value="${p.state==='error'?'name@':'name@example.com'}"${p.required==='on'?' required':''}${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">メールアドレスの形になっていません</span>':'<span slot="hint">確認のメールが届きます</span>'}</mk-field>`},
+ {id:'dialog',name:'Dialog',desc:'モーダルのダイアログ。Esc と閉じるボタンで閉じ、背景のクリックでは閉じない。閉じたらフォーカスは開く前の場所に戻る。start / end はドロワー、bottom はシート。',
+  c:[['open','seg',['off','on']],['placement','seg',['center','start','end','bottom']],['size','seg',['md','sm','lg']]],
+  r:p=>`<mk-button variant="secondary" id="demo-open">ダイアログを開く</mk-button><mk-dialog id="demo-dialog" placement="${p.placement}" size="${p.size}" close-label="閉じる"${p.open==='on'?' open':''}><span slot="header">変更を保存しますか</span><mk-text>保存しないで閉じると、入力した内容は消えます。</mk-text><mk-button slot="footer" variant="secondary" data-close>キャンセル</mk-button><mk-button slot="footer" data-close>保存する</mk-button></mk-dialog>`},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},
@@ -243,6 +246,8 @@ $('ctls').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('ctls').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)setProp(t.dataset.k,t.value)});
 $('canvas').addEventListener('click',e=>{
  if(e.composedPath().some(n=>n instanceof HTMLAnchorElement))e.preventDefault();
+ if(e.target.closest('#demo-open'))$('demo-dialog').show();
+ if(e.target.closest('#demo-dialog [data-close]'))$('demo-dialog').close();
  if(e.target.closest('#demo-toggle')){st.mode=isDark()?'light':'dark';save();applyTheme();renderStage()}
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='コピー',1500)});
