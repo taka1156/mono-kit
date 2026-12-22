@@ -68,7 +68,7 @@
 | Tabs | `mk-tabs` と `mk-tab` |
 | Meter | `mk-meter` |
 | Link card | `mk-link-card` |
-| Feed list | `mk-feed` と `mk-feed-item` |
+| Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
 | Nav | `mk-nav`（リンクを包む） |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |

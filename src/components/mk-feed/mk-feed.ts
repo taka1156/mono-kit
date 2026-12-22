@@ -6,8 +6,10 @@ import { base } from '../_shared/base';
  * A list of articles or notices.
  * <mk-feed><mk-feed-item href="https://example.com/">Title<span slot="source">Source</span>
  *   <time slot="date">2026-01-01</time><mk-tag slot="tags">#tag</mk-tag></mk-feed-item></mk-feed>
+ * Content in slot="empty" (an mk-empty, for example) is shown only while the feed has no items.
  */
 export class MkFeed extends LitElement {
+  static properties = { _items: { state: true } };
   static styles = [
     base,
     css`
@@ -20,11 +22,29 @@ export class MkFeed extends LitElement {
         border-radius: var(--radius-md);
         background: var(--surface);
       }
+      li {
+        list-style: none;
+      }
     `,
   ];
 
+  declare _items: boolean;
+
+  constructor() {
+    super();
+    this._items = false;
+  }
+
+  // Whitespace between tags does not count as an item.
+  private onItems(e: Event): void {
+    this._items = (e.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+
   render() {
-    return html`<ul part="list"><slot></slot></ul>`;
+    return html`<ul part="list"
+      ><slot @slotchange=${this.onItems}></slot
+      ><li part="empty" ?hidden=${this._items}><slot name="empty"></slot></li
+    ></ul>`;
   }
 }
 
@@ -40,7 +60,8 @@ export class MkFeedItem extends LitElement {
         padding: var(--space-3) var(--space-4);
         border-top: 1px solid var(--line);
       }
-      :host(:first-child) li {
+      /* first-of-type, so an element in the feed's empty slot placed first does not count. */
+      :host(:first-of-type) li {
         border-top: 0;
       }
       li:hover {

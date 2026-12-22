@@ -61,6 +61,7 @@ export const cases: Case[] = [
 
   { name: 'feed-tags', component: 'feed', params: { count: '3', tags: 'on' } },
   { name: 'feed-no-tags', component: 'feed', params: { count: '3', tags: 'off' } },
+  { name: 'feed-empty', component: 'feed', params: { count: '0' } },
 
   { name: 'nav-row', component: 'nav', params: { direction: 'row' } },
   { name: 'nav-vertical', component: 'nav', params: { direction: 'vertical' } },

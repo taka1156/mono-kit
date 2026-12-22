@@ -68,7 +68,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Tabs | `mk-tabs` with `mk-tab` |
 | Meter | `mk-meter` |
 | Link card | `mk-link-card` |
-| Feed list | `mk-feed` with `mk-feed-item` |
+| Feed list | `mk-feed` with `mk-feed-item` (`slot="empty"` is shown while there are no items) |
 | Nav | `mk-nav` (wraps links) |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
