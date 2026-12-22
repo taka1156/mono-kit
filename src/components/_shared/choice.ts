@@ -23,7 +23,7 @@ function watchChecked(input: HTMLInputElement): void {
       },
       set(value: boolean) {
         native[k].set!.call(this, value);
-        for (const el of live) el.sync();
+        for (const el of live) el._sync();
       },
     });
   }
@@ -133,8 +133,8 @@ export abstract class MkChoice extends LitElement {
     this.read();
   }
 
-  /** Reads the input's state again. Called when any watched input's `checked` is set. */
-  sync(): void {
+  // Internal: reads the input's state again. Called when any watched input's `checked` is set.
+  _sync(): void {
     this.read();
   }
 

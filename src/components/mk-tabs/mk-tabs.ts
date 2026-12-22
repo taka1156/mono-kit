@@ -34,8 +34,8 @@ export class MkTabs extends LitElement {
 
   declare label?: string;
 
-  /** Recomputes which tab is in the Tab order (after a change from outside). */
-  requestRoving(): void {
+  // Internal (called by mk-tab): recomputes which tab is in the Tab order after a change from outside.
+  _requestRoving(): void {
     queueMicrotask(() => this.roving());
   }
 
@@ -143,7 +143,7 @@ export class MkTab extends LitElement {
     // A selected or disabled tab set from outside moves the Tab stop.
     if (changed.has('selected') || changed.has('disabled')) {
       const tabs = this.parentElement;
-      if (tabs instanceof MkTabs) tabs.requestRoving();
+      if (tabs instanceof MkTabs) tabs._requestRoving();
     }
   }
 

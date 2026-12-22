@@ -143,7 +143,7 @@ function own(block: ClassBlock): Own {
   const slots = [...t.matchAll(/<slot\b([^>]*)>/g)].map((m) => /\bname="([^"]+)"/.exec(m[1])?.[1] ?? '');
   const parts = [...t.matchAll(/\bpart="([^"]+)"/g)].map((m) => m[1]);
   const methods = [...t.matchAll(/\/\*\*[^]*?\*\/\s*\n\s*((?:async )?(\w+)\(([^)]*)\)(?:: ([^{]+?))?)\s*\{/g)]
-    .filter((m) => !/^(constructor|render)$/.test(m[2]))
+    .filter((m) => !/^(constructor|render)$|^_/.test(m[2]))
     .map((m) => ({ name: m[2], signature: `${m[2]}(${m[3]})${m[4] ? `: ${m[4].trim()}` : ''}` }));
   const hostAttrs: Record<string, string[]> = {};
   for (const m of t.matchAll(/:host\(\[([a-z-]+)(?:='([^']*)')?\]\)/g)) {
