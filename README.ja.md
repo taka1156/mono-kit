@@ -52,7 +52,7 @@
 
 ## カタログにある部品
 
-Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Meter、Link card、Feed list、Nav、Loading、Theme toggle、Code block、Table、Input。
+Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Meter、Link card、Feed list、Nav、Loading、Theme toggle、Code block、Table、Input、Textarea、Select、Checkbox、Radio group、Switch。
 
 部品のクラス（`c-btn`、`c-pill`、`c-meter` など）と CSS は、今は `src/index.html` の中にあります。
 

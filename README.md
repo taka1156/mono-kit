@@ -52,7 +52,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 
 ## Components in the catalog
 
-Button, Link, Heading, Text, Status pill, Tag, Callout, Panel, Tabs, Meter, Link card, Feed list, Nav, Loading, Theme toggle, Code block, Table, Input.
+Button, Link, Heading, Text, Status pill, Tag, Callout, Panel, Tabs, Meter, Link card, Feed list, Nav, Loading, Theme toggle, Code block, Table, Input, Textarea, Select, Checkbox, Radio group, Switch.
 
 The classes (`c-btn`, `c-pill`, `c-meter`, ...) and their CSS live inside `src/index.html` for now.
 

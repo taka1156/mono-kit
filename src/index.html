@@ -153,6 +153,34 @@ button,select,input{font:inherit;color:inherit}
 .c-input input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px}
 .c-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .c-input.error input{border-color:var(--ng)}.c-input .hint{font-size:.75rem;color:var(--fg-2)}.c-input.error .hint{color:var(--ng)}
+.c-input textarea,.c-input select{min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background-color:var(--surface);font-size:16px;color:var(--fg)}
+.c-input textarea{min-height:96px;resize:vertical;line-height:1.6}
+.c-input select{padding:0 36px 0 12px;appearance:none;cursor:pointer;
+ background-image:linear-gradient(45deg,transparent 50%,var(--fg-2) 50%),linear-gradient(135deg,var(--fg-2) 50%,transparent 50%);
+ background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.c-input textarea:focus,.c-input select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.c-input.error textarea,.c-input.error select{border-color:var(--ng)}
+.c-input :disabled{opacity:.45;cursor:not-allowed}
+.c-check,.c-switch{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;color:var(--fg)}
+.c-check input,.c-switch input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.c-check .box{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);transition:background .15s,border-color .15s}
+.c-check .box::after{content:"";width:10px;height:6px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:translateY(-1px) rotate(-45deg);opacity:0}
+.c-check.radio .box{border-radius:50%}
+.c-check.radio .box::after{width:8px;height:8px;border:0;border-radius:50%;background:var(--on-accent);transform:none}
+.c-check:hover .box{border-color:var(--accent)}
+.c-check input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.c-check input:checked+.box::after{opacity:1}
+.c-check input:focus-visible+.box,.c-switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.c-check:has(input:disabled),.c-switch:has(input:disabled){opacity:.45;cursor:not-allowed}
+.c-radios{display:grid;gap:2px;margin:0;padding:0;border:0}
+.c-radios legend{padding:0;margin-bottom:4px;font-size:.82rem;color:var(--fg-2)}
+.c-radios.row{display:flex;flex-wrap:wrap;gap:4px 16px}.c-radios.row legend{flex:1 1 100%}
+.c-switch .track{position:relative;flex:0 0 40px;width:40px;height:24px;border-radius:999px;border:1px solid var(--line);background:var(--chip);transition:background .15s,border-color .15s}
+.c-switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--fg-2);transition:transform .15s,background .15s}
+.c-switch:hover .track{border-color:var(--accent)}
+.c-switch input:checked+.track{background:var(--accent);border-color:var(--accent)}
+.c-switch input:checked+.track::after{background:var(--on-accent);transform:translateX(16px)}
+@media(prefers-reduced-motion:reduce){.c-check .box,.c-switch .track,.c-switch .track::after{transition:none}}
 @media(max-width:600px){.c-card{flex-direction:column}.c-card .img{flex-basis:100px}}
 </style>
 </head>
@@ -247,6 +275,21 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-in">${esc(p.label)}</label><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"><span class="hint">${p.state==='error'?'リポジトリ名が空です':'owner/name の形で入れます'}</span></div>`},
+ {id:'textarea',name:'Textarea',desc:'複数行の入力欄。Input と同じ枠と状態を持つ。',
+  c:[['state','seg',['default','error','disabled']],['label','text','メモ']],
+  r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-ta">${esc(p.label)}</label><textarea id="demo-ta"${p.state==='disabled'?' disabled':''}>${p.state==='error'?'':'ここに文章が入ります。'}</textarea><span class="hint">${p.state==='error'?'入力してください':'500 文字まで入れられます'}</span></div>`},
+ {id:'select',name:'Select',desc:'選択肢から 1 つ選ぶ欄。中身はネイティブの select。',
+  c:[['state','seg',['default','error','disabled']],['label','text','並び順']],
+  r:p=>`<div class="c-input ${p.state==='error'?'error':''}"><label for="demo-sel">${esc(p.label)}</label><select id="demo-sel"${p.state==='disabled'?' disabled':''}>${['新しい順','古い順','名前順'].map(o=>`<option>${o}</option>`).join('')}</select><span class="hint">${p.state==='error'?'選んでください':'一覧の並び順を変えます'}</span></div>`},
+ {id:'checkbox',name:'Checkbox',desc:'オン/オフのチェック。オンはアクセントの塗り。中身はネイティブの checkbox。',
+  c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','通知を受け取る']],
+  r:p=>`<label class="c-check"><input type="checkbox"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><span class="box" aria-hidden="true"></span><span>${esc(p.label)}</span></label>`},
+ {id:'radio',name:'Radio group',desc:'複数から 1 つを選ぶ。選択中はアクセント。中身はネイティブの radio。',
+  c:[['direction','seg',['column','row']],['disabled','seg',['off','on']],['legend','text','表示する件数']],
+  r:p=>`<fieldset class="c-radios ${p.direction==='row'?'row':''}"${p.disabled==='on'?' disabled':''}><legend>${esc(p.legend)}</legend>${['10 件','20 件','50 件'].map((o,i)=>`<label class="c-check radio"><input type="radio" name="demo-radio"${i===0?' checked':''}><span class="box" aria-hidden="true"></span><span>${o}</span></label>`).join('')}</fieldset>`},
+ {id:'switch',name:'Switch',desc:'すぐに反映される設定のオン/オフ。オンはアクセントのトラック。',
+  c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','自動で保存する']],
+  r:p=>`<label class="c-switch"><input type="checkbox" role="switch"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><span class="track" aria-hidden="true"></span><span>${esc(p.label)}</span></label>`},
 ];
 const FEED=[['Workers の新しい料金プランが発表された','cloudflare-blog','2026-12-20',['workers']],['Hono 5 のリリースノート','github','2026-12-19',['hono','release']],['D1 の読み取りレプリカが一般提供に','cloudflare-blog','2026-12-18',['d1']],['Go 1.27 の新機能まとめ','zenn','2026-12-17',['go']],['Rust で書く小さな CLI','qiita','2026-12-15',['rust','cli']]];
 function meter(p){
