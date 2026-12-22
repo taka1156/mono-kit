@@ -65,3 +65,34 @@ The classes (`c-btn`, `c-pill`, `c-meter`, ...) and their CSS live inside `src/i
 - Online: the GitHub Actions workflow `.github/workflows/pages.yml` publishes only `src/index.html` to GitHub Pages on every push to `master` that changes it (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
+
+## Opening a component by URL
+
+The catalog takes query parameters, which override the values kept in `localStorage`:
+
+| Parameter | Value |
+| --- | --- |
+| `component` | Component id (`button`, `meter`, `switch`, ...) |
+| Control name | Value of that control (`variant=primary`, `size=sm`, `value=58`). Controls left out use their defaults. |
+| `theme` | `auto` / `light` / `dark` |
+| `accent` | One of the 8 presets (`cyan`, `mint`, ...) |
+| `isolate` | `1` shows only the preview, without the bar, lists, controls, markup and tokens |
+
+Example: `src/index.html?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
+
+## Visual snapshot tests
+
+`tests/visual/` holds Playwright screenshot tests of the catalog. The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`.
+
+- CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
+- Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:
+
+```
+docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm ci && npm run test:visual"
+```
+
+- Update the baselines after an intended change, either:
+  - run the workflow by hand with `update` checked, download the `visual-baselines` artifact into `tests/visual/__screenshots__/` and commit it, or
+  - run `npm run test:visual -- --update-snapshots` inside the image above and commit the changed files.
+
+When you upgrade `@playwright/test`, change the image tag in the workflow and in the command above to the same version.

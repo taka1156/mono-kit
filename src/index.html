@@ -75,6 +75,10 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}
  .side .list{display:flex;flex-wrap:wrap;gap:4px}.side button{width:auto}.panel{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){.canvas{padding:16px}}
+/* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
+[data-isolate] .bar,[data-isolate] .side,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
+[data-isolate] .shell{display:block;min-height:0}
+[data-isolate] .stage{padding:16px}
 
 /* stylelint-enable */
 /* ===== 部品（値を持たず、変数だけ参照） ===== */
@@ -308,6 +312,15 @@ function meter(p){
 const root=document.documentElement,$=i=>document.getElementById(i);
 let st={story:'button',mode:'',accent:'cyan',props:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('catalog')||'{}'))}catch(e){}
+// URL の指定は localStorage より優先する（読み込み時は保存しない）
+const q=new URLSearchParams(location.search);
+{const s=S.find(x=>x.id===q.get('component'));
+ if(s){st.story=s.id;const p={};
+  s.c.forEach(([k,t,o])=>{if(!q.has(k))return;const v=q.get(k);if(t!=='seg'||o.includes(v))p[k]=v});
+  st.props=Object.assign({},st.props,{[s.id]:p})}}
+if(['auto','light','dark'].includes(q.get('theme')))st.mode=q.get('theme')==='auto'?'':q.get('theme');
+if(ACCENTS.some(a=>a[0]===q.get('accent')))st.accent=q.get('accent');
+if(q.get('isolate')==='1')document.documentElement.dataset.isolate='';
 const save=()=>{try{localStorage.setItem('catalog',JSON.stringify(st))}catch(e){}};
 const isDark=()=>st.mode==='dark'||(!st.mode&&matchMedia('(prefers-color-scheme: dark)').matches);
 const defaults=s=>Object.fromEntries(s.c.map(([k,t,o])=>[k,t==='seg'?o[0]:o]));

@@ -65,3 +65,34 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 - オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/index.html` の変更が push されたとき（または手動実行したとき）に、`src/index.html` だけを GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
+
+## URL で部品を開く
+
+カタログはクエリパラメータを受け取り、`localStorage` に保存された値より優先します。
+
+| パラメータ | 値 |
+| --- | --- |
+| `component` | 部品の id（`button`、`meter`、`switch` など） |
+| 操作パネルの項目名 | その項目の値（`variant=primary`、`size=sm`、`value=58`）。指定しない項目は初期値になります |
+| `theme` | `auto` / `light` / `dark` |
+| `accent` | 8 組のプリセットのどれか（`cyan`、`mint` など） |
+| `isolate` | `1` にすると、上のバー・一覧・操作パネル・マークアップ・トークンを隠してプレビューだけを出します |
+
+例：`src/index.html?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
+
+## 見た目の差分テスト
+
+`tests/visual/` に、カタログを Playwright でスクリーンショットするテストがあります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。
+
+- CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
+- 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。
+
+```
+docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm ci && npm run test:visual"
+```
+
+- 見た目を意図して変えたときの基準画像の更新は、次のどちらかです。
+  - ワークフローを手動実行して `update` にチェックを入れ、artifact `visual-baselines` を `tests/visual/__screenshots__/` に展開してコミットする
+  - 上のイメージの中で `npm run test:visual -- --update-snapshots` を回し、変わったファイルをコミットする
+
+`@playwright/test` を上げるときは、ワークフローと上のコマンドのイメージのタグも同じバージョンにします。

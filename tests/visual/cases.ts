@@ -1,0 +1,96 @@
+// Snapshot cases for the catalog. Each case is one component with control values
+// (catalog URL params). Every case is captured in light and dark with the cyan accent.
+// Controls left out use the component's default values.
+
+export type Case = { name: string; component: string; params?: Record<string, string> };
+
+export const cases: Case[] = [
+  { name: 'button-primary', component: 'button', params: { variant: 'primary' } },
+  { name: 'button-secondary', component: 'button', params: { variant: 'secondary' } },
+  { name: 'button-ghost', component: 'button', params: { variant: 'ghost' } },
+  { name: 'button-danger', component: 'button', params: { variant: 'danger' } },
+  { name: 'button-sm', component: 'button', params: { size: 'sm' } },
+  { name: 'button-lg', component: 'button', params: { size: 'lg' } },
+  { name: 'button-disabled', component: 'button', params: { disabled: 'on' } },
+
+  { name: 'link', component: 'link' },
+
+  { name: 'heading-plain', component: 'heading', params: { style: 'plain' } },
+  { name: 'heading-accent', component: 'heading', params: { style: 'accent' } },
+  { name: 'heading-bar', component: 'heading', params: { style: 'bar' } },
+  { name: 'heading-under', component: 'heading', params: { style: 'under' } },
+  { name: 'heading-h2', component: 'heading', params: { level: 'h2' } },
+  { name: 'heading-h3', component: 'heading', params: { level: 'h3' } },
+
+  { name: 'text-default', component: 'text', params: { tone: 'default' } },
+  { name: 'text-muted', component: 'text', params: { tone: 'muted' } },
+
+  { name: 'pill-ok', component: 'pill', params: { level: 'ok' } },
+  { name: 'pill-warn', component: 'pill', params: { level: 'warn' } },
+  { name: 'pill-danger', component: 'pill', params: { level: 'danger' } },
+  { name: 'pill-muted', component: 'pill', params: { level: 'muted' } },
+  { name: 'pill-accent', component: 'pill', params: { level: 'accent' } },
+
+  { name: 'tag-off', component: 'tag', params: { selected: 'off' } },
+  { name: 'tag-on', component: 'tag', params: { selected: 'on' } },
+
+  { name: 'callout-point', component: 'callout', params: { kind: 'point' } },
+  { name: 'callout-info', component: 'callout', params: { kind: 'info' } },
+  { name: 'callout-warn', component: 'callout', params: { kind: 'warn' } },
+  { name: 'callout-danger', component: 'callout', params: { kind: 'danger' } },
+
+  { name: 'panel-plain', component: 'panel', params: { style: 'plain' } },
+  { name: 'panel-accent', component: 'panel', params: { style: 'accent' } },
+
+  { name: 'tabs-line', component: 'tabs', params: { style: 'line', count: '3' } },
+  { name: 'tabs-pill', component: 'tabs', params: { style: 'pill', count: '3' } },
+
+  { name: 'meter-auto-normal', component: 'meter', params: { value: '42', max: '60', tone: 'auto' } },
+  { name: 'meter-auto-warn', component: 'meter', params: { value: '50', max: '60', tone: 'auto' } },
+  { name: 'meter-auto-danger', component: 'meter', params: { value: '58', max: '60', tone: 'auto' } },
+  { name: 'meter-accent', component: 'meter', params: { value: '58', max: '60', tone: 'accent' } },
+
+  { name: 'linkcard-row', component: 'linkcard', params: { layout: 'row' } },
+  { name: 'linkcard-vert', component: 'linkcard', params: { layout: 'vert' } },
+
+  { name: 'feed-tags', component: 'feed', params: { count: '3', tags: 'on' } },
+  { name: 'feed-no-tags', component: 'feed', params: { count: '3', tags: 'off' } },
+
+  { name: 'nav-row', component: 'nav', params: { direction: 'row' } },
+  { name: 'nav-vertical', component: 'nav', params: { direction: 'vertical' } },
+
+  { name: 'loading-spinner', component: 'loading', params: { kind: 'spinner' } },
+  { name: 'loading-dots', component: 'loading', params: { kind: 'dots' } },
+  { name: 'loading-skeleton', component: 'loading', params: { kind: 'skeleton' } },
+
+  { name: 'toggle', component: 'toggle' },
+
+  { name: 'code-header', component: 'code', params: { header: 'on' } },
+  { name: 'code-no-header', component: 'code', params: { header: 'off' } },
+
+  { name: 'table-plain', component: 'table', params: { style: 'plain' } },
+  { name: 'table-striped', component: 'table', params: { style: 'striped' } },
+
+  { name: 'input-default', component: 'input', params: { state: 'default' } },
+  { name: 'input-error', component: 'input', params: { state: 'error' } },
+
+  { name: 'textarea-default', component: 'textarea', params: { state: 'default' } },
+  { name: 'textarea-error', component: 'textarea', params: { state: 'error' } },
+  { name: 'textarea-disabled', component: 'textarea', params: { state: 'disabled' } },
+
+  { name: 'select-default', component: 'select', params: { state: 'default' } },
+  { name: 'select-error', component: 'select', params: { state: 'error' } },
+  { name: 'select-disabled', component: 'select', params: { state: 'disabled' } },
+
+  { name: 'checkbox-off', component: 'checkbox', params: { checked: 'off' } },
+  { name: 'checkbox-on', component: 'checkbox', params: { checked: 'on' } },
+  { name: 'checkbox-disabled', component: 'checkbox', params: { disabled: 'on' } },
+
+  { name: 'radio-column', component: 'radio', params: { direction: 'column' } },
+  { name: 'radio-row', component: 'radio', params: { direction: 'row' } },
+  { name: 'radio-disabled', component: 'radio', params: { disabled: 'on' } },
+
+  { name: 'switch-off', component: 'switch', params: { checked: 'off' } },
+  { name: 'switch-on', component: 'switch', params: { checked: 'on' } },
+  { name: 'switch-disabled', component: 'switch', params: { disabled: 'on' } },
+];
