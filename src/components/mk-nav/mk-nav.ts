@@ -3,6 +3,7 @@ import { base } from '../_shared/base';
 
 /**
  * Site navigation. Put the links inside; aria-current="page" marks the current page.
+ * A link focused from the keyboard shows an accent outline.
  * <mk-nav direction="vertical"><a href="/" aria-current="page">Home</a><a href="/about">About</a></mk-nav>
  */
 export class MkNav extends LitElement {
@@ -35,6 +36,11 @@ export class MkNav extends LitElement {
       }
       ::slotted(a:hover) {
         color: var(--accent);
+      }
+      /* The links stay in the light DOM, where the base focus rule does not reach. */
+      ::slotted(a:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
       ::slotted(a[aria-current='page']) {
         background: var(--chip);
