@@ -125,6 +125,7 @@ export const cases: Case[] = [
 
   { name: 'checkbox-off', component: 'checkbox', params: { checked: 'off' } },
   { name: 'checkbox-on', component: 'checkbox', params: { checked: 'on' } },
+  { name: 'checkbox-mixed', component: 'checkbox', params: { checked: 'mixed' } },
   { name: 'checkbox-disabled', component: 'checkbox', params: { disabled: 'on' } },
 
   { name: 'radio-column', component: 'radio', params: { direction: 'column' } },

@@ -46,6 +46,23 @@ test('mk-radio follows checked set from script, other radios in the group too', 
   expect(await drawn(page, 'mk-radio')).toEqual([false, false, true]);
 });
 
+test('mk-checkbox follows indeterminate set from script and clears it on click', async ({ page }) => {
+  await open(page, 'checkbox');
+  const mixed = () =>
+    page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      return !!document.querySelector('mk-checkbox')!.shadowRoot!.querySelector('[part=box]')!.classList.contains('mixed');
+    });
+  expect(await mixed()).toBe(false);
+  await page.evaluate(() => {
+    document.querySelector<HTMLInputElement>('mk-checkbox > input')!.indeterminate = true;
+  });
+  expect(await mixed()).toBe(true);
+  await page.locator('mk-checkbox label').click();
+  expect(await mixed()).toBe(false);
+  expect(await drawn(page, 'mk-checkbox')).toEqual([true]);
+});
+
 test('the native checked property is restored when the input is taken out', async ({ page }) => {
   await open(page, 'checkbox');
   const result = await page.evaluate(async () => {
@@ -54,7 +71,8 @@ test('the native checked property is restored when the input is taken out', asyn
     input.remove();
     // slotchange fires after the current task's microtasks.
     await new Promise((r) => setTimeout(r));
-    const restored = !Object.prototype.hasOwnProperty.call(input, 'checked');
+    const restored =
+      !Object.prototype.hasOwnProperty.call(input, 'checked') && !Object.prototype.hasOwnProperty.call(input, 'indeterminate');
     input.checked = true;
     return { watched, restored, checked: input.checked };
   });

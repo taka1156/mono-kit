@@ -5,25 +5,34 @@ import { base } from './base';
 // slotted input gets an own `checked` property that calls the native one and then tells every
 // mk-checkbox / mk-radio / mk-switch to read again (checking one radio unchecks the others in
 // its group without any call on them). Removing the own property restores the native one.
-const nativeChecked = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')!;
+// `indeterminate` (a checkbox's mixed state) has no attribute and fires no event either, so it
+// is watched the same way.
+const watched = ['checked', 'indeterminate'] as const;
+const native = Object.fromEntries(
+  watched.map((k) => [k, Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k)!]),
+) as Record<(typeof watched)[number], PropertyDescriptor>;
 const live = new Set<MkChoice>();
 
 function watchChecked(input: HTMLInputElement): void {
-  Object.defineProperty(input, 'checked', {
-    configurable: true,
-    enumerable: nativeChecked.enumerable,
-    get() {
-      return nativeChecked.get!.call(this);
-    },
-    set(value: boolean) {
-      nativeChecked.set!.call(this, value);
-      for (const el of live) el.sync();
-    },
-  });
+  for (const k of watched) {
+    Object.defineProperty(input, k, {
+      configurable: true,
+      enumerable: native[k].enumerable,
+      get() {
+        return native[k].get!.call(this);
+      },
+      set(value: boolean) {
+        native[k].set!.call(this, value);
+        for (const el of live) el.sync();
+      },
+    });
+  }
 }
 
 function unwatchChecked(input: HTMLInputElement): void {
-  if (Object.prototype.hasOwnProperty.call(input, 'checked')) delete (input as { checked?: boolean }).checked;
+  for (const k of watched) {
+    if (Object.prototype.hasOwnProperty.call(input, k)) delete (input as { checked?: boolean; indeterminate?: boolean })[k];
+  }
 }
 
 // Shared by mk-checkbox, mk-radio and mk-switch. The native <input> stays in the light DOM
@@ -33,6 +42,7 @@ function unwatchChecked(input: HTMLInputElement): void {
 export abstract class MkChoice extends LitElement {
   static properties = {
     _checked: { state: true },
+    _mixed: { state: true },
     _disabled: { state: true },
     _focus: { state: true },
   };
@@ -71,6 +81,7 @@ export abstract class MkChoice extends LitElement {
   ];
 
   declare _checked: boolean;
+  declare _mixed: boolean;
   declare _disabled: boolean;
   declare _focus: boolean;
   private input: HTMLInputElement | null = null;
@@ -83,6 +94,7 @@ export abstract class MkChoice extends LitElement {
   constructor() {
     super();
     this._checked = false;
+    this._mixed = false;
     this._disabled = false;
     this._focus = false;
   }
@@ -128,6 +140,7 @@ export abstract class MkChoice extends LitElement {
 
   private read(): void {
     this._checked = !!this.input?.checked;
+    this._mixed = !!this.input?.indeterminate;
     this._disabled = !!this.input?.disabled;
   }
 
@@ -147,9 +160,9 @@ export abstract class MkChoice extends LitElement {
 
   protected abstract box(): TemplateResult;
 
-  // The box's classes: its own name plus the copied state.
+  // The box's classes: its own name plus the copied state (mixed is the checkbox's indeterminate).
   protected state(name: string): string {
-    return [name, this._checked ? 'on' : '', this._focus ? 'focus' : ''].filter(Boolean).join(' ');
+    return [name, this._checked ? 'on' : '', this._mixed ? 'mixed' : '', this._focus ? 'focus' : ''].filter(Boolean).join(' ');
   }
 
   render() {

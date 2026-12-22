@@ -4,6 +4,8 @@ import { MkChoice } from '../_shared/choice';
 /**
  * A checkbox. Put the native input and its label inside:
  * <mk-checkbox><input type="checkbox" id="a"><label for="a">Label</label></mk-checkbox>
+ * Setting the input's indeterminate (from script; it has no attribute) draws a dash, as for
+ * "some of these are checked".
  */
 export class MkCheckbox extends MkChoice {
   static styles = [
@@ -37,6 +39,18 @@ export class MkCheckbox extends MkChoice {
         border-color: var(--accent);
       }
       .box.on::after {
+        opacity: 1;
+      }
+      .box.mixed {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .box.mixed::after {
+        width: 10px;
+        height: 0;
+        border-left: 0;
+        border-bottom: 2px solid var(--on-accent);
+        transform: none;
         opacity: 1;
       }
       @media (prefers-reduced-motion: reduce) {

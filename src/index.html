@@ -202,9 +202,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'select',name:'Select',desc:'選択肢から 1 つ選ぶ欄。中身はネイティブの select。',
   c:[['state','seg',['default','error','disabled']],['label','text','並び順']],
   r:p=>`<mk-field><label for="demo-sel">${esc(p.label)}</label><mk-select><select id="demo-sel"${p.state==='disabled'?' disabled':''}${p.state==='error'?' aria-invalid="true"':''}>${['新しい順','古い順','名前順'].map(o=>`<option>${o}</option>`).join('')}</select></mk-select>${p.state==='error'?'<span slot="error">選んでください</span>':'<span slot="hint">一覧の並び順を変えます</span>'}</mk-field>`},
- {id:'checkbox',name:'Checkbox',desc:'オン/オフのチェック。オンはアクセントの塗り。中身はネイティブの checkbox。',
-  c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','通知を受け取る']],
-  r:p=>`<mk-checkbox><input type="checkbox" id="demo-cb"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-cb">${esc(p.label)}</label></mk-checkbox>`},
+ {id:'checkbox',name:'Checkbox',desc:'オン/オフのチェック。オンはアクセントの塗り。中身はネイティブの checkbox。一部だけ選ばれている状態は、スクリプトで indeterminate を立てると横線になる。',
+  c:[['checked','seg',['off','on','mixed']],['disabled','seg',['off','on']],['label','text','通知を受け取る']],
+  r:p=>`<mk-checkbox><input type="checkbox" id="demo-cb"${p.checked==='on'?' checked':''}${p.checked==='mixed'?' data-indeterminate':''}${p.disabled==='on'?' disabled':''}><label for="demo-cb">${esc(p.label)}</label></mk-checkbox>`},
  {id:'radio',name:'Radio group',desc:'複数から 1 つを選ぶ。選択中はアクセント。中身はネイティブの radio。',
   c:[['direction','seg',['column','row']],['disabled','seg',['off','on']],['legend','text','表示する件数']],
   r:p=>`<mk-radio-group direction="${p.direction}"><span slot="legend">${esc(p.legend)}</span>${['10 件','20 件','50 件'].map((o,i)=>`<mk-radio><input type="radio" name="demo-radio" id="demo-r${i}"${i===0?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-r${i}">${o}</label></mk-radio>`).join('')}</mk-radio-group>`},
@@ -253,6 +253,8 @@ function renderStage(){
  $('sname').textContent=s.name;$('sdesc').textContent=s.desc;
  $('canvas').classList.toggle('roomy',!!s.roomy);
  $('canvas').innerHTML=html;
+ // indeterminate は属性がないので、作例ではスクリプトで立てる
+ $('canvas').querySelectorAll('[data-indeterminate]').forEach(i=>i.indeterminate=true);
  $('code').textContent=html.replace(/></g,'>\n<');
  $('list').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s.id));
 }
