@@ -3,6 +3,8 @@ import { base } from '../_shared/base';
 
 /** A status pill. level: ok, warn, danger, muted (default) or accent. */
 export class MkPill extends LitElement {
+  static properties = { level: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -42,6 +44,13 @@ export class MkPill extends LitElement {
       }
     `,
   ];
+
+  declare level: 'muted' | 'ok' | 'warn' | 'danger' | 'accent';
+
+  constructor() {
+    super();
+    this.level = 'muted';
+  }
 
   render() {
     return html`<span part="pill" class="pill"><slot></slot></span>`;

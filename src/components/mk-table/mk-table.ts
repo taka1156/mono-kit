@@ -69,7 +69,16 @@ const tableStyles = css`
  * buttons at the right end.
  */
 export class MkTable extends LitElement {
+  static properties = { variant: { reflect: true } };
+
   static styles = base;
+
+  declare variant: 'plain' | 'striped';
+
+  constructor() {
+    super();
+    this.variant = 'plain';
+  }
 
   connectedCallback(): void {
     super.connectedCallback();

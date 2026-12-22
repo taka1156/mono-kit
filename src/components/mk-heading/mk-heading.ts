@@ -6,6 +6,8 @@ import { base } from '../_shared/base';
  * Variants: plain, accent (accent text), bar (accent line on the left), under (accent line below).
  */
 export class MkHeading extends LitElement {
+  static properties = { variant: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -29,6 +31,13 @@ export class MkHeading extends LitElement {
       }
     `,
   ];
+
+  declare variant: 'plain' | 'accent' | 'bar' | 'under';
+
+  constructor() {
+    super();
+    this.variant = 'plain';
+  }
 
   render() {
     return html`<slot></slot>`;

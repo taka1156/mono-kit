@@ -7,6 +7,8 @@ import { base } from '../_shared/base';
  * <mk-nav direction="vertical"><a href="/" aria-current="page">Home</a><a href="/about">About</a></mk-nav>
  */
 export class MkNav extends LitElement {
+  static properties = { direction: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -49,6 +51,13 @@ export class MkNav extends LitElement {
       }
     `,
   ];
+
+  declare direction: 'row' | 'vertical';
+
+  constructor() {
+    super();
+    this.direction = 'row';
+  }
 
   render() {
     return html`<nav part="nav"><slot></slot></nav>`;

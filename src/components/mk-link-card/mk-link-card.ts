@@ -8,7 +8,7 @@ import { base } from '../_shared/base';
  *   <span slot="description">Description</span><span slot="url">example.com</span></mk-link-card>
  */
 export class MkLinkCard extends LitElement {
-  static properties = { href: {} };
+  static properties = { layout: { reflect: true }, href: {} };
   static styles = [
     base,
     css`
@@ -79,6 +79,12 @@ export class MkLinkCard extends LitElement {
   ];
 
   declare href?: string;
+  declare layout: 'row' | 'vert';
+
+  constructor() {
+    super();
+    this.layout = 'row';
+  }
 
   render() {
     return html`<a

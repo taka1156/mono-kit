@@ -7,6 +7,8 @@ import { base } from '../_shared/base';
  * To disable the group, disable each input.
  */
 export class MkRadioGroup extends LitElement {
+  static properties = { direction: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -33,6 +35,13 @@ export class MkRadioGroup extends LitElement {
       }
     `,
   ];
+
+  declare direction: 'column' | 'row';
+
+  constructor() {
+    super();
+    this.direction = 'column';
+  }
 
   render() {
     return html`<fieldset part="group"><legend part="legend"><slot name="legend"></slot></legend><slot></slot></fieldset>`;

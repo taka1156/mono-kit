@@ -3,6 +3,8 @@ import { base } from '../_shared/base';
 
 /** A tag for articles or feeds. The selected attribute marks it with the accent. */
 export class MkTag extends LitElement {
+  static properties = { selected: { type: Boolean, reflect: true } };
+
   static styles = [
     base,
     css`
@@ -20,6 +22,13 @@ export class MkTag extends LitElement {
       }
     `,
   ];
+
+  declare selected: boolean;
+
+  constructor() {
+    super();
+    this.selected = false;
+  }
 
   render() {
     return html`<span part="tag"><slot></slot></span>`;

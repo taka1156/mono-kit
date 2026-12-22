@@ -6,6 +6,8 @@ import { base } from '../_shared/base';
  * <mk-callout kind="warn"><span slot="title">Title</span>Text</mk-callout>
  */
 export class MkCallout extends LitElement {
+  static properties = { kind: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -35,6 +37,13 @@ export class MkCallout extends LitElement {
       }
     `,
   ];
+
+  declare kind: 'point' | 'info' | 'warn' | 'danger';
+
+  constructor() {
+    super();
+    this.kind = 'point';
+  }
 
   render() {
     return html`<div part="callout"><b part="title"><slot name="title"></slot></b><slot></slot></div>`;

@@ -12,7 +12,7 @@ import { base, emit } from '../_shared/base';
 export class MkTabs extends LitElement {
   static events = ['mk-change'] as const;
 
-  static properties = { label: {} };
+  static properties = { variant: { reflect: true }, label: {} };
   static styles = [
     base,
     css`
@@ -32,7 +32,13 @@ export class MkTabs extends LitElement {
     `,
   ];
 
+  declare variant: 'line' | 'pill';
   declare label?: string;
+
+  constructor() {
+    super();
+    this.variant = 'line';
+  }
 
   // Internal (called by mk-tab): recomputes which tab is in the Tab order after a change from outside.
   _requestRoving(): void {

@@ -10,6 +10,8 @@ import { base } from '../_shared/base';
  * what forms and screen readers read (the mark is drawn only).
  */
 export class MkField extends LitElement {
+  static properties = { required: { type: Boolean, reflect: true } };
+
   static styles = [
     base,
     css`
@@ -37,6 +39,13 @@ export class MkField extends LitElement {
       }
     `,
   ];
+
+  declare required: boolean;
+
+  constructor() {
+    super();
+    this.required = false;
+  }
 
   render() {
     return html`<div part="field" class="field"><slot></slot><slot name="hint"></slot><slot name="error"></slot></div>`;

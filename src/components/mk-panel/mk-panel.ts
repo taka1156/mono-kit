@@ -6,6 +6,8 @@ import { base } from '../_shared/base';
  * <mk-panel><span slot="header">Title</span><mk-pill slot="header">…</mk-pill>Body</mk-panel>
  */
 export class MkPanel extends LitElement {
+  static properties = { variant: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -35,6 +37,13 @@ export class MkPanel extends LitElement {
       }
     `,
   ];
+
+  declare variant: 'plain' | 'accent';
+
+  constructor() {
+    super();
+    this.variant = 'plain';
+  }
 
   render() {
     return html`<section part="panel"

@@ -3,6 +3,8 @@ import { base } from '../_shared/base';
 
 /** A paragraph of body text. tone="muted" for secondary text; <strong> inside uses the accent. */
 export class MkText extends LitElement {
+  static properties = { tone: { reflect: true } };
+
   static styles = [
     base,
     css`
@@ -19,6 +21,13 @@ export class MkText extends LitElement {
       }
     `,
   ];
+
+  declare tone: 'default' | 'muted';
+
+  constructor() {
+    super();
+    this.tone = 'default';
+  }
 
   render() {
     return html`<p part="text"><slot></slot></p>`;
