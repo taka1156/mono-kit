@@ -1,6 +1,7 @@
 {
   "overrides": [
-    { "files": ["**/*.html"], "customSyntax": "postcss-html" }
+    { "files": ["**/*.html"], "customSyntax": "postcss-html" },
+    { "files": ["**/*.ts"], "customSyntax": "postcss-lit" }
   ],
   "rules": {
     "color-no-hex": true,
