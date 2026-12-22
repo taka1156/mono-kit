@@ -71,6 +71,10 @@ export const cases: Case[] = [
   { name: 'table-plain', component: 'table', params: { style: 'plain' } },
   { name: 'table-striped', component: 'table', params: { style: 'striped' } },
 
+  { name: 'field-hint', component: 'field', params: { state: 'hint', required: 'off' } },
+  { name: 'field-required', component: 'field', params: { state: 'hint', required: 'on' } },
+  { name: 'field-error', component: 'field', params: { state: 'error', required: 'on' } },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

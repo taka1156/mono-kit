@@ -6,6 +6,8 @@ import { base } from '../_shared/base';
  * written by the consumer in the light DOM:
  * <mk-field><label for="a">Label</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>
  * Put an error message in slot="error" (and aria-invalid="true" on the control).
+ * required marks the label as required; also put `required` on the control itself, which is
+ * what forms and screen readers read (the mark is drawn only).
  */
 export class MkField extends LitElement {
   static styles = [
@@ -19,6 +21,11 @@ export class MkField extends LitElement {
       ::slotted(label) {
         font-size: var(--text-sm);
         color: var(--fg-2);
+      }
+      :host([required]) ::slotted(label)::after {
+        content: '*' / '';
+        margin-left: var(--space-2);
+        color: var(--ng);
       }
       ::slotted([slot='hint']) {
         font-size: var(--text-xs);

@@ -74,6 +74,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
 | Table | `mk-table` (wraps a table element) |
+| Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |
