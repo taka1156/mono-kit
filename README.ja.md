@@ -4,7 +4,7 @@
 
 汎用の UI 部品のセットです。「モノクロ＋アクセント 1 色」を土台にしています。
 
-今のリポジトリにあるのは部品カタログのページ 1 枚（`src/index.html`）だけです。Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
+部品は `src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`src/index.html`）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
 
 ## 方針
 
@@ -55,13 +55,37 @@
 
 ## カタログにある部品
 
-Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Meter、Link card、Feed list、Nav、Loading、Theme toggle、Code block、Table、Input、Textarea、Select、Checkbox、Radio group、Switch。
+| 部品 | タグ |
+| --- | --- |
+| Button | `mk-button` |
+| Link | `mk-link` |
+| Heading | `mk-heading`（見出し要素を包む） |
+| Text | `mk-text` |
+| Status pill | `mk-pill` |
+| Tag | `mk-tag` |
+| Callout | `mk-callout` |
+| Panel | `mk-panel` |
+| Tabs | `mk-tabs` と `mk-tab` |
+| Meter | `mk-meter` |
+| Link card | `mk-link-card` |
+| Feed list | `mk-feed` と `mk-feed-item` |
+| Nav | `mk-nav`（リンクを包む） |
+| Loading | `mk-loading` |
+| Theme toggle | `mk-theme-toggle` |
+| Code block | `mk-code` |
+| Table | まだ部品になっていない（`src/index.html` の `c-table` クラス） |
+| Input | `mk-field` の中の `mk-input` |
+| Textarea | `mk-field` の中の `mk-textarea` |
+| Select | `mk-field` の中の `mk-select` |
+| Checkbox | `mk-checkbox` |
+| Radio group | `mk-radio-group` と `mk-radio` |
+| Switch | `mk-switch` |
 
-部品のクラス（`c-btn`、`c-pill`、`c-meter` など）と CSS は、今は `src/index.html` の中にあります。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` の `mk-change` だけです。
 
 ## カタログの開き方
 
-- 手元で見る：`src/index.html` をブラウザで開くか、`npm run dev` で Vite の開発サーバーを立てます。
+- 手元で見る：`npm run dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
 - ビルド：`npm run build` でカタログを `dist/` に出します。`npm run preview` で `dist/` を開けます。
 - オンラインで見る：GitHub Actions のワークフロー `.github/workflows/pages.yml` が、`master` に `src/`・パッケージのファイル・Vite の設定の変更が push されたとき（または手動実行したとき）に、ビルドして `dist/` を GitHub Pages に公開します。リポジトリの設定で Pages のソースを「GitHub Actions」にしておく必要があります。
 
@@ -79,7 +103,7 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 | `accent` | 8 組のプリセットのどれか（`cyan`、`mint` など） |
 | `isolate` | `1` にすると、上のバー・一覧・操作パネル・マークアップ・トークンを隠してプレビューだけを出します |
 
-例：`src/index.html?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
+例：カタログの URL のあとに `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
 
 ## 見た目の差分テスト
 

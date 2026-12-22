@@ -4,7 +4,7 @@
 
 A general-purpose set of UI components built on "monochrome + one accent".
 
-The repository currently holds a single catalog page (`src/index.html`) that shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
+The components are Lit Web Components in `src/components/` (one folder per component, `mk-*` tags). The catalog page (`src/index.html`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
 ## Principles
 
@@ -55,13 +55,37 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 
 ## Components in the catalog
 
-Button, Link, Heading, Text, Status pill, Tag, Callout, Panel, Tabs, Meter, Link card, Feed list, Nav, Loading, Theme toggle, Code block, Table, Input, Textarea, Select, Checkbox, Radio group, Switch.
+| Component | Tag |
+| --- | --- |
+| Button | `mk-button` |
+| Link | `mk-link` |
+| Heading | `mk-heading` (wraps a heading element) |
+| Text | `mk-text` |
+| Status pill | `mk-pill` |
+| Tag | `mk-tag` |
+| Callout | `mk-callout` |
+| Panel | `mk-panel` |
+| Tabs | `mk-tabs` with `mk-tab` |
+| Meter | `mk-meter` |
+| Link card | `mk-link-card` |
+| Feed list | `mk-feed` with `mk-feed-item` |
+| Nav | `mk-nav` (wraps links) |
+| Loading | `mk-loading` |
+| Theme toggle | `mk-theme-toggle` |
+| Code block | `mk-code` |
+| Table | not a component yet (`c-table` class in `src/index.html`) |
+| Input | `mk-input` in `mk-field` |
+| Textarea | `mk-textarea` in `mk-field` |
+| Select | `mk-select` in `mk-field` |
+| Checkbox | `mk-checkbox` |
+| Radio group | `mk-radio-group` with `mk-radio` |
+| Switch | `mk-switch` |
 
-The classes (`c-btn`, `c-pill`, `c-meter`, ...) and their CSS live inside `src/index.html` for now.
+Import `src/components/index.ts` to register all of them. Variants and states are attributes, content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now only `mk-change` from `mk-tabs`.
 
 ## Opening the catalog
 
-- Locally: open `src/index.html` in a browser, or run `npm run dev` for the Vite dev server.
+- Locally: run `npm run dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
 - Build: `npm run build` writes the catalog to `dist/`; `npm run preview` serves `dist/`.
 - Online: the GitHub Actions workflow `.github/workflows/pages.yml` runs the build and publishes `dist/` to GitHub Pages on every push to `master` that changes `src/`, the package files or the Vite config (or when run by hand). Pages must be set to "GitHub Actions" as its source in the repository settings.
 
@@ -79,7 +103,7 @@ The catalog takes query parameters, which override the values kept in `localStor
 | `accent` | One of the 8 presets (`cyan`, `mint`, ...) |
 | `isolate` | `1` shows only the preview, without the bar, lists, controls, markup and tokens |
 
-Example: `src/index.html?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
+Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` after the catalog URL
 
 ## Visual snapshot tests
 
