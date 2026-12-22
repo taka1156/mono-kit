@@ -30,13 +30,12 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 /* ===== カタログの枠 ===== */
 .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
  padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-.bar h1{margin:0;font:700 1.05rem var(--mono);letter-spacing:.06em;color:var(--accent)}
+.bar h1{margin:0 auto 0 0;font:700 1.05rem var(--mono);letter-spacing:.06em;color:var(--accent)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;
  background:linear-gradient(135deg,var(--d) 50%,var(--l) 50%)}
 .sw[aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
-.brand{display:flex;gap:12px;align-items:center}
 .shell{display:grid;grid-template-columns:minmax(0,1fr) 280px;min-height:calc(100vh - 56px)}
 .panel h2{font:700 .72rem var(--mono);color:var(--fg-2);margin:12px 8px 6px;letter-spacing:.04em}
 .stage{padding:24px clamp(16px,3vw,40px)}
@@ -67,6 +66,8 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 .tk span{display:block;padding:6px 8px;font-family:var(--mono)}
 .note{font-size:.8rem;color:var(--fg-2);margin-top:16px}
 @media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;border-top:1px solid var(--line)}}
+/* 狭い幅では、ロゴと部品一覧のボタンを 1 行目の両端に置き、モードと色を 2 行目に回す */
+@media(max-width:760px){.bar .end{order:1}.bar .tools{order:2;flex-basis:100%}}
 @media(max-width:600px){.canvas{padding:16px}}
 /* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
 [data-isolate] body>.bar,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
@@ -78,16 +79,14 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 </head>
 <body>
 <div class="bar">
-  <div class="brand">
-    <mk-menu-button id="menu" label="部品の一覧"></mk-menu-button>
-    <h1>COMPONENTS</h1>
-  </div>
+  <h1>MonoKit</h1>
   <div class="tools">
     <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
     <div class="swatches" id="sw" aria-label="アクセント色"></div>
   </div>
+  <div class="end"><mk-menu-button id="menu" label="部品の一覧"></mk-menu-button></div>
 </div>
-<mk-dialog id="drawer" placement="start" size="sm" close-label="閉じる"><span slot="header">部品</span><mk-list id="list" label="部品"></mk-list></mk-dialog>
+<mk-dialog id="drawer" placement="end" size="sm" close-label="閉じる"><span slot="header">部品</span><mk-list id="list" label="部品"></mk-list></mk-dialog>
 <div class="shell">
   <main class="stage">
     <header><h2 id="sname"></h2><p id="sdesc"></p></header>
@@ -149,7 +148,7 @@ const S=[
  {id:'nav',name:'Nav',desc:'サイト内ナビ。今いるページだけアクセント。',
   c:[['direction','seg',['row','vertical']],['current','seg',['一覧','クイズ','設定']]],
   r:p=>`<mk-nav direction="${p.direction}">${['一覧','クイズ','ロードマップ','設定'].map(t=>`<a href="#"${t===p.current?' aria-current="page"':''}>${t}</a>`).join('')}</mk-nav>`},
- {id:'menubutton',name:'Menu button',desc:'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの左上の部品一覧もこれで開く。',
+ {id:'menubutton',name:'Menu button',desc:'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの右上の部品一覧もこれで開く。',
   c:[['expanded','seg',['off','on']],['label','text','メニュー']],
   r:p=>`<mk-menu-button label="${esc(p.label)}"${p.expanded==='on'?' expanded':''}></mk-menu-button>`},
  {id:'list',name:'List',desc:'縦に並んだ項目から 1 つを選ぶリスト。押すか Enter・Space で選び、上下の矢印キー・Home・End はフォーカスだけを動かす。無効の項目は飛ばす。',
@@ -261,7 +260,7 @@ function renderStage(){
  $('list').querySelectorAll('mk-list-item').forEach(i=>i.selected=i.getAttribute('value')===s.id);
 }
 function all(){applyTheme();renderCtls();renderStage()}
-// 部品一覧：左上の Menu button で左のドロワーを開き、List で選んだら閉じる
+// 部品一覧：右上の Menu button で右のドロワーを開き、List で選んだら閉じる
 $('menu').addEventListener('click',()=>{$('drawer').show();$('menu').expanded=true;requestAnimationFrame(()=>$('list').querySelector('mk-list-item[selected]')?.focus())});
 $('drawer').addEventListener('mk-close',()=>{$('menu').expanded=false});
 $('list').addEventListener('mk-change',e=>{st.story=e.detail.value;save();renderCtls();renderStage();$('drawer').close()});
