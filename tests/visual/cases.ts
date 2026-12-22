@@ -76,6 +76,10 @@ export const cases: Case[] = [
 
   { name: 'table-plain', component: 'table', params: { style: 'plain' } },
   { name: 'table-striped', component: 'table', params: { style: 'striped' } },
+  { name: 'table-sort-ascending', component: 'table', params: { sort: 'ascending' } },
+  { name: 'table-sort-descending', component: 'table', params: { sort: 'descending' } },
+  { name: 'table-num', component: 'table', params: { num: 'on' } },
+  { name: 'table-actions', component: 'table', params: { actions: 'on' } },
 
   { name: 'field-hint', component: 'field', params: { state: 'hint', required: 'off' } },
   { name: 'field-required', component: 'field', params: { state: 'hint', required: 'on' } },

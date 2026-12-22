@@ -25,6 +25,33 @@ const tableStyles = css`
     padding: var(--space-3) var(--space-4);
     border-top: 1px solid var(--line);
   }
+  /* Sorted column: the arrow follows aria-sort. It has empty alt text, because screen
+     readers already announce the sort order from aria-sort. */
+  mk-table > table th[aria-sort='ascending']::after,
+  mk-table > table th[aria-sort='descending']::after {
+    margin-inline-start: var(--space-1);
+    color: var(--accent);
+  }
+  mk-table > table th[aria-sort='ascending']::after {
+    content: '↑' / '';
+  }
+  mk-table > table th[aria-sort='descending']::after {
+    content: '↓' / '';
+  }
+  /* Numbers: right-aligned, with digits of equal width so columns line up. */
+  mk-table > table :is(th, td)[data-num] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Row actions: the buttons in the cell line up at its right end. */
+  mk-table > table :is(th, td)[data-actions] {
+    text-align: right;
+    white-space: nowrap;
+  }
+  mk-table > table td[data-actions] > * + *,
+  mk-table > table td[data-actions] > mk-button + mk-button::part(button) {
+    margin-inline-start: var(--space-2);
+  }
   mk-table[variant='striped'] > table tr:nth-child(even) td {
     background: color-mix(in srgb, var(--chip) 50%, transparent);
   }
@@ -37,6 +64,9 @@ const tableStyles = css`
  * Styles a native table written in the light DOM. variant="striped" shades every other row.
  * <mk-table variant="striped"><table><thead>…</thead><tbody>…</tbody></table></mk-table>
  * The table keeps its native semantics; the page's own table CSS can still apply to it.
+ * States set on the cells: aria-sort="ascending" | "descending" on a th draws the sort arrow,
+ * data-num on a th or td right-aligns a number, data-actions on the last cell lines up its
+ * buttons at the right end.
  */
 export class MkTable extends LitElement {
   static styles = base;

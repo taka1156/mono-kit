@@ -73,7 +73,7 @@
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
-| Table | `mk-table`（table 要素を包む） |
+| Table | `mk-table`（table 要素を包む。`th` の `aria-sort` で並び順の矢印、`data-num` で数値を右寄せ、最後のセルの `data-actions` で行の操作ボタンを右端に並べる） |
 | Field | `mk-field`（ラベル・入力欄・補足・エラーを並べる。`required` で必須の印） |
 | Dialog | `mk-dialog`（ネイティブの `<dialog>` を使うモーダル。`placement` の start / end / bottom でドロワーやシート） |
 | Popover | `mk-popover`（`slot="trigger"` のボタンの横に出すネイティブの popover。`placement` は bottom / top / left / right） |

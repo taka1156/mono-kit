@@ -73,7 +73,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
 | Code block | `mk-code` |
-| Table | `mk-table` (wraps a table element) |
+| Table | `mk-table` (wraps a table element; `aria-sort` on a `th` draws the sort arrow, `data-num` right-aligns numbers, `data-actions` on the last cell lines up row buttons at the right) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
 | Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |

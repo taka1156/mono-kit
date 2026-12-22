@@ -168,9 +168,12 @@ const S=[
 <span class="k">const</span> app = <span class="k">new</span> Hono()
 app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>)) <span class="m">// ヘルスチェック</span>
 <span class="k">export default</span> app</mk-code>`},
- {id:'table',name:'Table',desc:'表。行にカーソルを乗せるとアクセントの薄色。',
-  c:[['style','seg',['plain','striped']]],
-  r:p=>`<mk-table variant="${p.style}"><table><thead><tr><th>サービス</th><th>無料枠</th><th>状態</th></tr></thead><tbody>${[['Workers','10万 req/日','ok'],['D1','5GB','ok'],['R2','10GB','warn'],['KV','1GB','ok']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><mk-pill level="${r[2]}">${r[2]==='ok'?'余裕':'注意'}</mk-pill></td></tr>`).join('')}</tbody></table></mk-table>`},
+ {id:'table',name:'Table',desc:'表。行にカーソルを乗せるとアクセントの薄色。並べ替えた列の th に aria-sort を付けると矢印が出る（並べ替えの処理は使う側が持つ）。数値の列は data-num で右寄せ、最後の列に data-actions を付けると行の操作ボタンが右端に並ぶ。',
+  c:[['style','seg',['plain','striped']],['sort','seg',['none','ascending','descending']],['num','seg',['off','on']],['actions','seg',['off','on']]],
+  r:p=>{const rows=[['Workers','10万 req/日','ok',1204],['D1','5GB','ok',86],['R2','10GB','warn',12530],['KV','1GB','ok',3]];
+   if(p.sort!=='none'){rows.sort((a,b)=>a[0].localeCompare(b[0]));if(p.sort==='descending')rows.reverse()}
+   const num=p.num==='on',act=p.actions==='on';
+   return `<mk-table variant="${p.style}"><table><thead><tr><th${p.sort!=='none'?` aria-sort="${p.sort}"`:''}>サービス</th><th>無料枠</th>${num?'<th data-num>件数</th>':''}<th>状態</th>${act?'<th data-actions>操作</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td>${num?`<td data-num>${r[3].toLocaleString('en-US')}</td>`:''}<td><mk-pill level="${r[2]}">${r[2]==='ok'?'余裕':'注意'}</mk-pill></td>${act?'<td data-actions><mk-button size="sm" variant="secondary">編集</mk-button> <mk-button size="sm" variant="ghost">削除</mk-button></td>':''}</tr>`).join('')}</tbody></table></mk-table>`}},
  {id:'field',name:'Field',desc:'ラベル・補足・エラーの並び。ラベルと入力欄は使う側が書く。必須の印は表示だけなので、入力欄にも required を付ける。',
   c:[['state','seg',['hint','error']],['required','seg',['off','on']],['label','text','メールアドレス']],
   r:p=>`<mk-field${p.required==='on'?' required':''}><label for="demo-fd">${esc(p.label)}</label><mk-input><input id="demo-fd" type="email" value="${p.state==='error'?'name@':'name@example.com'}"${p.required==='on'?' required':''}${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">メールアドレスの形になっていません</span>':'<span slot="hint">確認のメールが届きます</span>'}</mk-field>`},
