@@ -82,7 +82,7 @@ Example: `src/index.html?component=button&variant=danger&theme=dark&accent=cyan&
 
 ## Visual snapshot tests
 
-`tests/visual/` holds Playwright screenshot tests of the catalog. The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`.
+`tests/visual/` holds Playwright screenshot tests of the catalog. The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/`. The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact.
 - Run locally: `npm run test:visual`. Run it inside the same image, because fonts and rendering differ between machines:

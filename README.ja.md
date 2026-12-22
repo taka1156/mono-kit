@@ -82,7 +82,7 @@ Button、Link、Heading、Text、Status pill、Tag、Callout、Panel、Tabs、Me
 
 ## 見た目の差分テスト
 
-`tests/visual/` に、カタログを Playwright でスクリーンショットするテストがあります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。
+`tests/visual/` に、カタログを Playwright でスクリーンショットするテストがあります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。
 - 手元で回す：`npm run test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します。
