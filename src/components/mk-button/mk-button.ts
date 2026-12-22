@@ -1,0 +1,97 @@
+import { LitElement, css, html } from 'lit';
+import { base } from '../_shared/base';
+
+/** A button for actions. <mk-button variant="primary" size="md">Label</mk-button> */
+export class MkButton extends LitElement {
+  static properties = {
+    variant: { reflect: true },
+    size: { reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  static styles = [
+    base,
+    css`
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: var(--b-h);
+        padding: 0 var(--b-px);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--b-line);
+        background: var(--b-bg);
+        color: var(--b-fg);
+        font-size: var(--b-fs, inherit);
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      button:hover {
+        background: var(--b-bg-h, var(--b-bg));
+        color: var(--b-fg-h, var(--b-fg));
+        border-color: var(--b-line-h, var(--b-line));
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      :host([variant='primary']) {
+        --b-bg: var(--accent);
+        --b-fg: var(--on-accent);
+        --b-line: transparent;
+        --b-bg-h: color-mix(in srgb, var(--accent) 85%, var(--fg));
+      }
+      :host([variant='secondary']) {
+        --b-bg: var(--surface);
+        --b-fg: var(--fg);
+        --b-line: var(--line);
+        --b-fg-h: var(--accent);
+        --b-line-h: var(--accent);
+      }
+      :host([variant='ghost']) {
+        --b-bg: none;
+        --b-fg: var(--accent);
+        --b-line: transparent;
+        --b-bg-h: var(--accent-soft);
+      }
+      :host([variant='danger']) {
+        --b-bg: var(--ng);
+        --b-fg: var(--on-ng);
+        --b-line: transparent;
+      }
+      :host([size='sm']) {
+        --b-h: 32px;
+        --b-px: var(--space-3);
+        --b-fs: var(--text-sm);
+      }
+      :host([size='md']) {
+        --b-h: 40px;
+        --b-px: var(--space-5);
+      }
+      :host([size='lg']) {
+        --b-h: 48px;
+        --b-px: var(--space-6);
+        --b-fs: var(--text-md);
+      }
+    `,
+  ];
+
+  declare variant: 'primary' | 'secondary' | 'ghost' | 'danger';
+  declare size: 'sm' | 'md' | 'lg';
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.variant = 'primary';
+    this.size = 'md';
+    this.disabled = false;
+  }
+
+  render() {
+    return html`<button part="button" type="button" ?disabled=${this.disabled}><slot></slot></button>`;
+  }
+}
+
+customElements.define('mk-button', MkButton);

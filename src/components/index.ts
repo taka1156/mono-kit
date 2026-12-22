@@ -1,0 +1,25 @@
+// Registers every mono-kit component.
+import './mk-button/mk-button';
+import './mk-link/mk-link';
+import './mk-heading/mk-heading';
+import './mk-text/mk-text';
+import './mk-pill/mk-pill';
+import './mk-tag/mk-tag';
+import './mk-callout/mk-callout';
+import './mk-panel/mk-panel';
+import './mk-tabs/mk-tabs';
+import './mk-meter/mk-meter';
+import './mk-link-card/mk-link-card';
+import './mk-feed/mk-feed';
+import './mk-nav/mk-nav';
+import './mk-loading/mk-loading';
+import './mk-theme-toggle/mk-theme-toggle';
+import './mk-code/mk-code';
+import './mk-field/mk-field';
+import './mk-input/mk-input';
+import './mk-textarea/mk-textarea';
+import './mk-select/mk-select';
+import './mk-checkbox/mk-checkbox';
+import './mk-radio/mk-radio';
+import './mk-radio-group/mk-radio-group';
+import './mk-switch/mk-switch';
