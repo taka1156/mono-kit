@@ -85,6 +85,9 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
 | Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |
 | Empty state | `mk-empty` |
+| Card | `mk-card` (a content card, not a link: an image in `slot="image"`, `slot="title"`, `slot="meta"`, body text inside and buttons in `slot="actions"`; it fills its container, e.g. a grid cell) |
+| Prose | `mk-prose` (styles rich HTML written inside, such as rendered Markdown: h2–h4, p, a, lists, blockquote, code, pre, img, table, hr) |
+| Avatar | `mk-avatar` (wraps an `img` and crops it to a circle; `size` sm / md / lg) |
 | Input | `mk-input` in `mk-field` |
 | Textarea | `mk-textarea` in `mk-field` |
 | Select | `mk-select` in `mk-field` |
