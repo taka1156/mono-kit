@@ -35,3 +35,4 @@ import './mk-empty/mk-empty';
 import './mk-card/mk-card';
 import './mk-prose/mk-prose';
 import './mk-avatar/mk-avatar';
+import './mk-splash/mk-splash';

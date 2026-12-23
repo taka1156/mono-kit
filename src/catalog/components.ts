@@ -517,6 +517,29 @@ export const components: ComponentMeta[] = [
     ],
   },
   {
+    tag: 'mk-splash',
+    name: 'Splash',
+    category: 'overlay',
+    purpose: '画面全体を背景色で覆い、中に入れたロゴなどの画像を中央に、画面に収めて出すスプラッシュ。close() で退場の動きの後に閉じる。',
+    useWhen: ['ページを開いたときに、ロゴのアニメーションなどを画面いっぱいに一度だけ見せるとき'],
+    avoidWhen: ['操作を止めて答えてもらうとき（mk-dialog）', '一部分の読み込み中の表示（mk-loading）'],
+    alternatives: ['mk-dialog: 答えてもらうモーダル', 'mk-loading: 読み込み中の表示'],
+    example: `<mk-splash id="splash" open>
+  <img src="https://example.com/logo.svg" alt="サンプルのロゴ">
+</mk-splash>
+<script type="module">
+  const splash = document.getElementById('splash');
+  addEventListener('load', () => splash.close());
+  splash.addEventListener('mk-close', () => splash.remove());
+</script>`,
+    notes: [
+      '出すかどうか・いつ閉じるか（タイマー、初めての訪問だけ、読み込みの完了など）は使う側が持つ。部品はタイマーも保存もしない',
+      'open 属性で出し、close() で閉じる。close() は拡大しながら薄くなる動き（約 0.35 秒）の後に open を外し、mk-close（detail.reason は method）を出す。動きの間はクリックを受けない',
+      '「動きを減らす」設定では動きなしですぐ閉じる（mk-close は出る）。開いていないときの close() は何もしない',
+      '中の img・picture・svg は画面からはみ出さず、切り抜かれずに収まる。読み上げ名は画像の alt。部品は画像を読み込まない',
+    ],
+  },
+  {
     tag: 'mk-accordion',
     name: 'Accordion',
     category: 'layout',

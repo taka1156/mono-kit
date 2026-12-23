@@ -88,6 +88,7 @@
 | Card | `mk-card`（リンクではない内容のカード。`slot="image"` で画像、`slot="title"`、`slot="meta"`、中に本文、`slot="actions"` でボタン。置いた場所（grid のセルなど）いっぱいに広がる） |
 | Prose | `mk-prose`（中に書いたリッチな HTML に見た目を付ける。Markdown を変換した h2〜h4・p・a・リスト・blockquote・code・pre・img・table・hr） |
 | Avatar | `mk-avatar`（`img` を包んで丸く切り抜く。`size` は sm / md / lg） |
+| Splash | `mk-splash`（画面全体に重ねて、中の `img`・`picture`・`svg` を中央に画面に収めて出す。`close()` で退場の動きの後に閉じて `mk-close` を出す。出す・閉じる判断は使う側） |
 | Input | `mk-field` の中の `mk-input` |
 | Textarea | `mk-field` の中の `mk-textarea` |
 | Select | `mk-field` の中の `mk-select` |

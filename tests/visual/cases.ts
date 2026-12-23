@@ -131,6 +131,8 @@ export const cases: Case[] = [
   { name: 'avatar-md', component: 'avatar', params: { size: 'md' } },
   { name: 'avatar-lg', component: 'avatar', params: { size: 'lg' } },
 
+  { name: 'splash-open', component: 'splash', params: { open: 'on' }, shot: 'page' },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

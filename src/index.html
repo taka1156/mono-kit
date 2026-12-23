@@ -187,6 +187,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
  {id:'toast',name:'Toast',desc:'画面の隅に重ねて出す通知。読み上げ用の領域（mk-toast-region）に入れる。出す判断・表示時間・並べる数は使う側が持つ。閉じるボタンは mk-close を出すだけなので、使う側が取り除く。',
   c:[['tone','seg',['info','ok','warn','danger']],['placement','seg',['bottom-end','bottom-start','top-end','top-start']],['action','seg',['on','off']]],
   r:p=>`<mk-toast-region placement="${p.placement}"><mk-toast close-label="閉じる"><span slot="title">同期を始めました</span>終わるまで数分かかります。</mk-toast><mk-toast tone="${p.tone}" close-label="閉じる"><span slot="title">${({info:'新しいバージョンがあります',ok:'保存しました',warn:'接続が不安定です',danger:'保存できませんでした'})[p.tone]}</span>詳しくは履歴で確認できます。${p.action==='on'?'<mk-button slot="action" variant="secondary" size="sm">履歴を見る</mk-button>':''}</mk-toast></mk-toast-region>`},
+ {id:'splash',name:'Splash',desc:'画面全体を背景色で覆い、中の画像を中央に画面に収めて出す。close() で拡大しながら薄くなって閉じ、mk-close を出す（「動きを減らす」設定ではすぐ閉じる）。出す・閉じる判断は使う側が持つ。画像はサンプルの代わり。',
+  c:[['open','seg',['off','on']]],
+  r:p=>`<mk-button variant="secondary" id="demo-splash-open">スプラッシュを出す</mk-button><mk-splash id="demo-splash"${p.open==='on'?' open':''}><img src="${SPLASH_IMG}" width="240" height="240" alt="サンプルのロゴ"></mk-splash><div style="position:fixed;z-index:1001;inset:auto 0 24px;display:flex;justify-content:center"><mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button></div>`},
  {id:'accordion',name:'Accordion',desc:'開け閉めできる項目の並び。中身はネイティブの details なので、開け閉め・キーボード・読み上げはブラウザのまま。同じ name を付けると 1 つだけ開く。',
   c:[['open','seg',['first','none','all']],['exclusive','seg',['off','on']]],
   r:p=>`<mk-accordion>${[['対応しているブラウザは','最新の Chrome・Edge・Firefox・Safari です。'],['設定はどこに保存されますか','このブラウザの中だけに保存されます。'],['データを消すには','設定画面の「データを消す」から消せます。']].map((q,i)=>`<details${p.exclusive==='on'?' name="demo-acc"':''}${p.open==='all'||(p.open==='first'&&i===0)?' open':''}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</mk-accordion>`},
@@ -223,9 +226,10 @@ console.log(greeting);</code></pre><h4>補足</h4><p><img src="${WIDE_IMG}" widt
   c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','自動で保存する']],
   r:p=>`<mk-switch><input type="checkbox" role="switch" id="demo-sw"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-sw">${esc(p.label)}</label></mk-switch>`},
 ];
-// Card・Prose・Avatar の作例用の画像（外部の画像は読み込まない）
+// Card・Prose・Avatar・Splash の作例用の画像（外部の画像は読み込まない）
 const WIDE_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
 const AVATAR_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
+const SPLASH_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='10' y='10' width='100' height='100' rx='24' fill='%23888' fill-opacity='.25'/><circle cx='60' cy='60' r='26' fill='%23888'/></svg>";
 const FEED=[['Workers の新しい料金プランが発表された','cloudflare-blog','2026-12-20',['workers']],['Hono 5 のリリースノート','github','2026-12-19',['hono','release']],['D1 の読み取りレプリカが一般提供に','cloudflare-blog','2026-12-18',['d1']],['Go 1.27 の新機能まとめ','zenn','2026-12-17',['go']],['Rust で書く小さな CLI','qiita','2026-12-15',['rust','cli']]];
 function meter(p){
  const v=Math.max(0,+p.value||0),m=Math.max(1,+p.max||1),pc=Math.round(Math.min(100,v/m*100));
@@ -286,6 +290,8 @@ $('canvas').addEventListener('click',e=>{
  if(e.composedPath().some(n=>n instanceof HTMLAnchorElement))e.preventDefault();
  if(e.target.closest('#demo-open'))$('demo-dialog').show();
  if(e.target.closest('#demo-dialog [data-close]'))$('demo-dialog').close();
+ if(e.target.closest('#demo-splash-open'))$('demo-splash').open=true;
+ if(e.target.closest('#demo-splash-close'))$('demo-splash').close();
 });
 // Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
 // Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
