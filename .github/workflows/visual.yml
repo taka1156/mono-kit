@@ -2,6 +2,7 @@ name: Visual snapshots
 
 # カタログの部品を Playwright でスクリーンショットし、基準画像との差分を見る
 # 手動実行で update を true にすると、基準画像を作り直して artifact（visual-baselines）に出す
+# master への push では基準画像がないものだけ撮り（既存の画像とは普通に比べる）、撮れた画像を master にコミットする
 on:
   push:
   pull_request:
@@ -13,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   visual:
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: npm ci
-      - run: npx playwright test ${{ inputs.update && '--update-snapshots' || '' }}
+      - run: npx playwright test ${{ inputs.update && '--update-snapshots' || (github.event_name == 'push' && github.ref == 'refs/heads/master') && '--update-snapshots=missing' || '' }}
         env:
           HOME: /root
       - if: failure()
@@ -37,3 +38,13 @@ jobs:
         with:
           name: visual-baselines
           path: tests/visual/__screenshots__
+      # GITHUB_TOKEN での push は新しいワークフローを起動しないので、このコミットで再び回り続けることはない
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git add tests/visual/__screenshots__
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'test: add missing visual baselines'
+          git push
