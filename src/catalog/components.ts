@@ -543,4 +543,59 @@ export const components: ComponentMeta[] = [
 </mk-empty>`,
     notes: ['空かどうかの判断とボタンの処理は使う側が持つ', '表の中では、全部の列にまたがるセル（colspan）1 つに入れる', 'slot="icon" に svg を入れるとアイコンが出る'],
   },
+  {
+    tag: 'mk-card',
+    name: 'Card',
+    category: 'layout',
+    purpose: '画像・タイトル・メタ情報・本文・操作ボタンをまとめたカード。カード自体はリンクではない。',
+    useWhen: ['作品・記事・商品などを同じ形のカードでグリッドに並べるとき', '1 つの項目に画像とボタンを添えて見せるとき'],
+    avoidWhen: ['カード全体を押してリンク先へ移動させたいとき（mk-link-card を使う）', '見出し付きの区画（mk-panel を使う）'],
+    alternatives: ['mk-link-card: カード全体がリンク', 'mk-panel: 見出し付きの枠'],
+    example: `<mk-card>
+  <img slot="image" src="https://example.com/thumbnail.png" alt="">
+  <h3 slot="title">サンプルのタイトル</h3>
+  <mk-tag slot="meta">#design</mk-tag>
+  <mk-tag slot="meta">#web</mk-tag>
+  カードの説明文が入ります。
+  <mk-button slot="actions" size="sm" variant="secondary">詳しく見る</mk-button>
+</mk-card>`,
+    notes: [
+      '幅は置いた場所いっぱいに広がる。並べるときは使う側が grid（repeat(auto-fill, minmax(…, 1fr)) など）で幅を決める。同じ行のカードは高さがそろい、slot="actions" は下端に付く',
+      'slot="image" は 16:9 の枠に収まるように切り抜かれる。部品は画像を読み込まない。img は使う側が置く',
+      'slot="title" には見出し要素（h3 など）を入れられる。見出しの余白と大きさはカードに合わせる',
+      'slot="image"・slot="meta"・slot="actions" は中身がないときは出ない',
+    ],
+  },
+  {
+    tag: 'mk-prose',
+    name: 'Prose',
+    category: 'content',
+    purpose: 'light DOM に書いたリッチな HTML（Markdown を変換した本文など）に、トークンだけで見た目を付ける。',
+    useWhen: ['Markdown から作った記事やお知らせの本文を見せるとき', '見出し・段落・リスト・引用・コード・画像・表がまざった長い文章'],
+    avoidWhen: ['短い説明の段落（mk-text を使う）', 'コードだけを見せる枠（mk-code を使う）', '比べるための表（mk-table を使う）'],
+    alternatives: ['mk-text: 1 段落の本文', 'mk-code: コードブロック', 'mk-table: データの表'],
+    example: `<mk-prose>
+  <h2>はじめに</h2>
+  <p>この文章は <a href="https://example.com/">サンプルのリンク</a> を含む本文です。<code>npm install</code> のような短いコードも書けます。</p>
+  <ul><li>1 つ目の項目</li><li>2 つ目の項目</li></ul>
+  <blockquote><p>引用の文章が入ります。</p></blockquote>
+  <pre><code>const greeting = 'hello';</code></pre>
+  <p><img src="https://example.com/image.png" alt="サンプルの画像"></p>
+</mk-prose>`,
+    notes: [
+      '対象は h2〜h4・p・a・ul / ol・blockquote・code・pre・img・table・hr。HTML は使う側が書く（Markdown の変換や、信用できない HTML の無害化も使う側が持つ）',
+      '画像は本文の幅より広がらない。幅の広い表とコードブロックはそれぞれ横にスクロールする',
+      '本文の幅は最大 720px。文字の大きさはページの本文のまま',
+    ],
+  },
+  {
+    tag: 'mk-avatar',
+    name: 'Avatar',
+    category: 'content',
+    purpose: 'light DOM に書いた img を丸く切り抜いて見せる（プロフィール画像など）。',
+    useWhen: ['人やアカウントの顔写真・アイコンを見せるとき'],
+    avoidWhen: ['記事やカードのサムネイル（mk-card の slot="image" を使う）'],
+    example: `<mk-avatar size="lg"><img src="https://example.com/avatar.png" alt="サンプルの利用者"></mk-avatar>`,
+    notes: ['size は sm（32px）・md（既定、48px）・lg（96px）', '部品は画像を読み込まない。img と alt は使う側が書く。名前を横に書くなら alt は空にする'],
+  },
 ];

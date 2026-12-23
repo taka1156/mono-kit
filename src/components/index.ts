@@ -32,3 +32,6 @@ import './mk-dropdown/mk-dropdown';
 import './mk-toast/mk-toast';
 import './mk-accordion/mk-accordion';
 import './mk-empty/mk-empty';
+import './mk-card/mk-card';
+import './mk-prose/mk-prose';
+import './mk-avatar/mk-avatar';

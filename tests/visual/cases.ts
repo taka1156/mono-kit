@@ -122,6 +122,15 @@ export const cases: Case[] = [
   { name: 'empty-text-only', component: 'empty', params: { icon: 'off', action: 'off' } },
   { name: 'empty-table', component: 'empty', params: { place: 'table' } },
 
+  { name: 'card-full', component: 'card' },
+  { name: 'card-text-only', component: 'card', params: { image: 'off', meta: 'off', actions: 'off' } },
+
+  { name: 'prose', component: 'prose' },
+
+  { name: 'avatar-sm', component: 'avatar', params: { size: 'sm' } },
+  { name: 'avatar-md', component: 'avatar', params: { size: 'md' } },
+  { name: 'avatar-lg', component: 'avatar', params: { size: 'lg' } },
+
   { name: 'input-default', component: 'input', params: { state: 'default' } },
   { name: 'input-error', component: 'input', params: { state: 'error' } },
 

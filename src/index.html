@@ -194,6 +194,16 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
   c:[['place','seg',['plain','table']],['icon','seg',['on','off']],['action','seg',['on','off']]],
   r:p=>{const e=`<mk-empty>${p.icon==='on'?'<svg slot="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>':''}<span slot="title">まだ項目がありません</span>最初の項目を追加すると、ここに一覧が出ます。${p.action==='on'?'<mk-button slot="action" size="sm">項目を追加</mk-button>':''}</mk-empty>`;
    return p.place==='table'?`<mk-table><table><thead><tr><th>名前</th><th>更新日</th><th>状態</th></tr></thead><tbody><tr><td colspan="3">${e}</td></tr></tbody></table></mk-table>`:e}},
+ {id:'card',name:'Card',desc:'画像・タイトル・メタ情報・本文・操作ボタンをまとめたカード。カード自体はリンクではない。幅は置いた場所いっぱいに広がるので、並べ方は使う側の grid で決める。同じ行のカードは高さがそろい、ボタンは下端に付く。画像はサンプルの代わり。',
+  c:[['image','seg',['on','off']],['meta','seg',['on','off']],['actions','seg',['on','off']]],
+  r:p=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;width:100%">${[['サンプルのタイトル',['design','web'],'カードの説明文が入ります。'],['2 つ目のカード',['release'],'説明が長いときも、同じ行のカードは高さがそろい、ボタンは下端に付きます。'],['3 つ目のカード',['note'],'短い説明。']].map(c=>`<mk-card>${p.image==='on'?'<span slot="image">IMG</span>':''}<h3 slot="title">${c[0]}</h3>${p.meta==='on'?c[1].map(t=>`<mk-tag slot="meta">#${t}</mk-tag>`).join(''):''}${c[2]}${p.actions==='on'?'<mk-button slot="actions" size="sm" variant="secondary">詳しく見る</mk-button>':''}</mk-card>`).join('')}</div>`},
+ {id:'prose',name:'Prose',desc:'Markdown を変換した本文などのリッチな HTML に、トークンだけで見た目を付ける。画像は本文の幅より広がらず、幅の広い表とコードはそれぞれ横にスクロールする。画像はサンプルの代わり。',
+  c:[],
+  r:()=>`<mk-prose><h2>はじめに</h2><p>この文章は <a href="#">サンプルのリンク</a> を含む本文です。<code>npm install</code> のような短いコードも書けます。</p><h3>使い方</h3><ul><li>1 つ目の項目</li><li>2 つ目の項目<ul><li>入れ子の項目</li></ul></li></ul><ol><li>手順の 1 つ目</li><li>手順の 2 つ目</li></ol><blockquote><p>引用の文章が入ります。</p></blockquote><pre><code>const greeting = 'hello';
+console.log(greeting);</code></pre><h4>補足</h4><p><img src="${WIDE_IMG}" width="1200" height="300" alt="サンプルの画像"></p><table><thead><tr><th>項目</th><th>説明</th></tr></thead><tbody><tr><td>A</td><td>1 つ目の説明</td></tr><tr><td>B</td><td>2 つ目の説明</td></tr></tbody></table><hr><p>区切り線の後の段落です。</p></mk-prose>`},
+ {id:'avatar',name:'Avatar',desc:'中に書いた img を丸く切り抜く（プロフィール画像など）。img と alt は使う側が書く。画像はサンプルの代わり。',
+  c:[['size','seg',['md','sm','lg']]],
+  r:p=>`<mk-avatar size="${p.size}"><img src="${AVATAR_IMG}" alt="サンプルの利用者"></mk-avatar>`},
  {id:'input',name:'Input',desc:'入力欄。フォーカスでアクセントの枠、エラーは ng 色。',
   c:[['state','seg',['default','error']],['label','text','リポジトリ名']],
   r:p=>`<mk-field><label for="demo-in">${esc(p.label)}</label><mk-input><input id="demo-in" type="text" value="${p.state==='error'?'owner/':'owner/repo'}"${p.state==='error'?' aria-invalid="true"':''}></mk-input>${p.state==='error'?'<span slot="error">リポジトリ名が空です</span>':'<span slot="hint">owner/name の形で入れます</span>'}</mk-field>`},
@@ -213,6 +223,9 @@ app.get(<span class="s">'/'</span>, (c) =&gt; c.text(<span class="s">'ok'</span>
   c:[['checked','seg',['off','on']],['disabled','seg',['off','on']],['label','text','自動で保存する']],
   r:p=>`<mk-switch><input type="checkbox" role="switch" id="demo-sw"${p.checked==='on'?' checked':''}${p.disabled==='on'?' disabled':''}><label for="demo-sw">${esc(p.label)}</label></mk-switch>`},
 ];
+// Card・Prose・Avatar の作例用の画像（外部の画像は読み込まない）
+const WIDE_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
+const AVATAR_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
 const FEED=[['Workers の新しい料金プランが発表された','cloudflare-blog','2026-12-20',['workers']],['Hono 5 のリリースノート','github','2026-12-19',['hono','release']],['D1 の読み取りレプリカが一般提供に','cloudflare-blog','2026-12-18',['d1']],['Go 1.27 の新機能まとめ','zenn','2026-12-17',['go']],['Rust で書く小さな CLI','qiita','2026-12-15',['rust','cli']]];
 function meter(p){
  const v=Math.max(0,+p.value||0),m=Math.max(1,+p.max||1),pc=Math.round(Math.min(100,v/m*100));
