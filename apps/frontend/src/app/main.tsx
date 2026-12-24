@@ -216,7 +216,7 @@ function setProp(k: string, v: string) {
 render(<Swatches />, $('sw'));
 render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
 // メニュー：左上の Menu button で左のサイドパネル（部品とその他）を開け閉めする。モーダルではないので、
-// 開いている間もヘッダーとページは操作できる。部品を List で選ぶか、パネルの中で Esc を押すと閉じる
+// 開いている間もヘッダーとページは操作できる。部品を List で選ぶか、パネルの中かメニューボタンで Esc を押すと閉じる
 const setNav = (open: boolean) => {
   $('nav').hidden = !open;
   root.toggleAttribute('data-nav-open', open);
@@ -224,8 +224,11 @@ const setNav = (open: boolean) => {
   if (open) requestAnimationFrame(() => $('list').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
 };
 $('menu').addEventListener('click', () => setNav(Boolean($('nav').hidden)));
-$('nav').addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+// Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('nav').hidden) return;
+  const path = e.composedPath();
+  if (!path.includes($('nav')) && !path.includes($('menu'))) return;
   setNav(false);
   $('menu').focus();
 });
