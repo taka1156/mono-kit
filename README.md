@@ -23,11 +23,11 @@ The catalog bundles the components from the `mono-kit` package's sources (`impor
 | `pnpm dev` | Vite dev server for the catalog |
 | `pnpm build` | The whole site into `apps/backend/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
 | `pnpm build:kit` | Only the distribution, into `packages/mono-kit/dist/` |
-| `pnpm build:catalog`, `pnpm preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
+| `pnpm build:frontend`, `pnpm preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
 | `pnpm test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
-| `pnpm test:worker`, `pnpm dev:worker` | Tests of `/api/ogp`, and wrangler dev (after `pnpm build`) |
+| `pnpm test:backend`, `pnpm dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `pnpm build`) |
 
 ## Principles
 
@@ -136,7 +136,7 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 ## Opening the catalog
 
 - Locally: run `pnpm dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
-- Build: `pnpm build:catalog` writes the catalog to `apps/frontend/dist/`; `pnpm preview` serves it.
+- Build: `pnpm build:frontend` writes the catalog to `apps/frontend/dist/`; `pnpm preview` serves it.
 - Online: the Worker serves the catalog at the top of the site, built by `pnpm build` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
@@ -152,7 +152,7 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 
 | Path | Contents |
 | --- | --- |
-| `/` | The catalog (same as `pnpm build:catalog`, with `SITE_URL` set) |
+| `/` | The catalog (same as `pnpm build:frontend`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
 | `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern |
@@ -183,7 +183,7 @@ Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled`
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:worker` (wrangler dev) serve the same site, and `pnpm test:worker` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:backend` (wrangler dev) serve the same site, and `pnpm test:backend` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
 
 ## Opening a component by URL
 
