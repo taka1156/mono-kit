@@ -30,18 +30,21 @@ export class MkTag extends LitElement {
         background: var(--accent-soft);
         color: var(--accent);
       }
-      /* The icon: one line high and square, before the text, top-aligned in the line so the
-         text keeps its baseline. */
+      /* The icon: a 20px square before the text. It is centered on the text's line without
+         changing the line, so the text keeps its baseline, and the tag grows a little
+         taller to give the icon room. */
       span.icon {
-        --tg-icon: 1lh;
-        --tg-icon-gap: var(--space-2);
+        --tg-icon: calc(var(--space-5) + var(--space-2));
+        --tg-icon-gap: calc(var(--space-2) + var(--space-1));
 
+        padding-block: var(--space-2);
         padding-inline-start: var(--space-2);
       }
       ::slotted([slot='icon']) {
         display: inline-block;
         width: var(--tg-icon);
         height: var(--tg-icon);
+        margin-block: calc((1lh - var(--tg-icon)) / 2);
         margin-inline-end: var(--tg-icon-gap);
         vertical-align: top;
         object-fit: contain;
@@ -59,7 +62,7 @@ export class MkTag extends LitElement {
       span.linked.icon ::slotted([slot='icon']) {
         position: relative;
         z-index: 1;
-        margin: var(--space-1) 0 0 var(--space-2);
+        margin: calc(var(--space-2) + (1lh - var(--tg-icon)) / 2) 0 0 var(--space-2);
         pointer-events: none;
       }
       /* The icon takes the link's color: the accent on hover and for the current link. */
@@ -70,6 +73,7 @@ export class MkTag extends LitElement {
       }
       span.linked.icon ::slotted(a) {
         margin-inline-start: calc(-1 * (var(--space-2) + var(--tg-icon)));
+        padding-block: var(--space-2);
         padding-inline-start: calc(var(--space-2) + var(--tg-icon) + var(--tg-icon-gap));
       }
       ::slotted(a) {
