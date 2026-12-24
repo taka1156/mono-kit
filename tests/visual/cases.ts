@@ -88,6 +88,7 @@ export const cases: Case[] = [
 
   { name: 'code-header', component: 'code', params: { header: 'on' } },
   { name: 'code-no-header', component: 'code', params: { header: 'off' } },
+  { name: 'code-shiki', component: 'code', params: { header: 'on', highlight: 'shiki' } },
 
   { name: 'table-plain', component: 'table', params: { style: 'plain' } },
   { name: 'table-striped', component: 'table', params: { style: 'striped' } },
@@ -136,6 +137,9 @@ export const cases: Case[] = [
   { name: 'card-text-only', component: 'card', params: { image: 'off', meta: 'off', actions: 'off' } },
 
   { name: 'prose', component: 'prose' },
+  { name: 'markdown-article', component: 'markdown', params: { sample: 'article' } },
+  { name: 'markdown-alerts', component: 'markdown', params: { sample: 'alerts' } },
+  { name: 'markdown-code', component: 'markdown', params: { sample: 'code' } },
 
   { name: 'avatar-sm', component: 'avatar', params: { size: 'sm' } },
   { name: 'avatar-md', component: 'avatar', params: { size: 'md' } },

@@ -4,7 +4,7 @@
 
 A general-purpose set of UI components built on "monochrome + one accent".
 
-The components are Lit Web Components in `src/components/` (one folder per component, `mk-*` tags). The catalog page (`src/index.html`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
+The components are Lit Web Components in `src/components/` (one folder per component, `mk-*` tags). The catalog page (`src/index.html`, with its stories and logic in `src/app/` written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
 ## Principles
 
@@ -78,7 +78,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | List | `mk-list` with `mk-list-item` |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
-| Code block | `mk-code` |
+| Code block | `mk-code` (colors from the `--code-*` variables; Shiki's inline output can go inside) |
 | Table | `mk-table` (wraps a table element; `aria-sort` on a `th` draws the sort arrow, `data-num` right-aligns numbers, `data-actions` on the last cell lines up row buttons at the right) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
@@ -88,7 +88,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |
 | Empty state | `mk-empty` |
 | Card | `mk-card` (a content card, not a link: an image in `slot="image"`, `slot="title"`, `slot="meta"`, body text inside and buttons in `slot="actions"`; it fills its container, e.g. a grid cell) |
-| Prose | `mk-prose` (styles rich HTML written inside, such as rendered Markdown: h2–h4, p, a, lists, blockquote, code, pre, img, table, hr) |
+| Prose | `mk-prose` (styles rich HTML written inside, such as rendered Markdown: h2–h4, p, a, lists, blockquote, code, pre, img, table, hr, and GFM's task lists, strikethrough, alerts, details and Shiki code blocks; see [Markdown with marked and Shiki](#markdown-with-marked-and-shiki)) |
 | Avatar | `mk-avatar` (wraps an `img` and crops it to a circle; `size` sm / md / lg) |
 | Splash | `mk-splash` (a full-viewport overlay that centers an `img`, `picture` or `svg` and fits it in the viewport; `close()` plays the exit, then fires `mk-close`; when to show or close it is the consumer's job) |
 | Input | `mk-input` in `mk-field` |
@@ -99,6 +99,17 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Switch | `mk-switch` |
 
 Import `src/components/index.ts` to register all of them. Variants and states are attributes (each also a property that reflects to its attribute, with a named default such as `variant="plain"`), content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs` and `mk-list`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, `mk-select` from `mk-dropdown`, `mk-change` from `mk-toc` (the heading being read changed), and `mk-change` from `mk-theme-toggle` (it flips its own `theme`; the page sets `data-theme`). Each component lists the events it fires in `static events` on its class.
+
+## Markdown with marked and Shiki
+
+mono-kit does not bundle a Markdown parser or a highlighter. The page renders GFM Markdown with [marked](https://marked.js.org/), [marked-alert](https://github.com/bent10/marked-extensions/tree/main/packages/alert) and [Shiki](https://shiki.style/), and puts the HTML inside `<mk-prose>`, which styles what they write:
+
+- marked (GFM is on by default): headings, text, tables, links, inline code, task-list checkboxes and `~~strikethrough~~`. Raw `<details>` in the Markdown gets the look of an `mk-accordion` item.
+- marked-alert: `> [!NOTE]` and the other GFM alerts become `div.markdown-alert`, with the `mk-callout` colors (note → info, tip and important → point, warning → warn, caution → danger).
+- Shiki: use `createCssVariablesTheme({ variablePrefix: '--code-' })`. Its output then reads the `--code-foreground`, `--code-background` and `--code-token-*` variables that `mk-prose` and `mk-code` set from the tokens (keywords and links in the accent, strings in `--ok`, comments and punctuation in `--fg-2`, the rest in `--fg`). For `mk-code`, call `codeToHtml` with `structure: 'inline'` and put the spans inside.
+- OGP cards are outside GFM: the page turns a link into `mk-link-card` itself.
+
+marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Markdown story is a working example: `src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are devDependencies used by the catalog only; they are not in the distribution.
 
 ## Opening the catalog
 

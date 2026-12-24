@@ -1,11 +1,17 @@
 import { LitElement, css, html } from 'lit';
 import { base } from '../_shared/base';
+import { codeColors } from '../_shared/code-colors';
 import { adoptLightSheet } from '../_shared/light-sheet';
 
 // Styles for the consumer's own rich HTML (rendered Markdown). Shadow styles cannot reach
 // nested elements such as a link inside a paragraph, so this sheet is added to the document
-// (see adoptLightSheet).
+// (see adoptLightSheet). Besides plain HTML it covers the shapes that GFM Markdown takes
+// through marked, marked-alert and Shiki: task lists, strikethrough, alerts, details and
+// highlighted code blocks.
 const proseStyles = css`
+  mk-prose {
+    ${codeColors}
+  }
   mk-prose > * {
     margin: 0;
   }
@@ -47,6 +53,41 @@ const proseStyles = css`
   mk-prose li > :is(ul, ol) {
     margin-top: var(--space-2);
   }
+  /* GFM task list: marked writes <li><input type="checkbox" disabled> text</li> (inside a <p>
+     in a loose list). The box takes the bullet's place. */
+  mk-prose li:has(> input[type='checkbox']:first-child, > p:first-child > input[type='checkbox']:first-child) {
+    list-style: none;
+  }
+  mk-prose li > input[type='checkbox']:first-child,
+  mk-prose li > p:first-child > input[type='checkbox']:first-child {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin: 0 var(--space-3) 0 calc(var(--space-6) * -1);
+    vertical-align: -0.15em;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius-sm) / 2);
+    background: var(--surface);
+  }
+  mk-prose li > input[type='checkbox']:first-child:checked,
+  mk-prose li > p:first-child > input[type='checkbox']:first-child:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  mk-prose li > input[type='checkbox']:first-child:checked::after,
+  mk-prose li > p:first-child > input[type='checkbox']:first-child:checked::after {
+    content: '';
+    width: 8px;
+    height: 5px;
+    border-left: 2px solid var(--on-accent);
+    border-bottom: 2px solid var(--on-accent);
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  mk-prose del {
+    color: var(--fg-2);
+  }
   mk-prose > blockquote {
     padding: var(--space-2) var(--space-5);
     border-left: 4px solid var(--line);
@@ -65,16 +106,118 @@ const proseStyles = css`
     font-family: var(--mono);
     font-size: var(--text-sm);
   }
+  /* Shiki's <pre class="shiki"> sets its own background and color to --code-background and
+     --code-foreground, and each token's color to a --code-token-* variable. */
   mk-prose > pre {
     padding: var(--space-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    background: var(--chip);
+    background: var(--code-background);
+    color: var(--code-foreground);
     font: var(--text-sm) / 1.6 var(--mono);
     overflow-x: auto;
   }
   mk-prose > pre > code {
     font: inherit;
+  }
+  mk-prose > pre:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* GFM alerts as marked-alert writes them: <div class="markdown-alert markdown-alert-note">
+     with <p class="markdown-alert-title">. Same look as mk-callout: note is info, tip and
+     important are point, warning is warn and caution is danger. */
+  mk-prose > .markdown-alert {
+    --cc: var(--fg-2);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent);
+    background: color-mix(in srgb, var(--cc) 8%, var(--surface));
+  }
+  mk-prose > :is(.markdown-alert-tip, .markdown-alert-important) {
+    --cc: var(--accent);
+  }
+  mk-prose > .markdown-alert-warning {
+    --cc: var(--warn);
+  }
+  mk-prose > .markdown-alert-caution {
+    --cc: var(--ng);
+  }
+  mk-prose > .markdown-alert > * {
+    margin: 0;
+  }
+  mk-prose > .markdown-alert > * + * {
+    margin-top: var(--space-3);
+  }
+  mk-prose > .markdown-alert > .markdown-alert-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--cc);
+    font-weight: 700;
+  }
+  mk-prose > .markdown-alert > .markdown-alert-title + * {
+    margin-top: var(--space-1);
+  }
+  mk-prose .markdown-alert-title svg {
+    flex: none;
+    margin: 0;
+    fill: currentColor;
+  }
+  /* <details> written in the Markdown, with the look of one mk-accordion item. */
+  mk-prose > details {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  mk-prose > details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  mk-prose > details > summary::-webkit-details-marker {
+    display: none;
+  }
+  mk-prose > details > summary::after {
+    content: '';
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--fg-2);
+    border-bottom: 2px solid var(--fg-2);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s;
+  }
+  mk-prose > details[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  mk-prose > details > summary:hover {
+    color: var(--accent);
+  }
+  mk-prose > details > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  mk-prose > details > :not(summary) {
+    margin: 0;
+    padding: 0 var(--space-4);
+  }
+  mk-prose > details > :not(summary) + :not(summary) {
+    margin-top: var(--space-3);
+  }
+  mk-prose > details > :not(summary):last-child {
+    padding-bottom: var(--space-4);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    mk-prose > details > summary::after {
+      transition: none;
+    }
   }
   mk-prose img {
     max-width: 100%;
@@ -108,9 +251,11 @@ const proseStyles = css`
 
 /**
  * Styles rich HTML written in the light DOM, such as rendered Markdown: h2–h4, p, a, ul / ol,
- * blockquote, code, pre, img, table and hr. Images never grow wider than the text, and a wide
- * table or code block scrolls on its own. Only the tokens set the look; the page's own CSS can
- * still apply to the elements.
+ * blockquote, code, pre, img, table and hr, plus what GFM adds through marked, marked-alert and
+ * Shiki: task-list checkboxes, del, alerts (div.markdown-alert), details and highlighted code
+ * (Shiki's createCssVariablesTheme with variablePrefix: '--code-'). Images never grow wider than
+ * the text, and a wide table or code block scrolls on its own. Only the tokens set the look; the
+ * page's own CSS can still apply to the elements.
  * <mk-prose><h2>Title</h2><p>Text with <a href="https://example.com/">a link</a>.</p>…</mk-prose>
  */
 export class MkProse extends LitElement {
