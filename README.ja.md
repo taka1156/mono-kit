@@ -64,14 +64,14 @@
 | Heading | `mk-heading`（見出し要素を包む） |
 | Text | `mk-text` |
 | Status pill | `mk-pill` |
-| Tag | `mk-tag`（中に `a` を書くとタグの形のリンク。`a` の `aria-current` で今の分類） |
+| Tag | `mk-tag`（中に `a` を書くとタグの形のリンク。`a` の `aria-current` で今の分類。アイコンは `slot="icon"`） |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` と `mk-tab` |
 | Meter | `mk-meter` |
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
-| Nav | `mk-nav`（リンクを包む） |
+| Nav | `mk-nav`（リンクを包む。ヘッダーやドロワーの中では `variant="plain"` で枠を外す） |
 | App bar | `mk-app-bar`（サイトのヘッダー。`slot="brand"`・既定の slot（ナビ）・`slot="actions"`・`slot="menu"`。`collapse` より狭いとナビを隠してメニューのボタンを出す。`sticky`） |
 | Table of contents | `mk-toc`（見出しへのリンクを包む目次。今読んでいる見出しのリンクに `aria-current="location"`。`data-level="3"` で一段下げる） |
 | Menu button | `mk-menu-button`（三本線のアイコン。`expanded` で × になる） |
