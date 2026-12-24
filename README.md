@@ -168,6 +168,8 @@ The docs are in Japanese. Attributes, properties, events, slots and parts are re
 
 One Cloudflare Worker serves `apps/worker/dist-site/` (`apps/worker/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/worker/src/` answers only `/api/*`.
 
+The sample page at `/ogp` (`apps/worker/pages/ogp.html`, separate from the catalog; the path is set in `scripts/build-site.mjs`) calls the API on the same site and shows each answer with `mk-link-card`.
+
 `GET /api/ogp?url=<URL>` fetches the page and returns its OGP / Twitter Card values as JSON, in the shape `mk-link-card` takes: `{ title, description, image, url, cardType, error }` (`image` and `url` are absolute http(s) URLs or empty). The components never fetch; the catalog's Link card shows how to build an `mk-link-card` from this response.
 
 | Case | Response |
