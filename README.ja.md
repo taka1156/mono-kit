@@ -71,7 +71,7 @@
 | Meter | `mk-meter` |
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
-| Nav | `mk-nav`（リンクを包む） |
+| Nav | `mk-nav`（リンクを包む。ヘッダーやドロワーの中では `variant="plain"` で枠を外す） |
 | App bar | `mk-app-bar`（サイトのヘッダー。`slot="brand"`・既定の slot（ナビ）・`slot="actions"`・`slot="menu"`。`collapse` より狭いとナビを隠してメニューのボタンを出す。`sticky`） |
 | Table of contents | `mk-toc`（見出しへのリンクを包む目次。今読んでいる見出しのリンクに `aria-current="location"`。`data-level="3"` で一段下げる） |
 | Menu button | `mk-menu-button`（三本線のアイコン。`expanded` で × になる） |
