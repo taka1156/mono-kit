@@ -8,8 +8,17 @@ import 'mono-kit/tokens.css';
 import './ogp.css';
 
 const API = '/api/ogp';
-// Sample targets: public pages with and without OGP tags.
-const SAMPLES = ['https://example.com/', 'https://developer.mozilla.org/ja/', 'https://ja.wikipedia.org/'];
+// Sample targets shown when the page opens.
+const SAMPLES = [
+  'https://hono-ja.pages.dev/',
+  'https://lit.dev/',
+  'https://vitejs.dev/',
+  'https://www.youtube.com/watch?v=bfQvsLIPElI',
+  'https://www.taka1156.site',
+  'https://blog.taka1156.site/tag/go/',
+  'https://zenn.dev/taka1156',
+  'https://zenn.dev',
+];
 const WIDTHS: [label: string, px: number][] = [['PC', 1024], ['タブレット', 768], ['スマホ', 375]];
 
 type Ogp = { title: string; description: string; image: string; url: string; cardType: string };
