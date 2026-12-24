@@ -60,11 +60,11 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Component | Tag |
 | --- | --- |
 | Button | `mk-button` (an icon in `slot="icon"`, icon-only with `label`, `loading`) |
-| Link | `mk-link` |
+| Link | `mk-link` (`slot="icon"` for an icon; with only an icon it is a square icon link named by `label`) |
 | Heading | `mk-heading` (wraps a heading element) |
 | Text | `mk-text` |
 | Status pill | `mk-pill` |
-| Tag | `mk-tag` |
+| Tag | `mk-tag` (put an `a` inside to make it a tag-shaped link; `aria-current` on the `a` marks the current one) |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` with `mk-tab` |
@@ -72,6 +72,8 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` with `mk-feed-item` (`slot="empty"` is shown while there are no items) |
 | Nav | `mk-nav` (wraps links) |
+| App bar | `mk-app-bar` (site header: `slot="brand"`, the default slot for the nav, `slot="actions"`, `slot="menu"`; narrower than `collapse` it hides the nav and shows the menu button; `sticky`) |
+| Table of contents | `mk-toc` (wraps links to headings; the link of the heading being read gets `aria-current="location"`; `data-level="3"` indents) |
 | Menu button | `mk-menu-button` (three-line icon; `expanded` turns it into an ×) |
 | List | `mk-list` with `mk-list-item` |
 | Loading | `mk-loading` |
@@ -96,7 +98,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Radio group | `mk-radio-group` with `mk-radio` |
 | Switch | `mk-switch` |
 
-Import `src/components/index.ts` to register all of them. Variants and states are attributes (each also a property that reflects to its attribute, with a named default such as `variant="plain"`), content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs` and `mk-list`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, `mk-select` from `mk-dropdown`, and `mk-change` from `mk-theme-toggle` (it flips its own `theme`; the page sets `data-theme`). Each component lists the events it fires in `static events` on its class.
+Import `src/components/index.ts` to register all of them. Variants and states are attributes (each also a property that reflects to its attribute, with a named default such as `variant="plain"`), content goes in through slots, and only CSS variables and `::part()` are meant for overriding. Form controls keep the native element in the light DOM, written by the consumer (for example `<mk-field><label for="a">Name</label><mk-input><input id="a"></mk-input><span slot="hint">Hint</span></mk-field>`), so they take part in forms. Each file's top comment shows its markup. Components fire events named `mk-<what happened>` (bubbling, composed), for now `mk-change` from `mk-tabs` and `mk-list`, `mk-close` from `mk-dialog` and `mk-toast`, `mk-toggle` from `mk-popover` and `mk-dropdown`, `mk-select` from `mk-dropdown`, `mk-change` from `mk-toc` (the heading being read changed), and `mk-change` from `mk-theme-toggle` (it flips its own `theme`; the page sets `data-theme`). Each component lists the events it fires in `static events` on its class.
 
 ## Opening the catalog
 

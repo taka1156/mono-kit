@@ -2,9 +2,14 @@ import { LitElement, css, html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { base } from '../_shared/base';
 
-/** A link in running text. <mk-link href="https://example.com/">Text</mk-link> */
+/**
+ * A link. <mk-link href="https://example.com/">Text</mk-link>
+ * An icon goes in slot="icon", before the text. With an icon and no text the link is a square
+ * icon button (an icon link, such as a profile on another service); give it label="…" (its
+ * accessible name, also shown as a tooltip).
+ */
 export class MkLink extends LitElement {
-  static properties = { href: {}, target: {}, rel: {} };
+  static properties = { href: {}, target: {}, rel: {}, label: {}, _iconOnly: { state: true } };
   static styles = [
     base,
     css`
@@ -17,15 +22,73 @@ export class MkLink extends LitElement {
       a:hover {
         text-decoration-thickness: 2px;
       }
+      ::slotted(svg) {
+        width: 1em;
+        height: 1em;
+        margin-right: var(--space-2);
+        vertical-align: -0.125em;
+      }
+      a.square {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--fg-2);
+        text-decoration: none;
+        vertical-align: middle;
+      }
+      a.square:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      a.square ::slotted(svg) {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+      }
     `,
   ];
 
   declare href?: string;
   declare target?: string;
   declare rel?: string;
+  declare label?: string;
+  declare _iconOnly: boolean;
+
+  private icon = false;
+  private text = false;
+
+  constructor() {
+    super();
+    this._iconOnly = false;
+  }
+
+  private onIcon(e: Event): void {
+    this.icon = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._iconOnly = this.icon && !this.text;
+  }
+
+  private onText(e: Event): void {
+    this.text = (e.target as HTMLSlotElement)
+      .assignedNodes()
+      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== '');
+    this._iconOnly = this.icon && !this.text;
+  }
 
   render() {
-    return html`<a part="link" href=${ifDefined(this.href)} target=${ifDefined(this.target)} rel=${ifDefined(this.rel)}><slot></slot></a>`;
+    return html`<a
+      part="link"
+      class=${this._iconOnly ? 'square' : ''}
+      href=${ifDefined(this.href)}
+      target=${ifDefined(this.target)}
+      rel=${ifDefined(this.rel)}
+      aria-label=${ifDefined(this._iconOnly ? this.label : undefined)}
+      title=${ifDefined(this._iconOnly ? this.label : undefined)}
+      ><slot name="icon" @slotchange=${this.onIcon}></slot><slot @slotchange=${this.onText}></slot
+    ></a>`;
   }
 }
 

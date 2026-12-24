@@ -19,6 +19,8 @@ export const cases: Case[] = [
   { name: 'button-loading', component: 'button', params: { loading: 'on' } },
 
   { name: 'link', component: 'link' },
+  { name: 'link-icon', component: 'link', params: { icon: 'on' } },
+  { name: 'link-icon-only', component: 'link', params: { icon: 'only' } },
 
   { name: 'heading-plain', component: 'heading', params: { style: 'plain' } },
   { name: 'heading-accent', component: 'heading', params: { style: 'accent' } },
@@ -38,6 +40,8 @@ export const cases: Case[] = [
 
   { name: 'tag-off', component: 'tag', params: { selected: 'off' } },
   { name: 'tag-on', component: 'tag', params: { selected: 'on' } },
+  { name: 'tag-link', component: 'tag', params: { selected: 'off', link: 'on' } },
+  { name: 'tag-link-current', component: 'tag', params: { selected: 'on', link: 'on' } },
 
   { name: 'callout-point', component: 'callout', params: { kind: 'point' } },
   { name: 'callout-info', component: 'callout', params: { kind: 'info' } },
@@ -67,6 +71,10 @@ export const cases: Case[] = [
   { name: 'nav-vertical', component: 'nav', params: { direction: 'vertical' } },
   { name: 'menubutton-closed', component: 'menubutton', params: { expanded: 'off' } },
   { name: 'menubutton-expanded', component: 'menubutton', params: { expanded: 'on' } },
+  { name: 'appbar-wide', component: 'appbar', params: { width: 'wide' } },
+  { name: 'appbar-narrow', component: 'appbar', params: { width: 'narrow' } },
+  { name: 'toc-levels-2', component: 'toc', params: { levels: '2', current: 'はじめに' } },
+  { name: 'toc-levels-2-3', component: 'toc', params: { levels: '2-3', current: '手順' } },
   { name: 'list-first', component: 'list', params: { selected: '概要' } },
   { name: 'list-disabled', component: 'list', params: { selected: 'メンバー', disabled: 'on' } },
 
