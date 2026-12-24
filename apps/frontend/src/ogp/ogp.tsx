@@ -71,9 +71,11 @@ const Frame = () => (
       </mk-field>
       <mk-button id="add" variant="primary">カードを追加</mk-button>
     </form>
-    <mk-tabs id="width" label="カードを並べる幅">
-      {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
-    </mk-tabs>
+    <div class="tabs">
+      <mk-tabs id="width" label="カードを並べる幅">
+        {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
+      </mk-tabs>
+    </div>
     <div id="cards"></div>
   </main>
 );

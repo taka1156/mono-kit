@@ -1,4 +1,10 @@
 /* The OGP sample page's own layout. Components are styled by themselves; this only places them. */
+/* Same reset as the catalog: padding stays inside widths, and a wide child (the width tabs on a
+   phone) does not widen main's grid column and push the page to the right. */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -19,6 +25,10 @@ form {
 }
 form mk-field {
   flex: 1 1 320px;
+}
+/* The width tabs scroll sideways when they are wider than the screen. */
+.tabs {
+  overflow-x: auto;
 }
 #cards {
   width: min(100%, var(--w, 1024px));
