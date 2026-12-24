@@ -181,7 +181,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 エラーは `Cache-Control: no-store` で返します。Workers Caching（`wrangler.jsonc` の `cache.enabled`）で成功した結果を 1 時間エッジに置き、`Origin` ごとに別に持ち、デプロイのたびに空から始まります。これを有効にすると、静的ファイルへのリクエストも Workers のリクエストとして課金されます。Worker は呼んだ人の代わりに取得するので、取得先とリダイレクト先（手で追い、最大 5 回）はすべて、http か https で、ユーザー名・パスワードを含まず、`localhost`・ドットのない名前・Worker 自身のホスト・ループバック・プライベート・リンクローカル・CGNAT・マルチキャスト・文書用・予約済みのアドレス（IPv4 と IPv6、IPv4 射影アドレスを含む）でないことを確かめます。取得は 8 秒で打ち切り、読むのは最大 1 MB です。
 
-ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は `apps/backend/wrangler.jsonc` の `vars` で設定します。同じファイルの `keep_vars` で、Cloudflare のダッシュボードで設定したほかの変数もデプロイ後に残ります。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
+ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
 
 デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:backend`（wrangler dev）で同じサイトを出せ、`pnpm test:backend` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
