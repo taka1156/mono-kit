@@ -52,11 +52,13 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 /* 狭い幅では、ロゴと部品一覧のボタンを 1 行目の両端に置き、モードと色を 2 行目に回す */
 @media(max-width:760px){.bar .tools{order:2;flex-basis:100%}}
 @media(max-width:600px){.canvas{padding:var(--space-5)}}
-/* ドロワー：ヘッダー（.bar）を隠さないよう、その下から左に出す。--bar-h は main.tsx が .bar の高さを入れる */
-#drawer::part(dialog){margin-top:var(--bar-h);height:calc(100% - var(--bar-h));border-top-right-radius:0}
-#drawer::part(dialog)::backdrop{top:var(--bar-h)}
-.drawer-h{margin:var(--space-5) var(--space-3) var(--space-2);font:700 var(--text-xs) var(--mono);color:var(--fg-2);letter-spacing:.04em}
-.drawer-h:first-child{margin-top:0}
+/* サイドパネル（メニュー）：ヘッダー（.bar）の下に左から出す。モーダルではなく、開いている間もページは操作できる。
+   --bar-h は main.tsx が .bar の高さを入れる。広い画面ではページを右へ押し、狭い画面ではページの上に重ねる */
+.nav{position:fixed;top:var(--bar-h);bottom:0;left:0;z-index:4;width:var(--nav-w);overflow:auto;
+ padding:var(--space-3);background:var(--surface);border-right:1px solid var(--line)}
+:root{--nav-w:min(100%,300px)}
+.nav-h{margin:var(--space-5) var(--space-3) var(--space-2);font:700 var(--text-xs) var(--mono);color:var(--fg-2);letter-spacing:.04em}
+@media(min-width:761px){[data-nav-open] .shell{margin-left:var(--nav-w)}}
 /* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
 [data-isolate] body>.bar,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
 [data-isolate] .shell{display:block;min-height:0}

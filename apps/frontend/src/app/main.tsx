@@ -26,13 +26,13 @@ const Frame = () => (
         <div class="swatches" id="sw" aria-label="アクセント色"></div>
       </div>
     </div>
-    <mk-dialog id="drawer" placement="start" size="sm" close-label="閉じる">
-      <span slot="header">メニュー</span>
-      <h2 class="sub drawer-h">部品</h2>
-      <mk-list id="list" label="部品"></mk-list>
-      <h2 class="sub drawer-h">その他</h2>
+    <aside class="nav" id="nav" aria-label="メニュー" hidden>
+      <mk-accordion>
+        <details open><summary>部品</summary><mk-list id="list" label="部品"></mk-list></details>
+      </mk-accordion>
+      <h2 class="sub nav-h">その他</h2>
       <mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav>
-    </mk-dialog>
+    </aside>
     <div class="shell">
       <main class="stage">
         <header><h2 id="sname"></h2><p id="sdesc"></p></header>
@@ -53,7 +53,7 @@ const Frame = () => (
   </>
 );
 render(<Frame />, document.body);
-// ドロワーはヘッダー（.bar）の下に出す（catalog.css の #drawer）。その高さを --bar-h に入れておく
+// サイドパネルはヘッダー（.bar）の下に出す（catalog.css の .nav）。その高さを --bar-h に入れておく
 {
   const bar = document.querySelector<HTMLElement>('body > .bar')!;
   new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`)).observe(bar);
@@ -215,19 +215,29 @@ function setProp(k: string, v: string) {
 
 render(<Swatches />, $('sw'));
 render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
-// メニュー：左上の Menu button で左のドロワー（部品とその他）を開き、部品を List で選んだら閉じる
-$('menu').addEventListener('click', () => {
-  $<MkEl>('drawer').show();
-  $<MkEl>('menu').expanded = true;
-  requestAnimationFrame(() => $('list').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
+// メニュー：左上の Menu button で左のサイドパネル（部品とその他）を開け閉めする。モーダルではないので、
+// 開いている間もヘッダーとページは操作できる。部品を List で選ぶか、パネルの中かメニューボタンで Esc を押すと閉じる
+const setNav = (open: boolean) => {
+  $('nav').hidden = !open;
+  root.toggleAttribute('data-nav-open', open);
+  $<MkEl>('menu').expanded = open;
+  if (open) requestAnimationFrame(() => $('list').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
+};
+$('menu').addEventListener('click', () => setNav(Boolean($('nav').hidden)));
+// Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('nav').hidden) return;
+  const path = e.composedPath();
+  if (!path.includes($('nav')) && !path.includes($('menu'))) return;
+  setNav(false);
+  $('menu').focus();
 });
-$('drawer').addEventListener('mk-close', () => ($<MkEl>('menu').expanded = false));
 $('list').addEventListener('mk-change', (e) => {
   st.story = (e as CustomEvent).detail.value;
   save();
   renderCtls();
   renderStage();
-  $<MkEl>('drawer').close();
+  setNav(false);
 });
 $('mode').addEventListener('mk-change', (e) => {
   st.mode = (e as CustomEvent).detail.tab.dataset.m;
