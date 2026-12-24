@@ -4,7 +4,7 @@
 
 汎用の UI 部品のセットです。「モノクロ＋アクセント 1 色」を土台にしています。
 
-部品は `packages/mono-kit/src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`apps/catalog/src/index.html` は head とスクリプトの読み込みだけで、ページの枠・作例・動きは `apps/catalog/src/app/` に `hono/jsx/dom` で書いています）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
+部品は `packages/mono-kit/src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`apps/frontend/src/index.html` は head とスクリプトの読み込みだけで、ページの枠・作例・動きは `apps/frontend/src/app/` に `hono/jsx/dom` で書いています）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
 
 ## リポジトリの構成
 
@@ -13,21 +13,21 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | フォルダ | パッケージ | 中身 |
 | --- | --- | --- |
 | `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、配布物のビルド（`scripts/`）。実行時の依存は `lit` だけ |
-| `apps/catalog/` | `@mono-kit/catalog` | カタログのページ（Vite、`hono/jsx/dom`、marked、marked-alert、Shiki）と Playwright のテスト |
-| `apps/worker/` | `@mono-kit/worker` | Cloudflare Worker（Hono、`/mcp`）と、カタログと配布物をまとめるサイトのビルド |
+| `apps/frontend/` | `@mono-kit/frontend` | ページ（Vite、`hono/jsx/dom`）：カタログ（marked、marked-alert、Shiki を使う）と OGP 取得 API のサンプルページ、Playwright のテスト |
+| `apps/backend/` | `@mono-kit/backend` | Cloudflare Worker（Hono、OGP 取得 API `/api/ogp`）と、カタログと配布物をまとめるサイトのビルド |
 
-カタログは `mono-kit` パッケージのソースから部品をバンドルします（`import 'mono-kit'`、`mono-kit/tokens.css`）。Worker は MCP の Tool にパッケージの文書ツール（`mono-kit/kit/*`）を使います。
+カタログは `mono-kit` パッケージのソースから部品をバンドルします（`import 'mono-kit'`、`mono-kit/tokens.css`）。サイトのビルドは `_headers` にパッケージの文書ツール（`mono-kit/kit/*`）を使います。
 
 | コマンド | すること |
 | --- | --- |
 | `pnpm dev` | カタログの Vite 開発サーバー |
-| `pnpm build` | サイト全体を `apps/worker/dist-site/` に出す（[AI 向けの配布物](#ai-向けの配布物)） |
+| `pnpm build` | サイト全体を `apps/backend/dist-site/` に出す（[AI 向けの配布物](#ai-向けの配布物)） |
 | `pnpm build:kit` | 配布物だけを `packages/mono-kit/dist/` に出す |
-| `pnpm build:catalog`、`pnpm preview` | カタログだけを `apps/catalog/dist/` に出す、それを開く |
+| `pnpm build:catalog`、`pnpm preview` | カタログだけを `apps/frontend/dist/` に出す、それを開く |
 | `pnpm typecheck` | 全パッケージで `tsc --noEmit` |
 | `pnpm lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
 | `pnpm test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
-| `pnpm test:worker`、`pnpm dev:worker` | `/mcp` のテストと wrangler dev（`pnpm build` のあと） |
+| `pnpm test:worker`、`pnpm dev:worker` | `/api/ogp` のテストと wrangler dev（`pnpm build` のあと） |
 
 ## 方針
 
@@ -131,21 +131,21 @@ mono-kit は Markdown の変換もコードの色付けも含みません。使�
 - Shiki：`createCssVariablesTheme({ variablePrefix: '--code-' })` のテーマを使います。出力が `--code-foreground`・`--code-background`・`--code-token-*` の変数を読み、`mk-prose` と `mk-code` がそれをトークンから決めます（キーワードとリンクはアクセント、コメントと記号は `--fg-2`、文字列は `--fg` と `--fg-2` の中間、ほかは `--fg`）。`mk-code` には `codeToHtml` を `structure: 'inline'` で呼んだ span をそのまま入れます。
 - OGP のカードは GFM の外なので、使う側がリンクを `mk-link-card` にします。
 
-marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Prose の作例が動く実装です。`apps/catalog/src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki は `apps/catalog` だけの依存で、`mono-kit` パッケージにも配布物にも入りません。
+marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Prose の作例が動く実装です。`apps/frontend/src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki は `apps/frontend` だけの依存で、`mono-kit` パッケージにも配布物にも入りません。
 
 ## カタログの開き方
 
 - 手元で見る：`pnpm dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
-- ビルド：`pnpm build:catalog` でカタログを `apps/catalog/dist/` に出します。`pnpm preview` で開けます。
-- オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と MCP サーバー](#worker-と-mcp-サーバー)）。
+- ビルド：`pnpm build:catalog` でカタログを `apps/frontend/dist/` に出します。`pnpm preview` で開けます。
+- オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 
 ## AI 向けの配布物
 
-`pnpm build` で `apps/worker/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がカタログ、`cp/` の下が配布物です。`apps/worker/scripts/build-site.mjs` が次の順でビルドします。
+`pnpm build` で `apps/backend/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がカタログ、`cp/` の下が配布物です。`apps/backend/scripts/build-site.mjs` が次の順でビルドします。
 
-1. 配布物（`packages/mono-kit` の `dist/`）とカタログ（`apps/catalog` の `dist/`）。互いには依存しておらず、どちらにも同じ `SITE_URL` を渡します。
+1. 配布物（`packages/mono-kit` の `dist/`）とカタログ（`apps/frontend` の `dist/`）。互いには依存しておらず、どちらにも同じ `SITE_URL` を渡します。
 2. そのあと、カタログを `dist-site/` に、配布物を `dist-site/cp/` に写し、`dist-site/_headers` を書きます。
 
 配布物だけなら `pnpm build:kit` です。
@@ -155,26 +155,35 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `/` | カタログ（`SITE_URL` を付けた `pnpm build:catalog` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
-| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル（Skills over MCP でも同じものを出す） |
+| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | MCP Tool `list_components`・`get_context` が返すデータと Tool の定義 |
+| `/cp/agents-snippet.md` | 使う側の `CLAUDE.md`・`AGENTS.md` に書く 1 行（エージェントに `SKILL.md` を読ませる） |
+| `/cp/data.json` | 上のファイルの元になる文書のデータ（カタログのテストも読む） |
 | `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`packages/mono-kit/scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `packages/mono-kit/src/catalog/components.ts`、画面パターンは `packages/mono-kit/src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
-### Worker と MCP サーバー
+### Worker と OGP 取得 API
 
-`apps/worker/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/worker/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/worker/src/` の Hono アプリは `/mcp` だけに答えます。公開の読み取り専用 MCP サーバーです（Streamable HTTP、JSON で返す、セッションなし、認証なし）。直接つなぐと Tool 名は `list_components`・`get_context` で、MCP ポータル経由ではふつう接頭辞が付きます（例: `mono_kit_list_components`）。Skill と Tool の文にもそう書いてあります。
+`apps/backend/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/backend/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/backend/src/` の Hono アプリは `/api/*` だけに答えます。
 
-| メソッド | 返すもの |
+`/ogp` のサンプルページ（`apps/frontend/src/ogp.html` と `src/ogp/`。カタログとは別のページで、カタログと同じく `hono/jsx/dom` の JSX で書き、同じ Vite の設定が 2 つめの入口としてビルドします。パスはファイル名で決まります。`.claude/skills/mono-kit-page` を参照）は、同じサイトの API を呼んで結果を `mk-link-card` で表示します。
+
+`GET /api/ogp?url=<URL>` はページを取得し、OGP・Twitter Card の値を `mk-link-card` に渡せる形の JSON で返します：`{ title, description, image, url, cardType, error }`（`image` と `url` は http(s) の絶対 URL か空）。部品は取得をしません。この結果から `mk-link-card` を組み立てる例はカタログの Link card にあります。
+
+| 場合 | 返すもの |
 | --- | --- |
-| `tools/call` `list_components` | 部品を選ぶための軽い索引（`category`・`pattern`・`query` は任意） |
-| `tools/call` `get_context` | 選んだ部品の API と作例、導入タグ、テーマとトークンの使い方、禁止事項。存在しない名前には候補（`components`、`pattern` は任意） |
-| `skills/list`・`skills/get` | Skill `skill://mono-kit/SKILL.md` と、そのファイルごとの SHA-256 と大きさ（Skills 拡張 `io.modelcontextprotocol/skills`、SEP-2640） |
-| `resources/list`・`resources/read` | Skill のファイル（`SKILL.md` と `references/`）を `skill://mono-kit/...` のリソースとして |
+| 成功 | 200、`Cache-Control: public, max-age=3600` |
+| `url` がない | 400 `{ error }` |
+| 取得してはいけない URL（下記） | 400 `{ status: "error", message: "url not allowed" }` |
+| ページが取れない・HTML でない・タイトルがない | 502 `{ status: "error", message }` |
 
-デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/worker`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:worker`（wrangler dev）で同じサイトを出せ、`pnpm test:worker` で `apps/worker/dist-site/` に対して `/mcp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
+エラーは `Cache-Control: no-store` で返します。Workers Caching（`wrangler.jsonc` の `cache.enabled`）で成功した結果を 1 時間エッジに置き、`Origin` ごとに別に持ち、デプロイのたびに空から始まります。これを有効にすると、静的ファイルへのリクエストも Workers のリクエストとして課金されます。Worker は呼んだ人の代わりに取得するので、取得先とリダイレクト先（手で追い、最大 5 回）はすべて、http か https で、ユーザー名・パスワードを含まず、`localhost`・ドットのない名前・Worker 自身のホスト・ループバック・プライベート・リンクローカル・CGNAT・マルチキャスト・文書用・予約済みのアドレス（IPv4 と IPv6、IPv4 射影アドレスを含む）でないことを確かめます。取得は 8 秒で打ち切り、読むのは最大 1 MB です。
+
+ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
+
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:worker`（wrangler dev）で同じサイトを出せ、`pnpm test:worker` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
 ## URL で部品を開く
 
@@ -192,7 +201,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ## 見た目の差分テスト
 
-`apps/catalog/tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストはカタログをビルドし、`apps/catalog/dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります（どちらも `apps/catalog/` の下）。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
+`apps/frontend/tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストはカタログをビルドし、`apps/frontend/dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります（どちらも `apps/frontend/` の下）。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
 
 同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`list.spec.ts` は、`mk-list` のキーボード操作と選択、カタログの Menu button が部品一覧のドロワーを開き、選ぶと閉じることを確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `packages/mono-kit/dist/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは配布物もビルドします）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
@@ -204,7 +213,7 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
 ```
 
 - 見た目を意図して変えたときの基準画像の更新は、次のどちらかです。
-  - ワークフローを手動実行して `update` にチェックを入れ、artifact `visual-baselines` を `apps/catalog/tests/visual/__screenshots__/` に展開してコミットする
+  - ワークフローを手動実行して `update` にチェックを入れ、artifact `visual-baselines` を `apps/frontend/tests/visual/__screenshots__/` に展開してコミットする
   - 上のイメージの中で `pnpm test:visual --update-snapshots` を回し、変わったファイルをコミットする
 
 `@playwright/test` を上げるときは、ワークフローと上のコマンドのイメージのタグも同じバージョンにします。pnpm を上げるときは、`packageManager` と上のコマンドの版を変えます。

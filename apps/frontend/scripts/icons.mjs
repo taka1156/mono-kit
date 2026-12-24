@@ -1,4 +1,4 @@
-// Writes the catalog's icons to src/public/ (run it in apps/catalog: node scripts/icons.mjs):
+// Writes the catalog's icons to src/public/ (run it in apps/frontend: node scripts/icons.mjs):
 //   favicon.svg           the tab icon (64-unit grid, rounded tile)
 //   favicon.ico           32x32 fallback for browsers without SVG icons (and /favicon.ico requests)
 //   apple-touch-icon.png  180x180, square and opaque (iOS rounds the corners itself)

@@ -1,0 +1,102 @@
+// The OGP API sample page: fetches /api/ogp on the same site and shows each result with
+// mk-link-card. The frame is rendered once with hono/jsx/dom (as in the catalog); the card list
+// is rendered again whenever a result arrives. JSX escapes text and sets attributes, so nothing
+// from a fetched page is read as HTML.
+import { render } from 'hono/jsx/dom';
+import 'mono-kit';
+import 'mono-kit/tokens.css';
+import './ogp.css';
+
+const API = '/api/ogp';
+// Sample targets: public pages with and without OGP tags.
+const SAMPLES = ['https://example.com/', 'https://developer.mozilla.org/ja/', 'https://ja.wikipedia.org/'];
+const WIDTHS: [label: string, px: number][] = [['PC', 1024], ['タブレット', 768], ['スマホ', 375]];
+
+type Ogp = { title: string; description: string; image: string; url: string; cardType: string };
+type Result = { ok: true; ogp: Ogp } | { ok: false; message: string };
+type Item = { href: string; result?: Result };
+
+async function fetchOgp(href: string): Promise<Result> {
+  try {
+    const res = await fetch(`${API}?url=${encodeURIComponent(href)}`);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, message: body.message ?? body.error ?? String(res.status) };
+    return { ok: true, ogp: body as Ogp };
+  } catch {
+    return { ok: false, message: 'network error' };
+  }
+}
+
+const Card = ({ item }: { item: Item }) => {
+  const r = item.result;
+  if (!r) return <mk-loading kind="skeleton"></mk-loading>;
+  if (!r.ok) {
+    return (
+      <mk-callout kind="warn">
+        <span slot="title">取得できませんでした</span>
+        {item.href}（{r.message}）
+      </mk-callout>
+    );
+  }
+  const { ogp } = r;
+  return (
+    <mk-link-card href={ogp.url} layout="auto" card-type={ogp.cardType}>
+      {ogp.image && <img slot="image" src={ogp.image} alt="" />}
+      {ogp.title}
+      <span slot="description">{ogp.description}</span>
+      <span slot="url">{new URL(ogp.url).hostname}</span>
+    </mk-link-card>
+  );
+};
+
+const Frame = () => (
+  <main>
+    <mk-heading variant="bar"><h1>OGP 取得 API のサンプル</h1></mk-heading>
+    <mk-text>
+      <code>{API}?url=…</code> で取った OGP の値を mk-link-card で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
+    </mk-text>
+    <form id="form">
+      <mk-field>
+        <label for="url">表示する URL</label>
+        <mk-input><input id="url" name="url" type="url" required placeholder="https://example.com/" /></mk-input>
+      </mk-field>
+      <mk-button id="add" variant="primary">カードを追加</mk-button>
+    </form>
+    <mk-tabs id="width" label="カードを並べる幅">
+      {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
+    </mk-tabs>
+    <div id="cards"></div>
+  </main>
+);
+render(<Frame />, document.body);
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const cards = $('cards');
+const items: Item[] = [];
+const draw = () => render(<>{items.map((item) => <Card item={item} />)}</>, cards);
+
+async function add(href: string) {
+  const item: Item = { href };
+  items.push(item);
+  draw();
+  item.result = await fetchOgp(href);
+  draw();
+}
+
+const input = $<HTMLInputElement>('url');
+const submit = () => {
+  if (!input.reportValidity()) return;
+  add(input.value);
+  input.value = '';
+};
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  submit();
+});
+$('add').addEventListener('click', submit);
+$('width').addEventListener('mk-change', (e) => {
+  const tab = (e as CustomEvent<{ tab: HTMLElement }>).detail.tab;
+  cards.style.setProperty('--w', `${tab.dataset.w}px`);
+});
+
+for (const href of SAMPLES) add(href);

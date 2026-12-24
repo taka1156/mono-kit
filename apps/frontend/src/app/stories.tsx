@@ -29,6 +29,42 @@ const SPLASH_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
 // Link card の作例用の画像。大きさで layout="auto" の判定が変わるので、幅と高さを持たせる
 const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
 const SQUARE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
+// Link card に OGP 取得 API（apps/backend の GET /api/ogp）の結果を流し込む例。部品は取得せず、
+// 取得と組み立ては使う側が行う。値は textContent と属性で入れ、HTML として解釈させない
+const OGP_API_EXAMPLE = `// GET /api/ogp?url=… は { title, description, image, url, cardType } を返す
+const API = 'https://example.com/api/ogp'; // Worker を置いたホスト
+
+async function linkCard(href) {
+  const card = document.createElement('mk-link-card');
+  card.href = href;
+  card.layout = 'auto';
+  const res = await fetch(\`\${API}?url=\${encodeURIComponent(href)}\`);
+  if (!res.ok) {
+    // 取れなかったときは URL だけのカードにする
+    card.textContent = href;
+    return card;
+  }
+  const ogp = await res.json();
+  card.href = ogp.url;
+  card.cardType = ogp.cardType;
+  if (ogp.image) {
+    const img = document.createElement('img');
+    img.slot = 'image';
+    img.src = ogp.image;
+    img.alt = '';
+    card.append(img);
+  }
+  const description = document.createElement('span');
+  description.slot = 'description';
+  description.textContent = ogp.description;
+  const url = document.createElement('span');
+  url.slot = 'url';
+  url.textContent = new URL(ogp.url).hostname;
+  card.append(ogp.title, description, url);
+  return card;
+}
+
+document.querySelector('#links').append(await linkCard('https://example.com/'));`;
 const FEED: [string, string, string, string[]][] = [
   ['Workers の新しい料金プランが発表された', 'cloudflare-blog', '2026-12-20', ['workers']],
   ['Hono 5 のリリースノート', 'github', '2026-12-19', ['hono', 'release']],
@@ -158,6 +194,7 @@ export const stories: Story[] = [
     },
     // 2 枚や本文の中のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
     wrap: (p, view) => (p.count === '2' || p.context === 'prose' ? <div class="demo-wide">{view}</div> : view),
+    extra: () => [{ title: 'OGP 取得 API の結果から組み立てる', text: OGP_API_EXAMPLE }],
   },
   {
     id: 'feed', name: 'Feed list', desc: '記事やお知らせのフィード一覧。項目が 1 つもないときだけ、slot="empty" の中身（mk-empty など）を出す。',

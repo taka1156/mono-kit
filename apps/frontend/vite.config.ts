@@ -1,11 +1,13 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 
 // Absolute URL of the published catalog (e.g. https://example.com/mono-kit/), used for the
-// OGP tags in index.html. The site build (apps/worker) passes SITE_URL; without it the tags fall back to '/'.
+// OGP tags in index.html. The site build (apps/backend) passes SITE_URL; without it the tags fall back to '/'.
 const { SITE_URL } = loadEnv('', '.', 'SITE_URL');
 const siteUrl = SITE_URL ? SITE_URL.replace(/\/?$/, '/') : '/';
 
-// The catalog (src/index.html) is the entry; `pnpm build` writes it to dist/. The components and
+// The catalog (src/index.html) and the OGP API sample page (src/ogp.html, served at /ogp) are the
+// entries; `pnpm build` writes them to dist/. The components and
 // tokens come from the mono-kit workspace package (its sources, bundled here).
 export default defineConfig({
   root: 'src',
@@ -23,5 +25,6 @@ export default defineConfig({
     // Browsers with light-dark() (the tokens rely on it). Without this, minification
     // rewrites light-dark() into --lightningcss-* variable fallbacks.
     cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    rollupOptions: { input: { index: fileURLToPath(new URL('src/index.html', import.meta.url)), ogp: fileURLToPath(new URL('src/ogp.html', import.meta.url)) } },
   },
 });

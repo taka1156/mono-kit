@@ -1,5 +1,5 @@
 {
-  "name": "@mono-kit/worker",
+  "name": "@mono-kit/backend",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,11 +9,12 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "cheerio": "^1.2.0",
     "hono": "^5.0.5",
     "mono-kit": "workspace:*"
   },
   "devDependencies": {
-    "@mono-kit/catalog": "workspace:*",
+    "@mono-kit/frontend": "workspace:*",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   }

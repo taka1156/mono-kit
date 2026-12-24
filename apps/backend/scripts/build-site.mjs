@@ -1,6 +1,7 @@
-// pnpm build (in apps/worker, or at the repository root): builds the site for Workers Assets
+// pnpm build (in apps/backend, or at the repository root): builds the site for Workers Assets
 // into dist-site/ (not in Git).
-//   dist-site/           the catalog (apps/catalog, built with SITE_URL for its OGP tags)
+//   dist-site/           the pages of apps/frontend (the catalog, and ogp.html served at /ogp),
+//                        built with SITE_URL for the catalog's OGP tags
 //   dist-site/cp/        the distribution (packages/mono-kit/dist/)
 //   dist-site/_headers   CORS and no-cache on /cp/*
 // Order: the distribution and the catalog are built first (they do not depend on each other),
@@ -18,13 +19,13 @@ const site = (process.env.SITE_URL || 'https://mono-kit.taka1156.site/').replace
 const require = createRequire(import.meta.url);
 const dir = (pkg) => dirname(require.resolve(`${pkg}/package.json`));
 
-execFileSync('pnpm', ['--filter', 'mono-kit', '--filter', '@mono-kit/catalog', 'run', 'build'], {
+execFileSync('pnpm', ['--filter', 'mono-kit', '--filter', '@mono-kit/frontend', 'run', 'build'], {
   stdio: 'inherit',
   env: { ...process.env, SITE_URL: site },
 });
 
 rmSync(out, { recursive: true, force: true });
-cpSync(join(dir('@mono-kit/catalog'), 'dist'), out, { recursive: true });
+cpSync(join(dir('@mono-kit/frontend'), 'dist'), out, { recursive: true });
 cpSync(join(dir('mono-kit'), 'dist'), join(out, 'cp'), { recursive: true });
 writeFileSync(join(out, '_headers'), headersFile);
-console.log(`build-site: dist-site/ (catalog) + dist-site/cp/ (distribution) for ${site}`);
+console.log(`build-site: dist-site/ (catalog, /ogp) + dist-site/cp/ (distribution) for ${site}`);
