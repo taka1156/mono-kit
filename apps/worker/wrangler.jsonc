@@ -15,6 +15,10 @@
   },
   "routes": [{ "pattern": "mono-kit.taka1156.site", "custom_domain": true }],
   "keep_vars": true,
+  // Workers Caching: GET responses of the Worker are cached at the edge as their Cache-Control
+  // says (/api/ogp: 1 hour on success, errors are no-store; Vary: Origin keeps CORS per origin).
+  // The cache is per deployed version, so a deploy starts empty.
+  "cache": { "enabled": true },
   "workers_dev": false,
   "preview_urls": false,
   // Settings for Worker Previews; Workers Builds uses them to build pull requests

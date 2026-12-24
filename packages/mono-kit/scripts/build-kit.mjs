@@ -1,6 +1,6 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
 // site serves at /cp/ (apps/worker copies it there): components.js, tokens.css, SKILL.md,
-// catalog.md, examples.md, custom-elements.json, references/, mcp/ (data for the MCP tools).
+// catalog.md, examples.md, agents-snippet.md, custom-elements.json, references/, data.json (the docs data).
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { checkFiles, checkTools } from './kit/check.ts';
+import { checkFiles } from './kit/check.ts';
 import { kitFiles } from './kit/docs.ts';
 import { buildKit } from './kit/kit.ts';
 
@@ -49,7 +49,7 @@ walk(join(root, 'src/components'));
 
 const { data, gaps, errors } = buildKit(sources, tokensCss, baseUrl);
 const files = kitFiles(data);
-errors.push(...checkFiles(data, files), ...checkTools(data));
+errors.push(...checkFiles(data, files));
 for (const g of gaps) console.warn(`注意 ${g.tag}: ${g.message}`);
 if (errors.length) {
   console.error(`build:kit failed:\n${errors.map((e) => `  - ${e}`).join('\n')}`);

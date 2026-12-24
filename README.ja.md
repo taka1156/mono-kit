@@ -158,7 +158,8 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | 文書のデータ（`data.json`。カタログのテストも読む）と、Tool `list_components`・`get_context` の定義（Worker はもう出していない） |
+| `/cp/agents-snippet.md` | 使う側の `CLAUDE.md`・`AGENTS.md` に書く 1 行（エージェントに `SKILL.md` を読ませる） |
+| `/cp/data.json` | 上のファイルの元になる文書のデータ（カタログのテストも読む） |
 | `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`packages/mono-kit/scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `packages/mono-kit/src/catalog/components.ts`、画面パターンは `packages/mono-kit/src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
@@ -176,7 +177,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | 取得してはいけない URL（下記） | 400 `{ status: "error", message: "url not allowed" }` |
 | ページが取れない・HTML でない・タイトルがない | 502 `{ status: "error", message }` |
 
-エラーは `Cache-Control: no-store` で返します。Worker は呼んだ人の代わりに取得するので、取得先とリダイレクト先（手で追い、最大 5 回）はすべて、http か https で、ユーザー名・パスワードを含まず、`localhost`・ドットのない名前・Worker 自身のホスト・ループバック・プライベート・リンクローカル・CGNAT・マルチキャスト・文書用・予約済みのアドレス（IPv4 と IPv6、IPv4 射影アドレスを含む）でないことを確かめます。取得は 8 秒で打ち切り、読むのは最大 1 MB です。
+エラーは `Cache-Control: no-store` で返します。Workers Caching（`wrangler.jsonc` の `cache.enabled`）で成功した結果を 1 時間エッジに置き、`Origin` ごとに別に持ち、デプロイのたびに空から始まります。これを有効にすると、静的ファイルへのリクエストも Workers のリクエストとして課金されます。Worker は呼んだ人の代わりに取得するので、取得先とリダイレクト先（手で追い、最大 5 回）はすべて、http か https で、ユーザー名・パスワードを含まず、`localhost`・ドットのない名前・Worker 自身のホスト・ループバック・プライベート・リンクローカル・CGNAT・マルチキャスト・文書用・予約済みのアドレス（IPv4 と IPv6、IPv4 射影アドレスを含む）でないことを確かめます。取得は 8 秒で打ち切り、読むのは最大 1 MB です。
 
 ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
 

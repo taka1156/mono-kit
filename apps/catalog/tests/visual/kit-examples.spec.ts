@@ -16,7 +16,7 @@ type Data = {
   patterns: { id: string; page: string }[];
 };
 const kit = join(dirname(createRequire(import.meta.url).resolve('mono-kit/package.json')), 'dist');
-const data: Data = JSON.parse(readFileSync(join(kit, 'mcp/data.json'), 'utf8'));
+const data: Data = JSON.parse(readFileSync(join(kit, 'data.json'), 'utf8'));
 const apis = Object.fromEntries(data.components.flatMap((c) => c.api).map((a) => [a.tag, a]));
 const origin = new URL(data.baseUrl).origin;
 

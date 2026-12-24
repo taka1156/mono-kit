@@ -1,7 +1,7 @@
 // Generates the distribution docs (Japanese) and data files from the kit model.
 import type { ComponentApi } from './api.ts';
 import type { KitComponent, KitData, KitPattern } from './kit.ts';
-import { agentsSnippet, skill, tokenGroups, tools } from './text.ts';
+import { agentsSnippet, skill, tokenGroups } from './text.ts';
 
 const cell = (s: string) => s.replace(/\|/g, '\\|');
 const code = (s: string) => `\`${s}\``;
@@ -124,7 +124,7 @@ export function skillMarkdown(d: KitData): string {
     d.components.map((c) => indexLine(c, true)).join('\n'),
     h(2, '画面パターン'),
     d.patterns.map((p) => `- ${p.name}（${p.id}）: ${p.purpose} → [${patternPath(p.id)}](${patternPath(p.id)})`).join('\n'),
-    h(2, 'MCP が使えないとき'),
+    h(2, 'まとめて読むとき'),
     bullets([
       `部品の全 API と作例: ${d.baseUrl}/catalog.md`,
       `画面パターンの完成形: ${d.baseUrl}/examples.md`,
@@ -188,48 +188,18 @@ export function customElementsManifest(d: KitData): object {
   };
 }
 
-export const toolDefinitions = [
-  {
-    name: tools.list.name,
-    description: tools.list.description,
-    inputSchema: {
-      type: 'object',
-      properties: {
-        category: { type: 'string', description: '分類で絞る（action・navigation・form・layout・content・data・feedback・overlay）' },
-        pattern: { type: 'string', enum: ['dashboard', 'form', 'list', 'settings'], description: '画面の種類。候補の部品と選び方を先に返す' },
-        query: { type: 'string', description: '部品の名前・用途で絞る言葉' },
-      },
-    },
-  },
-  {
-    name: tools.context.name,
-    description: tools.context.description,
-    inputSchema: {
-      type: 'object',
-      properties: {
-        components: { type: 'array', items: { type: 'string' }, description: 'タグ名（mk-button）または部品名（Button）' },
-        pattern: { type: 'string', enum: ['dashboard', 'form', 'list', 'settings'], description: '完成形の作例も返す画面の種類' },
-      },
-      required: ['components'],
-    },
-  },
-];
-
 /** Every distribution file below cp/ (path → text), except components.js and tokens.css. */
 export function kitFiles(d: KitData): Record<string, string> {
   const files: Record<string, string> = {
     'SKILL.md': skillMarkdown(d),
     'catalog.md': catalogMarkdown(d),
     'examples.md': examplesMarkdown(d),
-    'agents-snippet.md': `${agentsSnippet}\n`,
+    'agents-snippet.md': `${agentsSnippet(d.baseUrl)}\n`,
     'custom-elements.json': `${JSON.stringify(customElementsManifest(d), null, 2)}\n`,
-    'mcp/data.json': `${JSON.stringify(d, null, 2)}\n`,
-    'mcp/tools.json': `${JSON.stringify(toolDefinitions, null, 2)}\n`,
+    'data.json': `${JSON.stringify(d, null, 2)}\n`,
   };
   for (const c of d.components) files[referencePath(c.tag)] = referenceMarkdown(d, c);
   for (const p of d.patterns) files[patternPath(p.id)] = patternReferenceMarkdown(p);
-  // Skills over MCP: skill://mono-kit/<path> serves these same files.
-  files['mcp/skill-files.json'] = `${JSON.stringify(['SKILL.md', ...Object.keys(files).filter((f) => f.startsWith('references/'))], null, 2)}\n`;
   return files;
 }
 

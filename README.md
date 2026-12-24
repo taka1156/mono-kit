@@ -158,7 +158,8 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 | `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | The docs data (`data.json`, also read by the catalog's tests) and the definitions of the tools `list_components` and `get_context`, which the Worker no longer serves |
+| `/cp/agents-snippet.md` | A line for a consuming project's `CLAUDE.md` / `AGENTS.md` that points the agent at `SKILL.md` |
+| `/cp/data.json` | The docs data the files above are made from (also read by the catalog's tests) |
 | `/_headers` | CORS and `no-cache` on `/cp/*` |
 
 The docs are in Japanese. Attributes, properties, events, slots and parts are read from the component code (`packages/mono-kit/scripts/kit/api.ts`); what the code cannot say (purpose, when to use, examples, pitfalls) is in `packages/mono-kit/src/catalog/components.ts`, and the screen examples are in `packages/mono-kit/src/catalog/patterns.ts`. The build fails when a registered tag has no metadata or the examples use a tag, attribute, value or event that does not exist; `.github/workflows/kit.yml` runs it on every push. The public site defaults to `https://mono-kit.taka1156.site/` and can be changed with `SITE_URL`. The build needs Node 22.18 or later (it runs TypeScript files directly).
@@ -176,7 +177,7 @@ One Cloudflare Worker serves `apps/worker/dist-site/` (`apps/worker/wrangler.jso
 | URL not allowed (see below) | 400 `{ status: "error", message: "url not allowed" }` |
 | The page fails, is not HTML or has no title | 502 `{ status: "error", message }` |
 
-Errors are sent with `Cache-Control: no-store`. Because the Worker fetches for whoever calls it, every target, and every redirect (followed by hand, at most 5), must be http or https, without user name or password, and must not be `localhost`, a name without a dot, the Worker's own host, or a loopback, private, link-local, CGNAT, multicast, documentation or reserved address (IPv4 and IPv6, IPv4-mapped included). The fetch stops after 8 seconds and reads at most 1 MB.
+Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled` in `wrangler.jsonc`) keeps successful answers at the edge for that hour, one variant per `Origin`, and starts empty after each deploy; with it on, Cloudflare bills requests to the static files at the Workers request rate too. Because the Worker fetches for whoever calls it, every target, and every redirect (followed by hand, at most 5), must be http or https, without user name or password, and must not be `localhost`, a name without a dot, the Worker's own host, or a loopback, private, link-local, CGNAT, multicast, documentation or reserved address (IPv4 and IPv6, IPv4-mapped included). The fetch stops after 8 seconds and reads at most 1 MB.
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 

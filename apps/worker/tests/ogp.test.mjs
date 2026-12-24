@@ -169,6 +169,8 @@ test('GET /api/ogp: CORS only for origins in OGP_ALLOWED_ORIGINS', async () => {
   stub({ 'https://example.com/post': html(PAGE) });
   const allowed = await api('https://example.com/post', { Origin: 'https://blog.example.com' }, withOrigins);
   assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://blog.example.com');
+  // Workers Caching keys variants on Vary, so a cached answer for one origin is not served to another.
+  assert.match(allowed.headers.get('vary') ?? '', /Origin/);
   stub({ 'https://example.com/post': html(PAGE) });
   const other = await api('https://example.com/post', { Origin: 'https://other.test' }, withOrigins);
   assert.equal(other.headers.get('access-control-allow-origin'), null);
