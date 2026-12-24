@@ -4,7 +4,7 @@
 
 A general-purpose set of UI components built on "monochrome + one accent".
 
-The components are Lit Web Components in `src/components/` (one folder per component, `mk-*` tags). The catalog page (`src/index.html`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
+The components are Lit Web Components in `src/components/` (one folder per component, `mk-*` tags). The catalog page (`src/index.html`, with its stories and logic in `src/app/` written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
 ## Principles
 

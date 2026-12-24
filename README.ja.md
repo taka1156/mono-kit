@@ -4,7 +4,7 @@
 
 汎用の UI 部品のセットです。「モノクロ＋アクセント 1 色」を土台にしています。
 
-部品は `src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`src/index.html`）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
+部品は `src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`src/index.html`。作例と動きは `src/app/` に `hono/jsx/dom` で書いています）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
 
 ## 方針
 

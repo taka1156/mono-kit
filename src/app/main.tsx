@@ -1,0 +1,184 @@
+// The catalog page: theme and accent switching, the component list, the controls and the
+// preview. The static frame is in index.html; everything that changes is rendered here with
+// hono/jsx/dom. Each render builds the preview anew (as innerHTML did before), so a story's
+// first render is the same as opening it from the URL.
+import { render } from 'hono/jsx/dom';
+import '../components/index.ts';
+import { children as markup } from './markup.ts';
+import { stories, type Props, type Story } from './stories.tsx';
+
+type Theme = '' | 'light' | 'dark';
+const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
+  ['cyan', 'シアン', '#00d4ff', '#0077b6'], ['mint', 'ミント', '#3ddc97', '#0f7a50'], ['amber', 'アンバー', '#ffb454', '#a15c00'], ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'],
+  ['sky', 'スカイ', '#79c0ff', '#0969da'], ['coral', 'コーラル', '#ff7b72', '#c0362c'], ['pink', 'ピンク', '#ff79c6', '#b5307a'], ['lime', 'ライム', '#c3e88d', '#4d7a12'],
+];
+const TOKENS = ['--accent', '--on-accent', '--bg', '--surface', '--fg', '--fg-2', '--line', '--chip', '--ok', '--warn', '--ng'];
+
+const root = document.documentElement;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+type MkEl = HTMLElement & { selected?: boolean; expanded?: boolean; indeterminate?: boolean; show(): void; close(): void; open?: boolean };
+
+let st: { story: string; mode: Theme; accent: string; props: Record<string, Props> } = { story: 'button', mode: '', accent: 'cyan', props: {} };
+try {
+  Object.assign(st, JSON.parse(localStorage.getItem('catalog') || '{}'));
+} catch {}
+// URL の指定は localStorage より優先する（読み込み時は保存しない）
+const q = new URLSearchParams(location.search);
+{
+  const s = stories.find((x) => x.id === q.get('component'));
+  if (s) {
+    st.story = s.id;
+    const p: Props = {};
+    s.c.forEach(([k, t, o]) => {
+      if (!q.has(k)) return;
+      const v = q.get(k)!;
+      if (t !== 'seg' || o.includes(v)) p[k] = v;
+    });
+    st.props = { ...st.props, [s.id]: p };
+  }
+}
+if (['auto', 'light', 'dark'].includes(q.get('theme') ?? '')) st.mode = q.get('theme') === 'auto' ? '' : (q.get('theme') as Theme);
+if (ACCENTS.some((a) => a[0] === q.get('accent'))) st.accent = q.get('accent')!;
+if (q.get('isolate') === '1') root.dataset.isolate = '';
+
+const save = () => {
+  try {
+    localStorage.setItem('catalog', JSON.stringify(st));
+  } catch {}
+};
+const isDark = () => st.mode === 'dark' || (!st.mode && matchMedia('(prefers-color-scheme: dark)').matches);
+const defaults = (s: Story): Props => Object.fromEntries(s.c.map(([k, t, o]) => [k, t === 'seg' ? o[0] : o]));
+const story = () => stories.find((s) => s.id === st.story) || stories[0];
+const props = (): Props => ({ ...defaults(story()), ...st.props[story().id] });
+
+const Swatches = () => (
+  <>
+    {ACCENTS.map(([id, name, dark, light]) => (
+      <button class="sw" type="button" data-a={id} style={`--d:${dark};--l:${light}`} title={name} aria-label={name} onClick={() => setAccent(id)}></button>
+    ))}
+  </>
+);
+
+const Tokens = () => (
+  <>
+    {TOKENS.map((k) => (
+      <div class="tk" style={`--c:var(${k})`}><i></i><span>{k}</span></div>
+    ))}
+  </>
+);
+
+const Controls = ({ s, p }: { s: Story; p: Props }) =>
+  s.c.length ? (
+    <>
+      {s.c.map(([k, t, o]) =>
+        t === 'seg' ? (
+          <div class="ctl">
+            <label>{k}</label>
+            <div class="seg">
+              {o.map((v) => <button type="button" aria-pressed={String(p[k] === v)} onClick={() => { setProp(k, v); renderCtls(); }}>{v}</button>)}
+            </div>
+          </div>
+        ) : (
+          <div class="ctl">
+            <label for={`c-${k}`}>{k}</label>
+            <input id={`c-${k}`} type={t} value={p[k]} onInput={(e: Event) => setProp(k, (e.target as HTMLInputElement).value)} />
+          </div>
+        ),
+      )}
+    </>
+  ) : <p class="note">この部品に切り替える項目はありません。</p>;
+
+function applyTheme() {
+  if (st.mode) root.dataset.theme = st.mode;
+  else delete root.dataset.theme;
+  root.dataset.accent = st.accent;
+  $('mode').querySelectorAll<MkEl>('mk-tab').forEach((b) => (b.selected = b.dataset.m === st.mode));
+  $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
+  render(<Tokens />, $('tokens'));
+}
+function renderCtls() {
+  render(<Controls s={story()} p={props()} />, $('ctls'));
+}
+function renderStage() {
+  const s = story(), p = props(), view = () => s.r(p, { dark: isDark() });
+  $('sname').textContent = s.name;
+  $('sdesc').textContent = s.desc;
+  $('canvas').classList.toggle('roomy', !!s.roomy);
+  render(<>{view()}</>, $('canvas'));
+  // indeterminate は属性がないので、作例ではスクリプトで立てる
+  $('canvas').querySelectorAll<HTMLInputElement>('[data-indeterminate]').forEach((i) => (i.indeterminate = true));
+  // The markup is taken from a copy that is never connected, so the components leave it as written.
+  const copy = document.createElement('div');
+  render(<>{view()}</>, copy);
+  $('code').textContent = markup(copy).replace(/></g, '>\n<');
+  $('list').querySelectorAll<MkEl>('mk-list-item').forEach((i) => (i.selected = i.getAttribute('value') === s.id));
+}
+function setAccent(id: string) {
+  st.accent = id;
+  save();
+  applyTheme();
+}
+function setProp(k: string, v: string) {
+  const id = story().id;
+  st.props[id] = { ...st.props[id], [k]: v };
+  save();
+  renderStage();
+}
+
+render(<Swatches />, $('sw'));
+render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
+// 部品一覧：右上の Menu button で右のドロワーを開き、List で選んだら閉じる
+$('menu').addEventListener('click', () => {
+  $<MkEl>('drawer').show();
+  $<MkEl>('menu').expanded = true;
+  requestAnimationFrame(() => $('list').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
+});
+$('drawer').addEventListener('mk-close', () => ($<MkEl>('menu').expanded = false));
+$('list').addEventListener('mk-change', (e) => {
+  st.story = (e as CustomEvent).detail.value;
+  save();
+  renderCtls();
+  renderStage();
+  $<MkEl>('drawer').close();
+});
+$('mode').addEventListener('mk-change', (e) => {
+  st.mode = (e as CustomEvent).detail.tab.dataset.m;
+  save();
+  applyTheme();
+  if (st.story === 'toggle') renderStage();
+});
+$('canvas').addEventListener('click', (e) => {
+  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement)) e.preventDefault();
+  const t = e.target as Element;
+  if (t.closest('#demo-open')) $<MkEl>('demo-dialog').show();
+  if (t.closest('#demo-dialog [data-close]')) $<MkEl>('demo-dialog').close();
+  if (t.closest('#demo-splash-open')) $<MkEl>('demo-splash').open = true;
+  if (t.closest('#demo-splash-close')) $<MkEl>('demo-splash').close();
+});
+// Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
+// Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
+$('canvas').addEventListener('mk-change', (e) => {
+  if ((e.target as Element).id !== 'demo-toggle') return;
+  st.mode = (e as CustomEvent).detail.theme;
+  save();
+  applyTheme();
+  renderStage();
+});
+$('canvas').addEventListener('mk-close', (e) => {
+  if ((e.target as Element).localName === 'mk-toast') (e.target as Element).remove();
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('code').textContent ?? '');
+    $('copy').textContent = 'コピーしました';
+  } catch {
+    $('copy').textContent = 'コピーできませんでした';
+  }
+  setTimeout(() => ($('copy').textContent = 'コピー'), 1500);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (st.story === 'toggle') renderStage();
+});
+applyTheme();
+renderCtls();
+renderStage();
