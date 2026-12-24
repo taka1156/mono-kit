@@ -10,10 +10,10 @@ import { adoptLightSheet } from '../_shared/light-sheet';
 //   page's own img rules (mk-prose rounds and resizes every img, resets often set height: auto)
 //   beat ::slotted(); this selector is more specific than those, so the image keeps square
 //   inner edges and the card's overflow alone rounds its outer corners.
-// - How the image fits comes from --lc-fit, which the shadow styles set on the image box: the
-//   large box (the OGP ratio) shows the whole image (contain), so a very wide or tall image is not
-//   cut; the small thumbnail beside the text is cropped to its box (cover). The slotted img
-//   inherits the variable from its slot's box.
+// - How the image fits comes from --lc-fit, which the shadow styles set on the image box: both
+//   the large box (the OGP ratio) and the small thumbnail beside the text show the whole image
+//   (contain), so a very wide or tall image is not cut. The slotted img inherits the variable
+//   from its slot's box.
 const lightStyles = css`
   :where(mk-link-card + mk-link-card) {
     margin-top: var(--space-4);
@@ -115,17 +115,17 @@ export class MkLinkCard extends LitElement {
       a.large .img {
         flex-basis: 140px;
       }
-      /* A real image fills its box: the OGP ratio (1200 x 630) when large, a cropped
+      /* A real image is shown whole in its box: the OGP ratio (1200 x 630) when large, a
          square-ish thumbnail beside the text when small. */
       .img.pic {
         position: relative;
         overflow: hidden;
+        --lc-fit: contain;
       }
       :host([layout='vert']) .img.pic,
       a.large .img.pic {
         flex: none;
         aspect-ratio: 1200 / 630;
-        --lc-fit: contain;
       }
       @media (prefers-reduced-motion: reduce) {
         a {
