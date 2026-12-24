@@ -11,8 +11,9 @@ import { adoptLightSheet } from '../_shared/light-sheet';
 //   beat ::slotted(); this selector is more specific than those, so the image keeps square
 //   inner edges and the card's overflow alone rounds its outer corners.
 // - How the image fits comes from --lc-fit, which the shadow styles set on the image box: both
-//   the large box (the OGP ratio) and the small thumbnail beside the text show the whole image
-//   (contain), so a very wide or tall image is not cut. The slotted img inherits the variable
+//   the large box (16:9) and the small thumbnail beside the text stretch the image to the box
+//   (fill, as ogp-card does), so nothing is cut. --lc-inset is the space between the
+//   image and its box (10px for the small thumbnail). The slotted img inherits both variables
 //   from its slot's box.
 const lightStyles = css`
   :where(mk-link-card + mk-link-card) {
@@ -20,10 +21,10 @@ const lightStyles = css`
   }
   mk-link-card > img[slot='image'] {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    inset: var(--lc-inset, 0px);
+    width: calc(100% - 2 * var(--lc-inset, 0px));
     max-width: none;
-    height: 100%;
+    height: calc(100% - 2 * var(--lc-inset, 0px));
     margin: 0;
     border-radius: 0;
     object-fit: var(--lc-fit, cover);
@@ -115,17 +116,24 @@ export class MkLinkCard extends LitElement {
       a.large .img {
         flex-basis: 140px;
       }
-      /* A real image is shown whole in its box: the OGP ratio (1200 x 630) when large, a
-         square-ish thumbnail beside the text when small. */
+      /* A real image is stretched to its box (fill): 16:9 across the card when large, a 96px
+         square with 10px inside beside the text when small (as in ogp-card). The box has no
+         background of its own, so the 10px around the small image is the card's own color. */
       .img.pic {
         position: relative;
         overflow: hidden;
-        --lc-fit: contain;
+        background: none;
+        --lc-fit: fill;
+        flex: 0 0 96px;
+        height: 96px;
+        --lc-inset: 10px;
       }
       :host([layout='vert']) .img.pic,
       a.large .img.pic {
         flex: none;
-        aspect-ratio: 1200 / 630;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        --lc-inset: 0px;
       }
       @media (prefers-reduced-motion: reduce) {
         a {
@@ -146,6 +154,12 @@ export class MkLinkCard extends LitElement {
         }
         a.small .img {
           flex-basis: 96px;
+        }
+        /* layout="row" stacks on narrow screens, so its image keeps the band across the card. */
+        :host(:not([layout='vert'])) a:not(.small):not(.large) .img.pic {
+          flex: 0 0 100px;
+          height: auto;
+          --lc-inset: 0px;
         }
       }
     `,

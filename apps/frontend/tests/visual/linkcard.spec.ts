@@ -111,6 +111,8 @@ test('mk-link-card keeps the image square-cornered and filling its box inside mk
       const frame = el.shadowRoot!.querySelector('[part="image"]')!.getBoundingClientRect();
       return { radius: getComputedStyle(el.querySelector('img')!).borderTopLeftRadius, w: img.width - frame.width, h: img.height - frame.height };
     });
-    expect(box).toEqual({ radius: '0px', w: 0, h: 0 });
+    // The small (row) card keeps 10px between the image and its box, as ogp-card does.
+    const inset = id === 'r' ? -20 : 0;
+    expect(box).toEqual({ radius: '0px', w: inset, h: inset });
   }
 });
