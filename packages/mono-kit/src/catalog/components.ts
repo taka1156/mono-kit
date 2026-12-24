@@ -196,7 +196,7 @@ export const components: ComponentMeta[] = [
       'layout は row（既定、画像が左）、vert（画像が上）、auto（大小を部品が決める）',
       'auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら vert の大きいカード、それ以外は row の小さいカード。画像がなければ小さいカード',
       'card-type には twitter:card の値をそのまま渡す。画像の大きさは img の width / height 属性（og:image:width / og:image:height を渡す）があればそれ、なければ読み込んだ画像の実寸で決める。属性があれば読み込みを待たずに決まり、表示が後から変わらない',
-      '画像は大きいカード（vert と auto の大）でも小さいカードでも切らずに全体を見せる（枠と比率が違えば余白が出る）',
+      '画像は枠いっぱいに引き伸ばす（fill）。大きいカード（vert と auto の大）の枠は 16:9、小さいカードの枠は 96px 四方で内側に 10px の余白。枠に背景色はない',
       '部品は画像も OGP も読み込まない。slot="image" の img と OGP の値は使う側が置く',
       'slot="image" に何もなければ画像の枠を出さない（スマホ幅でも空の帯が出ない）',
       'カードはブロックの箱を持つ。続けて並べると間が var(--space-4) 空き、mk-prose の中では mk-prose の間隔になる',
