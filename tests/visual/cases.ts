@@ -42,6 +42,8 @@ export const cases: Case[] = [
   { name: 'tag-on', component: 'tag', params: { selected: 'on' } },
   { name: 'tag-link', component: 'tag', params: { selected: 'off', link: 'on' } },
   { name: 'tag-link-current', component: 'tag', params: { selected: 'on', link: 'on' } },
+  { name: 'tag-icon', component: 'tag', params: { selected: 'on', link: 'off', icon: 'on' } },
+  { name: 'tag-icon-link', component: 'tag', params: { selected: 'on', link: 'on', icon: 'on' } },
 
   { name: 'callout-point', component: 'callout', params: { kind: 'point' } },
   { name: 'callout-info', component: 'callout', params: { kind: 'info' } },

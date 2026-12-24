@@ -92,12 +92,14 @@ export const stories: Story[] = [
     r: (p) => <mk-pill level={p.level}>{p.label}</mk-pill>,
   },
   {
-    id: 'tag', name: 'Tag', desc: '記事やフィードのタグ。選択中だけアクセント。中に a を書くとタグの形のリンクになり、a の aria-current で今の分類を示す。',
-    c: [['selected', 'seg', ['off', 'on']], ['link', 'seg', ['off', 'on']]],
+    id: 'tag', name: 'Tag', desc: '記事やフィードのタグ。選択中だけアクセント。中に a を書くとタグの形のリンクになり、a の aria-current で今の分類を示す。アイコンは slot="icon" に入れる。',
+    c: [['selected', 'seg', ['off', 'on']], ['link', 'seg', ['off', 'on']], ['icon', 'seg', ['off', 'on']]],
     r: (p) =>
       spaced(['workers', 'd1', 'r2', 'hono'].map((t, i) => {
         const cur = p.selected === 'on' && i === 0;
-        return p.link === 'on' ? <mk-tag><a href="#" aria-current={when(cur, 'page')}>#{t}</a></mk-tag> : <mk-tag selected={cur}>#{t}</mk-tag>;
+        const icon = p.icon === 'on' && <LinkIcon />;
+        const name = p.icon === 'on' ? t : `#${t}`;
+        return p.link === 'on' ? <mk-tag>{icon}<a href="#" aria-current={when(cur, 'page')}>{name}</a></mk-tag> : <mk-tag selected={cur}>{icon}{name}</mk-tag>;
       })),
   },
   {

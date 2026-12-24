@@ -105,17 +105,20 @@ export const components: ComponentMeta[] = [
     tag: 'mk-tag',
     name: 'Tag',
     category: 'content',
-    purpose: '記事やデータに付ける分類のラベル。selected で選択中をアクセントで示す。中に a を書くとタグの形のリンクになる。',
+    purpose: '記事やデータに付ける分類のラベル。selected で選択中をアクセントで示す。中に a を書くとタグの形のリンクになる。slot="icon" で文字の前にアイコンを付けられる。',
     useWhen: ['分類を並べて見せるとき', 'フィード項目の分類（mk-feed-item の slot="tags"）', '押すとその分類の一覧へ移動するタグ（中に a を書く）'],
     avoidWhen: ['状態を示すとき（mk-pill を使う）', '文章の中のリンク（mk-link を使う）'],
     alternatives: ['mk-link: 文字やアイコンのリンク', 'mk-pill: 状態のラベル'],
     example: `<mk-tag selected>#design</mk-tag> <mk-tag>#release</mk-tag>
-<mk-tag><a href="https://example.com/tags/design/">design</a></mk-tag> <mk-tag><a href="https://example.com/tags/web/" aria-current="page">web</a></mk-tag>`,
+<mk-tag><a href="https://example.com/tags/design/">design</a></mk-tag> <mk-tag><a href="https://example.com/tags/web/" aria-current="page">web</a></mk-tag>
+<mk-tag><img slot="icon" src="https://example.com/icons/web.svg" alt=""><a href="https://example.com/tags/web/">web</a></mk-tag>`,
     notes: [
       'mk-tag 自体はボタンではない。押して絞り込む動作が要るなら、使う側が button などで包んで処理を持つ',
       'リンクにするときは a を mk-tag の子要素（light DOM）に書く。見た目は今のタグのままで、hover とキーボードのフォーカスでアクセントになる',
       'リンクの a に aria-current を付けると、selected と同じく今の分類をアクセントで示す',
       '押せる範囲はタグの上下に広がり、高さ 36px 以上になる（タグの大きさと並びは変わらない）',
+      'アイコンは slot="icon" に img か svg を入れる。文字の前に 20px 四方で付き、アイコンのあるタグは少し高くなる。飾りなら alt="" にする',
+      'リンクにするときのアイコンは a の中ではなく、a と並べて mk-tag の子要素に書く。アイコンの上もリンクの範囲になり、タグ全体が 1 つのリンクのまま',
     ],
   },
   {
