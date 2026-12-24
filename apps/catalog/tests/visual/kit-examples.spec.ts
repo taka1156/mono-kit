@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 
 // Renders every example of the distribution docs (each component's minimal example and the
-// screen patterns) with the built dist-site/cp/components.js and tokens.css, and checks that
-// it uses only existing tags, attributes, values and slots and logs no errors. No screenshots.
-// dist-site/ is made by `npm run build:kit` (the webServer command runs it).
+// screen patterns) with the built distribution (components.js and tokens.css, served at /cp/), and
+// checks that it uses only existing tags, attributes, values and slots and logs no errors. No
+// screenshots. The distribution is packages/mono-kit/dist/ (the webServer command builds it).
 
 type Api = { tag: string; attributes: { name: string; values?: string[] }[]; slots: string[] };
 type Data = {
@@ -13,7 +15,8 @@ type Data = {
   components: { tag: string; example: string; api: Api[] }[];
   patterns: { id: string; page: string }[];
 };
-const data: Data = JSON.parse(readFileSync('dist-site/cp/mcp/data.json', 'utf8'));
+const kit = join(dirname(createRequire(import.meta.url).resolve('mono-kit/package.json')), 'dist');
+const data: Data = JSON.parse(readFileSync(join(kit, 'mcp/data.json'), 'utf8'));
 const apis = Object.fromEntries(data.components.flatMap((c) => c.api).map((a) => [a.tag, a]));
 const origin = new URL(data.baseUrl).origin;
 
@@ -29,7 +32,8 @@ async function render(page: Page, html: string): Promise<string[]> {
   await page.route(`${origin}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/example.html') return route.fulfill({ contentType: 'text/html', body: html });
-    return route.fulfill({ path: `dist-site${path}` });
+    if (path.startsWith('/cp/')) return route.fulfill({ path: join(kit, path.slice('/cp/'.length)) });
+    return route.fulfill({ status: 404 });
   });
   await page.goto(`${origin}/example.html`);
   await page.waitForFunction(() => !!customElements.get('mk-button'));

@@ -2,8 +2,8 @@
 // Read-only: two tools over the generated data, and the Skills extension (SEP-2640) serving
 // the distribution's SKILL.md and references/ as skill://mono-kit/... resources.
 // Everything it serves comes from the built site (dist-site/cp/) through `load`.
-import type { KitData } from '../../scripts/kit/kit.ts';
-import { getContext, listComponents, type ContextInput, type ListInput } from '../../scripts/kit/tools.ts';
+import type { KitData } from 'mono-kit/kit/kit';
+import { getContext, listComponents, type ContextInput, type ListInput } from 'mono-kit/kit/tools';
 
 /** Reads a file of the built site by path (e.g. "cp/mcp/data.json"); null when it does not exist. */
 export type Load = (path: string) => Promise<ArrayBuffer | null>;
@@ -71,7 +71,7 @@ export class McpServer {
 
   async #json<T>(path: string): Promise<T> {
     const bytes = await this.load(path);
-    if (!bytes) throw new Error(`${path} is missing from the built site (run npm run build:kit)`);
+    if (!bytes) throw new Error(`${path} is missing from the built site (run pnpm build)`);
     return JSON.parse(text.decode(bytes)) as T;
   }
 

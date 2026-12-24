@@ -1,0 +1,20 @@
+{
+  "name": "@mono-kit/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "hono": "^5.0.5",
+    "mono-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@mono-kit/catalog": "workspace:*",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

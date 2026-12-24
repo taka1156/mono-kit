@@ -1,10 +1,10 @@
 // One Worker serves the whole site: the catalog at /, the distribution at /cp/ (Workers Assets,
-// headers from dist-site/_headers) and the MCP server at /mcp (Hono, worker/src/index.ts).
-// Build first with `npm run build:kit`; the account comes from the deploy environment.
+// headers from dist-site/_headers) and the MCP server at /mcp (Hono, src/index.ts).
+// Build first with `pnpm build` (scripts/build-site.mjs); the account comes from the deploy environment.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mono-kit",
-  "main": "worker/src/index.ts",
+  "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist-site",

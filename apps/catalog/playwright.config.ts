@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Visual snapshots of the built catalog (dist/, served by `vite preview`). Baselines are
+// Visual snapshots of the built catalog (dist/, served by `vite preview`). kit-examples.spec.ts
+// also needs the distribution (packages/mono-kit/dist/), so the server builds it first. Baselines are
 // made in the official Playwright Docker image (same as CI) so fonts and rendering match;
 // see README.
 export default defineConfig({
@@ -20,7 +21,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
   },
   webServer: {
-    command: 'npm run build && npm run build:kit && npm run preview -- --port 4173 --strictPort',
+    command: 'pnpm --filter mono-kit build && pnpm build && pnpm preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },

@@ -1,6 +1,6 @@
-// The Worker in front of the built site (dist-site/, Workers Assets). Static files, including the
-// distribution under /cp/, are served by Assets with the headers in dist-site/_headers; this app
-// only answers /mcp (wrangler.jsonc: assets.run_worker_first).
+// The Worker in front of the built site (dist-site/, Workers Assets; made by scripts/build-site.mjs).
+// Static files, including the distribution under /cp/, are served by Assets with the headers in
+// dist-site/_headers; this app only answers /mcp (wrangler.jsonc: assets.run_worker_first).
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { McpServer, type Reply } from './mcp.ts';

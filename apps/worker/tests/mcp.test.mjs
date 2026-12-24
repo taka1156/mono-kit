@@ -1,4 +1,4 @@
-// npm run test:worker: the Worker's /mcp (Hono app) against the built site (run npm run build:kit
+// pnpm test (in apps/worker): the Worker's /mcp (Hono app) against the built site (run pnpm build
 // first). Workers Assets is replaced by a reader of dist-site/; _headers is checked as a file.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -6,9 +6,9 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import app from '../../worker/src/index.ts';
+import app from '../src/index.ts';
 
-const site = join(dirname(fileURLToPath(import.meta.url)), '../../dist-site');
+const site = join(dirname(fileURLToPath(import.meta.url)), '../dist-site');
 const env = {
   ASSETS: {
     async fetch(request) {
