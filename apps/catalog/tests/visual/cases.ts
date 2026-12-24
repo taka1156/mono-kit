@@ -64,6 +64,9 @@ export const cases: Case[] = [
 
   { name: 'linkcard-row', component: 'linkcard', params: { layout: 'row' } },
   { name: 'linkcard-vert', component: 'linkcard', params: { layout: 'vert' } },
+  { name: 'linkcard-auto-wide', component: 'linkcard', params: { layout: 'auto', image: 'wide' } },
+  { name: 'linkcard-auto-square', component: 'linkcard', params: { layout: 'auto', image: 'square' } },
+  { name: 'linkcard-auto-large-type', component: 'linkcard', params: { layout: 'auto', image: 'square', card: 'summary_large_image' } },
 
   { name: 'feed-tags', component: 'feed', params: { count: '3', tags: 'on' } },
   { name: 'feed-no-tags', component: 'feed', params: { count: '3', tags: 'off' } },

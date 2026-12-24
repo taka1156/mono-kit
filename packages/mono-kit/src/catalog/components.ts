@@ -192,7 +192,12 @@ export const components: ComponentMeta[] = [
   <span slot="description">リンク先ページの説明文が入ります。</span>
   <span slot="url">example.com</span>
 </mk-link-card>`,
-    notes: ['layout は row（既定、画像が左）か vert（画像が上）', '部品は画像を読み込まない。slot="image" の img は使う側が置く'],
+    notes: [
+      'layout は row（既定、画像が左）、vert（画像が上）、auto（大小を部品が決める）',
+      'auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら vert の大きいカード、それ以外は row の小さいカード。画像がなければ小さいカード',
+      'card-type には twitter:card の値をそのまま渡す。画像の大きさは img の width / height 属性（og:image:width / og:image:height を渡す）があればそれ、なければ読み込んだ画像の実寸で決める。属性があれば読み込みを待たずに決まり、表示が後から変わらない',
+      '部品は画像も OGP も読み込まない。slot="image" の img と OGP の値は使う側が置く',
+    ],
   },
   {
     tag: 'mk-feed',

@@ -26,6 +26,9 @@ export type Story = {
 // Avatar・Splash の作例用の画像（外部の画像は読み込まない）
 const AVATAR_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
 const SPLASH_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='10' y='10' width='100' height='100' rx='24' fill='%23888' fill-opacity='.25'/><circle cx='60' cy='60' r='26' fill='%23888'/></svg>";
+// Link card の作例用の画像。大きさで layout="auto" の判定が変わるので、幅と高さを持たせる
+const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
+const SQUARE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
 const FEED: [string, string, string, string[]][] = [
   ['Workers の新しい料金プランが発表された', 'cloudflare-blog', '2026-12-20', ['workers']],
   ['Hono 5 のリリースノート', 'github', '2026-12-19', ['hono', 'release']],
@@ -137,11 +140,11 @@ export const stories: Story[] = [
     r: (p) => <Meter {...p} />,
   },
   {
-    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。画像はサンプルの代わり。',
-    c: [['layout', 'seg', ['row', 'vert']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
+    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。',
+    c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square']], ['card', 'seg', ['summary', 'summary_large_image']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
     r: (p) => (
-      <mk-link-card href="#" layout={p.layout}>
-        <span slot="image">OGP</span>
+      <mk-link-card href="#" layout={p.layout} card-type={when(p.card !== 'summary', p.card)}>
+        {p.image === 'placeholder' ? <span slot="image">OGP</span> : <img slot="image" src={p.image === 'wide' ? WIDE_IMG : SQUARE_IMG} alt="" />}
         {p.title}
         <span slot="description">リンク先ページの説明文が入ります。長いときは 2 行で切ります。</span>
         <span slot="url">{p.domain}</span>
