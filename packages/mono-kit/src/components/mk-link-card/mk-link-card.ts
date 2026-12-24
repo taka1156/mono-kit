@@ -3,11 +3,26 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { base } from '../_shared/base';
 import { adoptLightSheet } from '../_shared/light-sheet';
 
-// Cards that follow each other get a gap (see adoptLightSheet). :where() keeps it weaker than
-// the spacing of a container such as mk-prose, which then sets the gap itself.
-const siblingStyles = css`
+// Rules for the light DOM around the card (see adoptLightSheet).
+// - Cards that follow each other get a gap. :where() keeps it weaker than the spacing of a
+//   container such as mk-prose, which then sets the gap itself.
+// - The slotted image fills the image box. This lives here and not in ::slotted() because the
+//   page's own img rules (mk-prose rounds and resizes every img, resets often set height: auto)
+//   beat ::slotted(); this selector is more specific than those, so the image keeps square
+//   inner edges and the card's overflow alone rounds its outer corners.
+const lightStyles = css`
   :where(mk-link-card + mk-link-card) {
     margin-top: var(--space-4);
+  }
+  mk-link-card > img[slot='image'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
   }
 `;
 
@@ -102,13 +117,6 @@ export class MkLinkCard extends LitElement {
         position: relative;
         overflow: hidden;
       }
-      ::slotted(img) {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
       :host([layout='vert']) .img.pic,
       a.large .img.pic {
         flex: none;
@@ -157,7 +165,7 @@ export class MkLinkCard extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    adoptLightSheet(this, siblingStyles);
+    adoptLightSheet(this, lightStyles);
   }
 
   disconnectedCallback(): void {
