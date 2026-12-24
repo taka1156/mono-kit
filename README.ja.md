@@ -60,11 +60,11 @@
 | 部品 | タグ |
 | --- | --- |
 | Button | `mk-button`（`slot="icon"` でアイコン、アイコンだけなら `label`、`loading`） |
-| Link | `mk-link` |
+| Link | `mk-link`（`slot="icon"` でアイコン、アイコンだけなら `label` で四角いアイコンのリンク） |
 | Heading | `mk-heading`（見出し要素を包む） |
 | Text | `mk-text` |
 | Status pill | `mk-pill` |
-| Tag | `mk-tag` |
+| Tag | `mk-tag`（中に `a` を書くとタグの形のリンク。`a` の `aria-current` で今の分類） |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` と `mk-tab` |
@@ -72,6 +72,8 @@
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
 | Nav | `mk-nav`（リンクを包む） |
+| App bar | `mk-app-bar`（サイトのヘッダー。`slot="brand"`・既定の slot（ナビ）・`slot="actions"`・`slot="menu"`。`collapse` より狭いとナビを隠してメニューのボタンを出す。`sticky`） |
+| Table of contents | `mk-toc`（見出しへのリンクを包む目次。今読んでいる見出しのリンクに `aria-current="location"`。`data-level="3"` で一段下げる） |
 | Menu button | `mk-menu-button`（三本線のアイコン。`expanded` で × になる） |
 | List | `mk-list` と `mk-list-item` |
 | Loading | `mk-loading` |
@@ -96,7 +98,7 @@
 | Radio group | `mk-radio-group` と `mk-radio` |
 | Switch | `mk-switch` |
 
-`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` と `mk-list` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
+`src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` と `mk-list` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-toc` の `mk-change`（今読んでいる見出しが変わったとき）、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
 
 ## カタログの開き方
 

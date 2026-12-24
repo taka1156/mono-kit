@@ -112,9 +112,9 @@ const S=[
  {id:'button',name:'Button',desc:'操作のボタン。primary はアクセントの塗り、その上の文字は on-accent。アイコンだけのときは label が読み上げ用の名前。loading の間は押しても何も起きない。',
   c:[['variant','seg',['primary','secondary','ghost','danger']],['size','seg',['sm','md','lg']],['label','text','保存する'],['disabled','seg',['off','on']],['icon','seg',['off','on','only']],['loading','seg',['off','on']]],
   r:p=>`<mk-button variant="${p.variant}" size="${p.size}"${p.disabled==='on'?' disabled':''}${p.loading==='on'?' loading':''}${p.icon==='only'?` label="${esc(p.label)}"`:''}>${p.icon!=='off'?'<svg slot="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':''}${p.icon==='only'?'':esc(p.label)}</mk-button>`},
- {id:'link',name:'Link',desc:'本文中のリンク。色はアクセントの文字用。',
-  c:[['text','text','Cloudflare Workers の制限']],
-  r:p=>`<mk-text>詳しくは <mk-link href="#">${esc(p.text)}</mk-link> を見てください。</mk-text>`},
+ {id:'link',name:'Link',desc:'リンク。本文の中ではアクセントの文字。slot="icon" の svg は文字の前に付き、文字がなければ四角いアイコンのリンクになる（label が読み上げ名）。',
+  c:[['icon','seg',['off','on','only']],['text','text','Cloudflare Workers の制限']],
+  r:p=>p.icon==='only'?`<mk-link href="#" label="${esc(p.text)}">${LINK_ICON}</mk-link> <mk-link href="#" label="サンプルのサービス">${LINK_ICON}</mk-link>`:`<mk-text>詳しくは <mk-link href="#">${p.icon==='on'?LINK_ICON:''}${esc(p.text)}</mk-link> を見てください。</mk-text>`},
  {id:'heading',name:'Heading',desc:'見出し。アクセントを使うのは装飾の線か文字のどちらか一方。',
   c:[['level','seg',['h1','h2','h3']],['style','seg',['plain','accent','bar','under']],['text','text','D1 と KV の使い分け']],
   r:p=>`<mk-heading variant="${p.style}"><${p.level} style="font-size:${({h1:'2rem',h2:'1.5rem',h3:'1.15rem'})[p.level]}">${esc(p.text)}</${p.level}></mk-heading>`},
@@ -124,9 +124,9 @@ const S=[
  {id:'pill',name:'Status pill',desc:'状態の表示。状態色だけはアクセントと別枠（区別のため）。',
   c:[['level','seg',['ok','warn','danger','muted','accent']],['label','text','有効']],
   r:p=>`<mk-pill level="${p.level}">${esc(p.label)}</mk-pill>`},
- {id:'tag',name:'Tag',desc:'記事やフィードのタグ。選択中だけアクセント。',
-  c:[['selected','seg',['off','on']]],
-  r:p=>['workers','d1','r2','hono'].map((t,i)=>`<mk-tag${p.selected==='on'&&i===0?' selected':''}>#${t}</mk-tag>`).join(' ')},
+ {id:'tag',name:'Tag',desc:'記事やフィードのタグ。選択中だけアクセント。中に a を書くとタグの形のリンクになり、a の aria-current で今の分類を示す。',
+  c:[['selected','seg',['off','on']],['link','seg',['off','on']]],
+  r:p=>['workers','d1','r2','hono'].map((t,i)=>{const cur=p.selected==='on'&&i===0;return p.link==='on'?`<mk-tag><a href="#"${cur?' aria-current="page"':''}>#${t}</a></mk-tag>`:`<mk-tag${cur?' selected':''}>#${t}</mk-tag>`}).join(' ')},
  {id:'callout',name:'Callout',desc:'注意書き。point はアクセント、warn / danger は状態色。',
   c:[['kind','seg',['point','info','warn','danger']],['title','text','ポイント']],
   r:p=>`<mk-callout kind="${p.kind}"><span slot="title">${esc(p.title)}</span>KV は書き込みが反映されるまで最大 60 秒かかります。読み直しが必要な処理は D1 を使います。</mk-callout>`},
@@ -151,6 +151,12 @@ const S=[
  {id:'menubutton',name:'Menu button',desc:'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの右上の部品一覧もこれで開く。',
   c:[['expanded','seg',['off','on']],['label','text','メニュー']],
   r:p=>`<mk-menu-button label="${esc(p.label)}"${p.expanded==='on'?' expanded':''}></mk-menu-button>`},
+ {id:'appbar',name:'App bar',desc:'サイトの一番上のヘッダー。サイト名・ナビ・操作を 1 行に並べる。幅が collapse より狭いとナビを隠し、slot="menu" のメニューのボタンを出す（ドロワーを開くのは使う側）。',
+  c:[['width','seg',['wide','narrow']],['current','seg',['ホーム','記事','概要']]],
+  r:p=>`<div style="width:${p.width==='wide'?'100%':'min(100%, 420px)'}"><mk-app-bar collapse="560"><a slot="brand" href="#">サンプルのサイト</a><mk-nav>${['ホーム','記事','概要'].map(t=>`<a href="#"${t===p.current?' aria-current="page"':''}>${t}</a>`).join('')}</mk-nav><mk-theme-toggle slot="actions" theme="${isDark()?'dark':'light'}" label="表示モードを切り替える"></mk-theme-toggle><mk-menu-button slot="menu" label="メニュー"></mk-menu-button></mk-app-bar></div>`},
+ {id:'toc',name:'Table of contents',desc:'記事の見出しへ飛ぶ目次。スクロールに合わせて、画面の上から offset の線を過ぎた最後の見出しのリンクに aria-current="location" を付けてアクセントにする（この作例には見出しがないので、current で付けている）。data-level="3" で一段下げる。',
+  c:[['levels','seg',['2','2-3']],['current','seg',['はじめに','手順','まとめ']]],
+  r:p=>`<mk-toc label="目次">${[['はじめに',2],['準備',3],['手順',2],['設定ファイル',3],['まとめ',2]].filter(([,l])=>p.levels==='2-3'||l===2).map(([t,l])=>`<a href="#toc-${esc(t)}"${l===3?' data-level="3"':''}${t===p.current?' aria-current="location"':''}>${t}</a>`).join('')}</mk-toc>`},
  {id:'list',name:'List',desc:'縦に並んだ項目から 1 つを選ぶリスト。押すか Enter・Space で選び、上下の矢印キー・Home・End はフォーカスだけを動かす。無効の項目は飛ばす。',
   c:[['selected','seg',['概要','メンバー','履歴']],['disabled','seg',['off','on']]],
   r:p=>`<mk-list label="表示する項目">${['概要','メンバー','履歴','アーカイブ'].map((t,i)=>`<mk-list-item value="item-${i+1}"${t===p.selected?' selected':''}${p.disabled==='on'&&i===3?' disabled':''}>${t}</mk-list-item>`).join('')}</mk-list>`},
@@ -230,6 +236,7 @@ console.log(greeting);</code></pre><h4>補足</h4><p><img src="${WIDE_IMG}" widt
 const WIDE_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
 const AVATAR_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
 const SPLASH_IMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='10' y='10' width='100' height='100' rx='24' fill='%23888' fill-opacity='.25'/><circle cx='60' cy='60' r='26' fill='%23888'/></svg>";
+const LINK_ICON='<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>';
 const FEED=[['Workers の新しい料金プランが発表された','cloudflare-blog','2026-12-20',['workers']],['Hono 5 のリリースノート','github','2026-12-19',['hono','release']],['D1 の読み取りレプリカが一般提供に','cloudflare-blog','2026-12-18',['d1']],['Go 1.27 の新機能まとめ','zenn','2026-12-17',['go']],['Rust で書く小さな CLI','qiita','2026-12-15',['rust','cli']]];
 function meter(p){
  const v=Math.max(0,+p.value||0),m=Math.max(1,+p.max||1),pc=Math.round(Math.min(100,v/m*100));

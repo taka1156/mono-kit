@@ -55,12 +55,17 @@ export const components: ComponentMeta[] = [
     tag: 'mk-link',
     name: 'Link',
     category: 'navigation',
-    purpose: '本文の中のリンク。アクセント色の文字になる。',
-    useWhen: ['文章の中から別のページへ移動させるとき'],
-    avoidWhen: ['操作の実行（mk-button を使う）', 'リンク先の概要をカードで見せたいとき（mk-link-card を使う）'],
-    alternatives: ['mk-link-card: タイトル・説明・ドメインをカードで見せるリンク', 'mk-nav: サイト内のナビゲーション'],
-    example: `<mk-text>詳しくは <mk-link href="https://example.com/">ヘルプ</mk-link> を見てください。</mk-text>`,
-    notes: ['href・target・rel は中の a 要素にそのまま渡る'],
+    purpose: 'リンク。本文の中ではアクセント色の文字、アイコンだけのときは四角いアイコンのリンクになる。',
+    useWhen: ['文章の中から別のページへ移動させるとき', 'ほかのサービスのプロフィールなど、アイコンだけで移動させるとき（slot="icon" と label）'],
+    avoidWhen: ['操作の実行（mk-button を使う）', 'リンク先の概要をカードで見せたいとき（mk-link-card を使う）', '分類のタグをリンクにするとき（mk-tag の中に a を書く）'],
+    alternatives: ['mk-link-card: タイトル・説明・ドメインをカードで見せるリンク', 'mk-nav: サイト内のナビゲーション', 'mk-tag: 中に a を書くとタグの形のリンクになる', 'mk-button: アイコンだけのボタン（移動ではなく操作）'],
+    example: `<mk-text>詳しくは <mk-link href="https://example.com/">ヘルプ</mk-link> を見てください。</mk-text>
+<mk-link href="https://example.com/" label="サンプルのサービス"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></mk-link>`,
+    notes: [
+      'href・target・rel は中の a 要素にそのまま渡る',
+      'アイコンは slot="icon" に svg を入れる。文字があれば文字の前に付き、文字がなければ 40px 四方のアイコンのリンクになる',
+      'アイコンだけのときは label に読み上げ用の名前を付ける。カーソルを載せたときの説明にもなる。文字があるときの label は使われない',
+    ],
   },
   {
     tag: 'mk-heading',
@@ -100,11 +105,18 @@ export const components: ComponentMeta[] = [
     tag: 'mk-tag',
     name: 'Tag',
     category: 'content',
-    purpose: '記事やデータに付ける分類のラベル。selected で選択中をアクセントで示す。',
-    useWhen: ['分類を並べて見せるとき', 'フィード項目の分類（mk-feed-item の slot="tags"）'],
-    avoidWhen: ['状態を示すとき（mk-pill を使う）'],
-    example: `<mk-tag selected>#design</mk-tag> <mk-tag>#release</mk-tag>`,
-    notes: ['mk-tag 自体はボタンではない。押して絞り込む動作が要るなら、使う側が button などで包んで処理を持つ'],
+    purpose: '記事やデータに付ける分類のラベル。selected で選択中をアクセントで示す。中に a を書くとタグの形のリンクになる。',
+    useWhen: ['分類を並べて見せるとき', 'フィード項目の分類（mk-feed-item の slot="tags"）', '押すとその分類の一覧へ移動するタグ（中に a を書く）'],
+    avoidWhen: ['状態を示すとき（mk-pill を使う）', '文章の中のリンク（mk-link を使う）'],
+    alternatives: ['mk-link: 文字やアイコンのリンク', 'mk-pill: 状態のラベル'],
+    example: `<mk-tag selected>#design</mk-tag> <mk-tag>#release</mk-tag>
+<mk-tag><a href="https://example.com/tags/design/">design</a></mk-tag> <mk-tag><a href="https://example.com/tags/web/" aria-current="page">web</a></mk-tag>`,
+    notes: [
+      'mk-tag 自体はボタンではない。押して絞り込む動作が要るなら、使う側が button などで包んで処理を持つ',
+      'リンクにするときは a を mk-tag の子要素（light DOM）に書く。見た目は今のタグのままで、hover とキーボードのフォーカスでアクセントになる',
+      'リンクの a に aria-current を付けると、selected と同じく今の分類をアクセントで示す',
+      '押せる範囲はタグの上下に広がり、高さ 36px 以上になる（タグの大きさと並びは変わらない）',
+    ],
   },
   {
     tag: 'mk-callout',
@@ -235,6 +247,48 @@ export const components: ComponentMeta[] = [
       '押したときはふつうの click が出るだけ。メニューやドロワーを開くのは使う側が click で行う',
       '開いている間は expanded を付ける。読み上げで開いていることが伝わり、アイコンが × になる。閉じたら外す',
       'label は読み上げ用の名前。既定値が英語の "Menu" なので、日本語の画面では付ける',
+    ],
+  },
+  {
+    tag: 'mk-app-bar',
+    name: 'App bar',
+    category: 'navigation',
+    purpose: 'サイトの一番上のヘッダー。サイト名・ナビ・操作を 1 行に並べ、狭いとナビをメニューのボタンにしまう。',
+    useWhen: ['サイトやアプリの全ページの上に、サイト名とナビゲーションを出すとき'],
+    avoidWhen: ['ページの中の区画の見出し（mk-heading や mk-panel を使う）', '同じページ内の表示切り替え（mk-tabs を使う）'],
+    alternatives: ['mk-nav: ヘッダーの中に置くナビゲーションそのもの', 'mk-menu-button: 狭い画面でナビの代わりに出すボタン'],
+    example: `<mk-app-bar sticky collapse="720">
+  <a slot="brand" href="https://example.com/">サンプルのサイト</a>
+  <mk-nav>
+    <a href="https://example.com/" aria-current="page">ホーム</a>
+    <a href="https://example.com/about">概要</a>
+  </mk-nav>
+  <mk-theme-toggle slot="actions" label="表示モードを切り替える"></mk-theme-toggle>
+  <mk-menu-button slot="menu" id="menu-button" label="メニュー"></mk-menu-button>
+</mk-app-bar>`,
+    notes: [
+      'slot="brand" にサイト名やロゴ（a 要素など）、既定の slot に mk-nav、slot="actions" に mk-theme-toggle などの操作、slot="menu" に mk-menu-button を入れる',
+      'ヘッダーの幅が collapse（px、既定 720）より狭いと、既定の slot（ナビ）を隠して slot="menu" を出す。メニューのボタンでドロワー（mk-dialog の placement="start"）を開くのは使う側',
+      'sticky を付けると画面の上に貼り付く。中身の左右の余白は ::part(bar) で変えられる',
+    ],
+  },
+  {
+    tag: 'mk-toc',
+    name: 'Table of contents',
+    category: 'navigation',
+    purpose: '記事の見出しへ飛ぶ目次。今読んでいる見出しのリンクをアクセントで示す。',
+    useWhen: ['長い記事や説明のページで、見出しの一覧から読みたい所へ飛ばすとき'],
+    avoidWhen: ['ページ間の移動（mk-nav を使う）', '同じ場所に出す内容の切り替え（mk-tabs を使う）'],
+    alternatives: ['mk-nav: サイト内のページ間の移動', 'mk-list: 同じページの中で表示を切り替える'],
+    example: `<mk-toc label="目次" offset="72">
+  <a href="#intro">はじめに</a>
+  <a href="#setup" data-level="3">準備</a>
+  <a href="#summary">まとめ</a>
+</mk-toc>`,
+    notes: [
+      'a は使う側が light DOM に書き、href に見出しの id を #付きで書く。data-level="3" で一段下げる',
+      'スクロールに合わせて、画面の上から offset（px）の線を過ぎた最後の見出しのリンクに aria-current="location" を付け、変わるたびに（最初に決まったときも）mk-change（detail.href）を出す。上に固定したヘッダーがあるときは offset にその高さを書く',
+      '横に置くか、狭い画面で mk-dialog の placement="bottom" に入れるかは使う側が決める。label は目次の読み上げ用の名前（既定値が英語の "Contents" なので、日本語の画面では付ける）',
     ],
   },
   {

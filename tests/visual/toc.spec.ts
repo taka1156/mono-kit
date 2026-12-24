@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test';
+
+// mk-toc: while the page scrolls, the link of the last heading past the offset line gets
+// aria-current="location" and mk-change fires with its href (also for the first one).
+
+test('mk-toc marks the heading being read and fires mk-change', async ({ page }) => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.goto('/?component=button&theme=light&accent=cyan&isolate=1');
+  await page.waitForFunction(() => customElements.get('mk-toc') !== undefined);
+  await page.evaluate(() => {
+    document.body.innerHTML = `<mk-toc label="目次" offset="10" style="position:fixed;top:0;right:0">
+      <a href="#a">A</a><a href="#b" data-level="3">B</a><a href="#c">C</a></mk-toc>
+      <h2 id="a" style="margin:0 0 1200px">A</h2><h3 id="b" style="margin:0 0 1200px">B</h3><h2 id="c" style="margin:0 0 1200px">C</h2>`;
+    (window as unknown as { changes: string[] }).changes = [];
+    document.querySelector('mk-toc')!.addEventListener('mk-change', (e) =>
+      (window as unknown as { changes: string[] }).changes.push((e as CustomEvent).detail.href),
+    );
+  });
+  const current = () => page.locator('mk-toc a[aria-current="location"]');
+  await expect(current()).toHaveText('A');
+  await page.evaluate(() => scrollTo(0, document.getElementById('b')!.offsetTop - 5));
+  await expect(current()).toHaveText('B');
+  await page.evaluate(() => scrollTo(0, document.getElementById('c')!.offsetTop));
+  await expect(current()).toHaveText('C');
+  await expect(page.locator('mk-toc a[aria-current]')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual(['#a', '#b', '#c']);
+});
+
+test('mk-app-bar hides the nav and shows the menu slot when narrower than collapse', async ({ page }) => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.goto('/?component=appbar&width=wide&theme=light&accent=cyan&isolate=1');
+  await page.waitForFunction(() => customElements.get('mk-app-bar') !== undefined);
+  await expect(page.locator('#canvas mk-nav a').first()).toBeVisible();
+  await expect(page.locator('#canvas mk-menu-button button')).toBeHidden();
+  await page.goto('/?component=appbar&width=narrow&theme=light&accent=cyan&isolate=1');
+  await expect(page.locator('#canvas mk-menu-button button')).toBeVisible();
+  await expect(page.locator('#canvas mk-nav a').first()).toBeHidden();
+});
+
+test('mk-tag with a link inside keeps the tag size and takes a 36px-high click area', async ({ page }) => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.goto('/?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
+  await page.waitForFunction(() => customElements.get('mk-tag') !== undefined);
+  const link = page.locator('#canvas mk-tag a').first();
+  const box = await link.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(36);
+  await page.goto('/?component=tag&link=off&selected=on&theme=light&accent=cyan&isolate=1');
+  const plain = await page.locator('#canvas mk-tag').first().evaluate((el) => el.shadowRoot!.querySelector('span')!.getBoundingClientRect().height);
+  await page.goto('/?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
+  const linkedRow = await page.locator('#canvas mk-tag').first().evaluate((el) => el.shadowRoot!.querySelector('span')!.getBoundingClientRect().height);
+  expect(Math.abs(linkedRow - plain)).toBeLessThanOrEqual(1);
+});
