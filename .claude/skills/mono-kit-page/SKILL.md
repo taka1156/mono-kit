@@ -25,7 +25,7 @@ description: How a page of this repository's site is written and built (hono/jsx
 ## Behavior
 - Render the frame once. Wire component events (`mk-change`, `mk-close`, ...) with `addEventListener`, as the catalog does. Re-render a region with `render(...)` on its container when its data changes.
 - Text from outside (API results, user input) goes in as JSX text and attributes only, never as HTML strings.
-- Samples and wording stay generic (example.com, well-known public sites); no references to the user's own sites.
+- Do not build a page or its content around the user's own sites. Having them among sample URLs (such as the OGP sample page's list) is fine.
 
 ## Build and serving
 - Each page is an entry in `build.rollupOptions.input` of `apps/frontend/vite.config.ts`; `pnpm build` (in `apps/frontend`) writes all of them to `apps/frontend/dist/`.

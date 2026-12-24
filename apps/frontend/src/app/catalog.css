@@ -50,8 +50,13 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 .note{font-size:.8rem;color:var(--fg-2);margin-top:var(--space-5)}
 @media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;border-top:1px solid var(--line)}}
 /* 狭い幅では、ロゴと部品一覧のボタンを 1 行目の両端に置き、モードと色を 2 行目に回す */
-@media(max-width:760px){.bar .end{order:1}.bar .tools{order:2;flex-basis:100%}}
+@media(max-width:760px){.bar .tools{order:2;flex-basis:100%}}
 @media(max-width:600px){.canvas{padding:var(--space-5)}}
+/* ドロワー：ヘッダー（.bar）を隠さないよう、その下から左に出す。--bar-h は main.tsx が .bar の高さを入れる */
+#drawer::part(dialog){margin-top:var(--bar-h);height:calc(100% - var(--bar-h));border-top-right-radius:0}
+#drawer::part(dialog)::backdrop{top:var(--bar-h)}
+.drawer-h{margin:var(--space-5) var(--space-3) var(--space-2);font:700 var(--text-xs) var(--mono);color:var(--fg-2);letter-spacing:.04em}
+.drawer-h:first-child{margin-top:0}
 /* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
 [data-isolate] body>.bar,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
 [data-isolate] .shell{display:block;min-height:0}

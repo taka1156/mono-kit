@@ -19,14 +19,20 @@ const TOKENS = ['--accent', '--on-accent', '--bg', '--surface', '--fg', '--fg-2'
 const Frame = () => (
   <>
     <div class="bar">
+      <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
       <h1>MonoKit</h1>
       <div class="tools">
         <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
         <div class="swatches" id="sw" aria-label="アクセント色"></div>
       </div>
-      <div class="end"><mk-menu-button id="menu" label="部品の一覧"></mk-menu-button></div>
     </div>
-    <mk-dialog id="drawer" placement="end" size="sm" close-label="閉じる"><span slot="header">部品</span><mk-list id="list" label="部品"></mk-list></mk-dialog>
+    <mk-dialog id="drawer" placement="start" size="sm" close-label="閉じる">
+      <span slot="header">メニュー</span>
+      <h2 class="sub drawer-h">部品</h2>
+      <mk-list id="list" label="部品"></mk-list>
+      <h2 class="sub drawer-h">その他</h2>
+      <mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav>
+    </mk-dialog>
     <div class="shell">
       <main class="stage">
         <header><h2 id="sname"></h2><p id="sdesc"></p></header>
@@ -47,6 +53,11 @@ const Frame = () => (
   </>
 );
 render(<Frame />, document.body);
+// ドロワーはヘッダー（.bar）の下に出す（catalog.css の #drawer）。その高さを --bar-h に入れておく
+{
+  const bar = document.querySelector<HTMLElement>('body > .bar')!;
+  new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`)).observe(bar);
+}
 
 const root = document.documentElement;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -204,7 +215,7 @@ function setProp(k: string, v: string) {
 
 render(<Swatches />, $('sw'));
 render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
-// 部品一覧：右上の Menu button で右のドロワーを開き、List で選んだら閉じる
+// メニュー：左上の Menu button で左のドロワー（部品とその他）を開き、部品を List で選んだら閉じる
 $('menu').addEventListener('click', () => {
   $<MkEl>('drawer').show();
   $<MkEl>('menu').expanded = true;
