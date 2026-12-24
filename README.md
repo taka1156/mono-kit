@@ -14,9 +14,9 @@ A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageM
 | --- | --- | --- |
 | `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) and the distribution build (`scripts/`). Its only runtime dependency is `lit` |
 | `apps/catalog/` | `@mono-kit/catalog` | The catalog page (Vite, `hono/jsx/dom`, marked, marked-alert, Shiki) and the Playwright tests |
-| `apps/worker/` | `@mono-kit/worker` | The Cloudflare Worker (Hono, `/mcp`) and the site build that puts the catalog and the distribution together |
+| `apps/worker/` | `@mono-kit/worker` | The Cloudflare Worker (Hono, the OGP API `/api/ogp`) and the site build that puts the catalog and the distribution together |
 
-The catalog bundles the components from the `mono-kit` package's sources (`import 'mono-kit'`, `mono-kit/tokens.css`). The Worker uses the package's docs tools (`mono-kit/kit/*`) for the MCP tools.
+The catalog bundles the components from the `mono-kit` package's sources (`import 'mono-kit'`, `mono-kit/tokens.css`). The site build uses the package's docs tools (`mono-kit/kit/*`) for `_headers`.
 
 | Command | Does |
 | --- | --- |
@@ -27,7 +27,7 @@ The catalog bundles the components from the `mono-kit` package's sources (`impor
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
 | `pnpm test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
-| `pnpm test:worker`, `pnpm dev:worker` | Tests of `/mcp`, and wrangler dev (after `pnpm build`) |
+| `pnpm test:worker`, `pnpm dev:worker` | Tests of `/api/ogp`, and wrangler dev (after `pnpm build`) |
 
 ## Principles
 
@@ -137,7 +137,7 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 
 - Locally: run `pnpm dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
 - Build: `pnpm build:catalog` writes the catalog to `apps/catalog/dist/`; `pnpm preview` serves it.
-- Online: the Worker serves the catalog at the top of the site, built by `pnpm build` (see [Worker and MCP server](#worker-and-mcp-server)).
+- Online: the Worker serves the catalog at the top of the site, built by `pnpm build` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
@@ -155,26 +155,32 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 | `/` | The catalog (same as `pnpm build:catalog`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
-| `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern (also served as Skills over MCP) |
+| `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | Data and tool definitions for the MCP tools `list_components` and `get_context` |
+| `/cp/mcp/` | The docs data (`data.json`, also read by the catalog's tests) and the definitions of the tools `list_components` and `get_context`, which the Worker no longer serves |
 | `/_headers` | CORS and `no-cache` on `/cp/*` |
 
 The docs are in Japanese. Attributes, properties, events, slots and parts are read from the component code (`packages/mono-kit/scripts/kit/api.ts`); what the code cannot say (purpose, when to use, examples, pitfalls) is in `packages/mono-kit/src/catalog/components.ts`, and the screen examples are in `packages/mono-kit/src/catalog/patterns.ts`. The build fails when a registered tag has no metadata or the examples use a tag, attribute, value or event that does not exist; `.github/workflows/kit.yml` runs it on every push. The public site defaults to `https://mono-kit.taka1156.site/` and can be changed with `SITE_URL`. The build needs Node 22.18 or later (it runs TypeScript files directly).
 
-### Worker and MCP server
+### Worker and OGP API
 
-One Cloudflare Worker serves `apps/worker/dist-site/` (`apps/worker/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/worker/src/` answers only `/mcp`. It is a public, read-only MCP server (Streamable HTTP, JSON responses, no session, no auth). Connected directly, the tools are named `list_components` and `get_context`; an MCP portal usually adds a prefix (e.g. `mono_kit_list_components`), and the skill and tool texts say so:
+One Cloudflare Worker serves `apps/worker/dist-site/` (`apps/worker/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/worker/src/` answers only `/api/*`.
 
-| Method | Returns |
+`GET /api/ogp?url=<URL>` fetches the page and returns its OGP / Twitter Card values as JSON, in the shape `mk-link-card` takes: `{ title, description, image, url, cardType, error }` (`image` and `url` are absolute http(s) URLs or empty). The components never fetch; the catalog's Link card shows how to build an `mk-link-card` from this response.
+
+| Case | Response |
 | --- | --- |
-| `tools/call` `list_components` | The light index of components to choose from (optional `category`, `pattern`, `query`) |
-| `tools/call` `get_context` | The chosen components' API and examples, the install tags, theme and token usage, and prohibitions; candidates for unknown names (`components`, optional `pattern`) |
-| `skills/list`, `skills/get` | The skill `skill://mono-kit/SKILL.md` with the SHA-256 digest and size of each of its files (Skills extension `io.modelcontextprotocol/skills`, SEP-2640) |
-| `resources/list`, `resources/read` | The skill's files (`SKILL.md` and `references/`) as `skill://mono-kit/...` resources |
+| Success | 200, `Cache-Control: public, max-age=3600` |
+| No `url` | 400 `{ error }` |
+| URL not allowed (see below) | 400 `{ status: "error", message: "url not allowed" }` |
+| The page fails, is not HTML or has no title | 502 `{ status: "error", message }` |
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/worker` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:worker` (wrangler dev) serve the same site, and `pnpm test:worker` tests `/mcp` against `apps/worker/dist-site/`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+Errors are sent with `Cache-Control: no-store`. Because the Worker fetches for whoever calls it, every target, and every redirect (followed by hand, at most 5), must be http or https, without user name or password, and must not be `localhost`, a name without a dot, the Worker's own host, or a loopback, private, link-local, CGNAT, multicast, documentation or reserved address (IPv4 and IPv6, IPv4-mapped included). The fetch stops after 8 seconds and reads at most 1 MB.
+
+Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
+
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/worker` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:worker` (wrangler dev) serve the same site, and `pnpm test:worker` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
 
 ## Opening a component by URL
 

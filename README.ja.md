@@ -14,9 +14,9 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | --- | --- | --- |
 | `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、配布物のビルド（`scripts/`）。実行時の依存は `lit` だけ |
 | `apps/catalog/` | `@mono-kit/catalog` | カタログのページ（Vite、`hono/jsx/dom`、marked、marked-alert、Shiki）と Playwright のテスト |
-| `apps/worker/` | `@mono-kit/worker` | Cloudflare Worker（Hono、`/mcp`）と、カタログと配布物をまとめるサイトのビルド |
+| `apps/worker/` | `@mono-kit/worker` | Cloudflare Worker（Hono、OGP 取得 API `/api/ogp`）と、カタログと配布物をまとめるサイトのビルド |
 
-カタログは `mono-kit` パッケージのソースから部品をバンドルします（`import 'mono-kit'`、`mono-kit/tokens.css`）。Worker は MCP の Tool にパッケージの文書ツール（`mono-kit/kit/*`）を使います。
+カタログは `mono-kit` パッケージのソースから部品をバンドルします（`import 'mono-kit'`、`mono-kit/tokens.css`）。サイトのビルドは `_headers` にパッケージの文書ツール（`mono-kit/kit/*`）を使います。
 
 | コマンド | すること |
 | --- | --- |
@@ -27,7 +27,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | `pnpm typecheck` | 全パッケージで `tsc --noEmit` |
 | `pnpm lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
 | `pnpm test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
-| `pnpm test:worker`、`pnpm dev:worker` | `/mcp` のテストと wrangler dev（`pnpm build` のあと） |
+| `pnpm test:worker`、`pnpm dev:worker` | `/api/ogp` のテストと wrangler dev（`pnpm build` のあと） |
 
 ## 方針
 
@@ -137,7 +137,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 - 手元で見る：`pnpm dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
 - ビルド：`pnpm build:catalog` でカタログを `apps/catalog/dist/` に出します。`pnpm preview` で開けます。
-- オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と MCP サーバー](#worker-と-mcp-サーバー)）。
+- オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 
@@ -155,26 +155,32 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `/` | カタログ（`SITE_URL` を付けた `pnpm build:catalog` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
-| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル（Skills over MCP でも同じものを出す） |
+| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/mcp/` | MCP Tool `list_components`・`get_context` が返すデータと Tool の定義 |
+| `/cp/mcp/` | 文書のデータ（`data.json`。カタログのテストも読む）と、Tool `list_components`・`get_context` の定義（Worker はもう出していない） |
 | `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`packages/mono-kit/scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `packages/mono-kit/src/catalog/components.ts`、画面パターンは `packages/mono-kit/src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
-### Worker と MCP サーバー
+### Worker と OGP 取得 API
 
-`apps/worker/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/worker/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/worker/src/` の Hono アプリは `/mcp` だけに答えます。公開の読み取り専用 MCP サーバーです（Streamable HTTP、JSON で返す、セッションなし、認証なし）。直接つなぐと Tool 名は `list_components`・`get_context` で、MCP ポータル経由ではふつう接頭辞が付きます（例: `mono_kit_list_components`）。Skill と Tool の文にもそう書いてあります。
+`apps/worker/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/worker/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/worker/src/` の Hono アプリは `/api/*` だけに答えます。
 
-| メソッド | 返すもの |
+`GET /api/ogp?url=<URL>` はページを取得し、OGP・Twitter Card の値を `mk-link-card` に渡せる形の JSON で返します：`{ title, description, image, url, cardType, error }`（`image` と `url` は http(s) の絶対 URL か空）。部品は取得をしません。この結果から `mk-link-card` を組み立てる例はカタログの Link card にあります。
+
+| 場合 | 返すもの |
 | --- | --- |
-| `tools/call` `list_components` | 部品を選ぶための軽い索引（`category`・`pattern`・`query` は任意） |
-| `tools/call` `get_context` | 選んだ部品の API と作例、導入タグ、テーマとトークンの使い方、禁止事項。存在しない名前には候補（`components`、`pattern` は任意） |
-| `skills/list`・`skills/get` | Skill `skill://mono-kit/SKILL.md` と、そのファイルごとの SHA-256 と大きさ（Skills 拡張 `io.modelcontextprotocol/skills`、SEP-2640） |
-| `resources/list`・`resources/read` | Skill のファイル（`SKILL.md` と `references/`）を `skill://mono-kit/...` のリソースとして |
+| 成功 | 200、`Cache-Control: public, max-age=3600` |
+| `url` がない | 400 `{ error }` |
+| 取得してはいけない URL（下記） | 400 `{ status: "error", message: "url not allowed" }` |
+| ページが取れない・HTML でない・タイトルがない | 502 `{ status: "error", message }` |
 
-デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/worker`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:worker`（wrangler dev）で同じサイトを出せ、`pnpm test:worker` で `apps/worker/dist-site/` に対して `/mcp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
+エラーは `Cache-Control: no-store` で返します。Worker は呼んだ人の代わりに取得するので、取得先とリダイレクト先（手で追い、最大 5 回）はすべて、http か https で、ユーザー名・パスワードを含まず、`localhost`・ドットのない名前・Worker 自身のホスト・ループバック・プライベート・リンクローカル・CGNAT・マルチキャスト・文書用・予約済みのアドレス（IPv4 と IPv6、IPv4 射影アドレスを含む）でないことを確かめます。取得は 8 秒で打ち切り、読むのは最大 1 MB です。
+
+ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
+
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/worker`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:worker`（wrangler dev）で同じサイトを出せ、`pnpm test:worker` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
 ## URL で部品を開く
 
