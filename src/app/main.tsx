@@ -4,6 +4,7 @@
 // first render is the same as opening it from the URL.
 import { render } from 'hono/jsx/dom';
 import '../components/index.ts';
+import { codeSnippet, samples } from './markdown-samples.ts';
 import { children as markup } from './markup.ts';
 import { stories, type Props, type Story } from './stories.tsx';
 
@@ -88,6 +89,45 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
     </>
   ) : <p class="note">この部品に切り替える項目はありません。</p>;
 
+const Extra = ({ s, p }: { s: Story; p: Props }) => (
+  <>
+    {(s.extra?.(p) ?? []).map(({ title, text }) => (
+      <div class="code">
+        <div class="code-head"><h2 class="sub">{title}</h2></div>
+        <pre>{text}</pre>
+      </div>
+    ))}
+  </>
+);
+
+// The Markdown story and Shiki's code block are filled in after the render, because marked and
+// Shiki are loaded only when needed. The preview is aria-busy until then (the snapshot tests
+// wait for that), and the markup then shows what was put in.
+let pass = 0;
+async function fillAsync(canvas: HTMLElement) {
+  const run = ++pass;
+  const prose = [...canvas.querySelectorAll<HTMLElement>('[data-markdown]')];
+  const code = [...canvas.querySelectorAll<HTMLElement>('[data-highlight]')];
+  if (!prose.length && !code.length) return;
+  canvas.setAttribute('aria-busy', 'true');
+  const { renderMarkdown, highlightInline } = await import('./markdown.ts');
+  const html = await Promise.all([
+    ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown!])),
+    ...code.map((el) => highlightInline(codeSnippet, el.dataset.highlight!)),
+  ]);
+  if (run !== pass) return;
+  prose.forEach((el, i) => {
+    el.innerHTML = html[i];
+    el.removeAttribute('data-markdown');
+  });
+  code.forEach((el, i) => {
+    el.insertAdjacentHTML('beforeend', html[prose.length + i]);
+    el.removeAttribute('data-highlight');
+  });
+  canvas.removeAttribute('aria-busy');
+  $('code').textContent = markup(canvas).replace(/></g, '>\n<');
+}
+
 function applyTheme() {
   if (st.mode) root.dataset.theme = st.mode;
   else delete root.dataset.theme;
@@ -111,6 +151,8 @@ function renderStage() {
   const copy = document.createElement('div');
   render(<>{view()}</>, copy);
   $('code').textContent = markup(copy).replace(/></g, '>\n<');
+  render(<Extra s={s} p={p} />, $('extra'));
+  void fillAsync($('canvas'));
   $('list').querySelectorAll<MkEl>('mk-list-item').forEach((i) => (i.selected = i.getAttribute('value') === s.id));
 }
 function setAccent(id: string) {

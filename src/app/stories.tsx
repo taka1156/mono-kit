@@ -2,6 +2,8 @@
 // preview built from the control values. The snapshot tests open a story with its controls set
 // from the URL (tests/visual/cases.ts), so control names and values are part of that contract.
 import type { Child } from 'hono/jsx';
+import markdownSource from './markdown.ts?raw';
+import { samples } from './markdown-samples.ts';
 
 export type Control = [key: string, kind: 'seg', options: string[]] | [key: string, kind: 'text' | 'number', initial: string];
 export type Props = Record<string, string>;
@@ -12,6 +14,8 @@ export type Story = {
   desc: string;
   c: Control[];
   r: (p: Props, env: Env) => Child;
+  /** More code to show under the markup, such as the Markdown source and the code that renders it. */
+  extra?: (p: Props) => { title: string; text: string }[];
   wide?: boolean;
   roomy?: boolean;
 };
@@ -213,16 +217,20 @@ export const stories: Story[] = [
   },
   {
     id: 'code', name: 'Code block', desc: 'コードブロック。キーワードはアクセント、文字列は ok 色。',
-    c: [['header', 'seg', ['on', 'off']]],
+    c: [['header', 'seg', ['on', 'off']], ['highlight', 'seg', ['class', 'shiki']]],
     // Text between the spans is written as strings so the line breaks stay as they are.
+    // highlight=shiki leaves the code to the page script, which puts Shiki's inline output in.
     r: (p) => (
-      <mk-code>
+      <mk-code data-highlight={when(p.highlight === 'shiki', 'typescript')}>
         {p.header === 'on' && <><span slot="header">src/index.ts</span><button slot="header" class="copy" type="button">コピー</button></>}
+        {p.highlight !== 'shiki' && <>
         <span class="k">import</span>{' { Hono } '}<span class="k">from</span>{' '}<span class="s">'hono'</span>{'\n'}
         <span class="k">const</span>{' app = '}<span class="k">new</span>{' Hono()\napp.get('}<span class="s">'/'</span>{', (c) => c.text('}<span class="s">'ok'</span>{')) '}<span class="m">// ヘルスチェック</span>{'\n'}
         <span class="k">export default</span>{' app'}
+        </>}
       </mk-code>
     ),
+    extra: (p) => (p.highlight === 'shiki' ? [{ title: '変換の実装（Shiki）', text: markdownSource }] : []),
   },
   {
     id: 'table', name: 'Table', desc: '表。行にカーソルを乗せるとアクセントの薄色。並べ替えた列の th に aria-sort を付けると矢印が出る（並べ替えの処理は使う側が持つ）。数値の列は data-num で右寄せ、最後の列に data-actions を付けると行の操作ボタンが右端に並ぶ。',
@@ -405,6 +413,15 @@ export const stories: Story[] = [
         <p>区切り線の後の段落です。</p>
       </mk-prose>
     ),
+  },
+  {
+    id: 'markdown', name: 'Markdown', desc: 'marked・marked-alert・Shiki で変換した GFM の Markdown を mk-prose に入れた作例。mono-kit は marked も Shiki も含まず、使う側が入れる。Shiki は CSS 変数のテーマ（variablePrefix は --code-）にすると mk-prose と mk-code の色になる。下に Markdown の原文と変換の実装を載せる。',
+    c: [['sample', 'seg', ['article', 'alerts', 'code']]],
+    r: (p) => <mk-prose data-markdown={p.sample}></mk-prose>,
+    extra: (p) => [
+      { title: 'Markdown', text: samples[p.sample] },
+      { title: '変換の実装（marked・marked-alert・Shiki）', text: markdownSource },
+    ],
   },
   {
     id: 'avatar', name: 'Avatar', desc: '中に書いた img を丸く切り抜く（プロフィール画像など）。img と alt は使う側が書く。画像はサンプルの代わり。',

@@ -78,7 +78,7 @@
 | List | `mk-list` と `mk-list-item` |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
-| Code block | `mk-code` |
+| Code block | `mk-code`（色は `--code-*` 変数。Shiki の inline の出力をそのまま入れられる） |
 | Table | `mk-table`（table 要素を包む。`th` の `aria-sort` で並び順の矢印、`data-num` で数値を右寄せ、最後のセルの `data-actions` で行の操作ボタンを右端に並べる） |
 | Field | `mk-field`（ラベル・入力欄・補足・エラーを並べる。`required` で必須の印） |
 | Dialog | `mk-dialog`（ネイティブの `<dialog>` を使うモーダル。`placement` の start / end / bottom でドロワーやシート） |
@@ -88,7 +88,7 @@
 | Accordion | `mk-accordion`（ネイティブの `details` を包む。同じ `name` で 1 つだけ開く） |
 | Empty state | `mk-empty` |
 | Card | `mk-card`（リンクではない内容のカード。`slot="image"` で画像、`slot="title"`、`slot="meta"`、中に本文、`slot="actions"` でボタン。置いた場所（grid のセルなど）いっぱいに広がる） |
-| Prose | `mk-prose`（中に書いたリッチな HTML に見た目を付ける。Markdown を変換した h2〜h4・p・a・リスト・blockquote・code・pre・img・table・hr） |
+| Prose | `mk-prose`（中に書いたリッチな HTML に見た目を付ける。Markdown を変換した h2〜h4・p・a・リスト・blockquote・code・pre・img・table・hr と、GFM のタスクリスト・取り消し線・アラート・details・Shiki のコードブロック。[marked と Shiki で Markdown を出す](#marked-と-shiki-で-markdown-を出す) を参照） |
 | Avatar | `mk-avatar`（`img` を包んで丸く切り抜く。`size` は sm / md / lg） |
 | Splash | `mk-splash`（画面全体に重ねて、中の `img`・`picture`・`svg` を中央に画面に収めて出す。`close()` で退場の動きの後に閉じて `mk-close` を出す。出す・閉じる判断は使う側） |
 | Input | `mk-field` の中の `mk-input` |
@@ -99,6 +99,17 @@
 | Switch | `mk-switch` |
 
 `src/components/index.ts` を読み込むと全部が登録されます。種類や状態は属性で（どれも属性に反映される property でもあり、既定の見た目にも `variant="plain"` のような名前があります）、中身は slot で渡し、外から変えてよいのは CSS 変数と `::part()` だけです。フォームの部品は、ネイティブの要素を使う側が light DOM に書くので、そのままフォームに参加します（例：`<mk-field><label for="a">名前</label><mk-input><input id="a"></mk-input><span slot="hint">ヒント</span></mk-field>`）。書き方は各ファイルの先頭のコメントにあります。部品が出すイベントは `mk-<起きたこと>` の名前で、親へ伝わり shadow DOM の外にも出ます。今は `mk-tabs` と `mk-list` の `mk-change`、`mk-dialog` と `mk-toast` の `mk-close`、`mk-popover` と `mk-dropdown` の `mk-toggle`、`mk-dropdown` の `mk-select`、`mk-toc` の `mk-change`（今読んでいる見出しが変わったとき）、`mk-theme-toggle` の `mk-change`（自分の `theme` を切り替えて出す。ページの `data-theme` は使う側が付ける）です。部品が出すイベントは、それぞれのクラスの `static events` に並べてあります。
+
+## marked と Shiki で Markdown を出す
+
+mono-kit は Markdown の変換もコードの色付けも含みません。使う側が [marked](https://marked.js.org/)・[marked-alert](https://github.com/bent10/marked-extensions/tree/main/packages/alert)・[Shiki](https://shiki.style/) で GFM の Markdown を HTML にして `<mk-prose>` の中に入れると、`mk-prose` がその出力に見た目を付けます。
+
+- marked（GFM は既定でオン）：見出し・本文・表・リンク・インラインコード・タスクリストのチェックボックス・`~~取り消し線~~`。Markdown に書いた `<details>` は `mk-accordion` の 1 項目と同じ見た目になります。
+- marked-alert：`> [!NOTE]` などの GFM のアラートが `div.markdown-alert` になり、`mk-callout` の色になります（note は info、tip と important は point、warning は warn、caution は danger）。
+- Shiki：`createCssVariablesTheme({ variablePrefix: '--code-' })` のテーマを使います。出力が `--code-foreground`・`--code-background`・`--code-token-*` の変数を読み、`mk-prose` と `mk-code` がそれをトークンから決めます（キーワードとリンクはアクセント、文字列は `--ok`、コメントと記号は `--fg-2`、ほかは `--fg`）。`mk-code` には `codeToHtml` を `structure: 'inline'` で呼んだ span をそのまま入れます。
+- OGP のカードは GFM の外なので、使う側がリンクを `mk-link-card` にします。
+
+marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Markdown の作例が動く実装です。`src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki はカタログだけが使う devDependencies で、配布物には入りません。
 
 ## カタログの開き方
 
