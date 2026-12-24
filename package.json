@@ -8,7 +8,7 @@
     "build:kit": "node scripts/build-kit.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint:css": "stylelint \"src/**/*.html\" \"src/components/**/*.ts\"",
+    "lint:css": "stylelint \"src/**/*.html\" \"src/app/**/*.css\" \"src/components/**/*.ts\"",
     "test:visual": "playwright test",
     "test:worker": "node --test tests/worker/*.test.mjs",
     "dev:worker": "wrangler dev"

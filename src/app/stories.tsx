@@ -77,7 +77,7 @@ export const stories: Story[] = [
     c: [['level', 'seg', ['h1', 'h2', 'h3']], ['style', 'seg', ['plain', 'accent', 'bar', 'under']], ['text', 'text', 'D1 と KV の使い分け']],
     r: (p) => {
       const H = p.level as 'h1' | 'h2' | 'h3';
-      return <mk-heading variant={p.style}><H style={`font-size:${{ h1: '2rem', h2: '1.5rem', h3: '1.15rem' }[H]}`}>{p.text}</H></mk-heading>;
+      return <mk-heading variant={p.style}><H class={`demo-${H}`}>{p.text}</H></mk-heading>;
     },
   },
   {
@@ -176,7 +176,7 @@ export const stories: Story[] = [
     id: 'appbar', name: 'App bar', desc: 'サイトの一番上のヘッダー。サイト名・ナビ・操作を 1 行に並べる。幅が collapse より狭いとナビを隠し、slot="menu" のメニューのボタンを出す（ドロワーを開くのは使う側）。',
     c: [['width', 'seg', ['wide', 'narrow']], ['current', 'seg', ['ホーム', '記事', '概要']]],
     r: (p, env) => (
-      <div style={`width:${p.width === 'wide' ? '100%' : 'min(100%, 420px)'}`}>
+      <div class={p.width === 'wide' ? 'demo-wide' : 'demo-narrow'}>
         <mk-app-bar collapse="560">
           <a slot="brand" href="#">サンプルのサイト</a>
           <mk-nav variant="plain">{['ホーム', '記事', '概要'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>
@@ -347,7 +347,7 @@ export const stories: Story[] = [
       <>
         <mk-button variant="secondary" id="demo-splash-open">スプラッシュを出す</mk-button>
         <mk-splash id="demo-splash" open={p.open === 'on'}><img src={SPLASH_IMG} width="240" height="240" alt="サンプルのロゴ" /></mk-splash>
-        <div style="position:fixed;z-index:1001;inset:auto 0 24px;display:flex;justify-content:center"><mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button></div>
+        <div class="demo-splash-close"><mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button></div>
       </>
     ),
   },
@@ -382,7 +382,7 @@ export const stories: Story[] = [
     id: 'card', name: 'Card', desc: '画像・タイトル・メタ情報・本文・操作ボタンをまとめたカード。カード自体はリンクではない。幅は置いた場所いっぱいに広がるので、並べ方は使う側の grid で決める。同じ行のカードは高さがそろい、ボタンは下端に付く。画像はサンプルの代わり。',
     c: [['image', 'seg', ['on', 'off']], ['meta', 'seg', ['on', 'off']], ['actions', 'seg', ['on', 'off']]],
     r: (p) => (
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;width:100%">
+      <div class="demo-grid">
         {([['サンプルのタイトル', ['design', 'web'], 'カードの説明文が入ります。'], ['2 つ目のカード', ['release'], '説明が長いときも、同じ行のカードは高さがそろい、ボタンは下端に付きます。'], ['3 つ目のカード', ['note'], '短い説明。']] as [string, string[], string][]).map((c) => (
           <mk-card>
             {p.image === 'on' && <span slot="image">IMG</span>}
