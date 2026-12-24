@@ -358,6 +358,8 @@ export const components: ComponentMeta[] = [
       'class="k" はキーワード（アクセント）、class="s" は文字列（ok 色）、class="m" はコメント（灰色）',
       '中身は pre の中に入るので、改行と空白はそのまま出る。HTML として解釈される文字（< や &）はエスケープする',
       'slot="header" にファイル名やコピー用のボタンを置ける。コピーの処理は使う側が持つ',
+      '色は部品に置いた CSS 変数 --code-foreground・--code-background・--code-token-*（keyword・string・comment など）で決まる。変数の名前は Shiki の CSS 変数テーマと同じ',
+      'Shiki で色を付けるときは、使う側が createCssVariablesTheme({ variablePrefix: \'--code-\' }) のテーマで codeToHtml(code, { structure: \'inline\' }) を呼び、出てきた span をそのまま中に入れる（pre は付けない）。部品は Shiki を含まない',
     ],
   },
   {
@@ -661,6 +663,9 @@ export const components: ComponentMeta[] = [
 </mk-prose>`,
     notes: [
       '対象は h2〜h4・p・a・ul / ol・blockquote・code・pre・img・table・hr。HTML は使う側が書く（Markdown の変換や、信用できない HTML の無害化も使う側が持つ）',
+      'GFM の Markdown を marked で変換した HTML をそのまま中に入れればよい。タスクリストのチェックボックス・取り消し線（del）・details も見た目が付く。部品は marked も Shiki も含まない',
+      'GFM のアラート（> [!NOTE] など）は使う側が marked-alert を入れると div.markdown-alert になり、mk-callout と同じ見た目になる（note は info、tip と important は point、warning は warn、caution は danger の色）',
+      'コードブロックに色を付けるときは、使う側が Shiki を createCssVariablesTheme({ variablePrefix: \'--code-\' }) のテーマで使い、出てきた pre.shiki をそのまま入れる。色は mk-code と同じ --code-* 変数',
       '画像は本文の幅より広がらない。幅の広い表とコードブロックはそれぞれ横にスクロールする',
       '本文の幅は最大 720px。文字の大きさはページの本文のまま',
     ],
