@@ -71,6 +71,8 @@ export const cases: Case[] = [
 
   { name: 'nav-row', component: 'nav', params: { direction: 'row' } },
   { name: 'nav-vertical', component: 'nav', params: { direction: 'vertical' } },
+  { name: 'nav-plain-row', component: 'nav', params: { direction: 'row', variant: 'plain' } },
+  { name: 'nav-plain-vertical', component: 'nav', params: { direction: 'vertical', variant: 'plain' } },
   { name: 'menubutton-closed', component: 'menubutton', params: { expanded: 'off' } },
   { name: 'menubutton-expanded', component: 'menubutton', params: { expanded: 'on' } },
   { name: 'appbar-wide', component: 'appbar', params: { width: 'wide' } },

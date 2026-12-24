@@ -164,9 +164,9 @@ export const stories: Story[] = [
     ),
   },
   {
-    id: 'nav', name: 'Nav', desc: 'サイト内ナビ。今いるページだけアクセント。',
-    c: [['direction', 'seg', ['row', 'vertical']], ['current', 'seg', ['一覧', 'クイズ', '設定']]],
-    r: (p) => <mk-nav direction={p.direction}>{['一覧', 'クイズ', 'ロードマップ', '設定'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>,
+    id: 'nav', name: 'Nav', desc: 'サイト内ナビ。今いるページだけアクセント。mk-app-bar やドロワーの中では variant="plain" で枠を外す。',
+    c: [['direction', 'seg', ['row', 'vertical']], ['variant', 'seg', ['boxed', 'plain']], ['current', 'seg', ['一覧', 'クイズ', '設定']]],
+    r: (p) => <mk-nav direction={p.direction} variant={when(p.variant === 'plain', 'plain')}>{['一覧', 'クイズ', 'ロードマップ', '設定'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>,
   },
   {
     id: 'menubutton', name: 'Menu button', desc: 'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの右上の部品一覧もこれで開く。',
@@ -180,7 +180,7 @@ export const stories: Story[] = [
       <div style={`width:${p.width === 'wide' ? '100%' : 'min(100%, 420px)'}`}>
         <mk-app-bar collapse="560">
           <a slot="brand" href="#">サンプルのサイト</a>
-          <mk-nav>{['ホーム', '記事', '概要'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>
+          <mk-nav variant="plain">{['ホーム', '記事', '概要'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>
           <mk-theme-toggle slot="actions" theme={env.dark ? 'dark' : 'light'} label="表示モードを切り替える"></mk-theme-toggle>
           <mk-menu-button slot="menu" label="メニュー"></mk-menu-button>
         </mk-app-bar>

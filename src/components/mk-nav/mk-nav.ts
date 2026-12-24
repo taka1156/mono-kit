@@ -4,10 +4,12 @@ import { base } from '../_shared/base';
 /**
  * Site navigation. Put the links inside; aria-current="page" marks the current page.
  * A link focused from the keyboard shows an accent outline.
+ * variant="plain" drops the frame (background, border and padding), for a nav that sits inside
+ * another surface such as mk-app-bar or a drawer (mk-dialog), so no card is nested in it.
  * <mk-nav direction="vertical"><a href="/" aria-current="page">Home</a><a href="/about">About</a></mk-nav>
  */
 export class MkNav extends LitElement {
-  static properties = { direction: { reflect: true } };
+  static properties = { direction: { reflect: true }, variant: { reflect: true } };
 
   static styles = [
     base,
@@ -24,6 +26,15 @@ export class MkNav extends LitElement {
       :host([direction='vertical']) nav {
         flex-direction: column;
         width: 200px;
+      }
+      :host([variant='plain']) nav {
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+      }
+      :host([variant='plain'][direction='vertical']) nav {
+        width: auto;
       }
       ::slotted(a) {
         display: inline-flex;
@@ -53,10 +64,12 @@ export class MkNav extends LitElement {
   ];
 
   declare direction: 'row' | 'vertical';
+  declare variant: 'boxed' | 'plain';
 
   constructor() {
     super();
     this.direction = 'row';
+    this.variant = 'boxed';
   }
 
   render() {
