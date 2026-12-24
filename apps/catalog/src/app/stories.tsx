@@ -141,7 +141,7 @@ export const stories: Story[] = [
   },
   {
     id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。',
-    c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square', 'none']], ['card', 'seg', ['summary', 'summary_large_image']], ['count', 'seg', ['1', '2']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
+    c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square', 'none']], ['card', 'seg', ['summary', 'summary_large_image']], ['count', 'seg', ['1', '2']], ['context', 'seg', ['plain', 'prose']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
     r: (p) => {
       const card = (title: string) => (
         <mk-link-card href="#" layout={p.layout} card-type={when(p.card !== 'summary', p.card)}>
@@ -152,10 +152,12 @@ export const stories: Story[] = [
           <span slot="url">{p.domain}</span>
         </mk-link-card>
       );
-      return p.count === '2' ? <>{card(p.title)}{card('2 つめのサンプル記事')}</> : card(p.title);
+      const cards = p.count === '2' ? <>{card(p.title)}{card('2 つめのサンプル記事')}</> : card(p.title);
+      // prose: Markdown の本文（mk-prose）の中に置いたとき。mk-prose の img の指定を受けても形が崩れない
+      return p.context === 'prose' ? <mk-prose><p>本文の段落。</p>{cards}</mk-prose> : cards;
     },
-    // 2 枚のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
-    wrap: (p, view) => (p.count === '2' ? <div class="demo-wide">{view}</div> : view),
+    // 2 枚や本文の中のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
+    wrap: (p, view) => (p.count === '2' || p.context === 'prose' ? <div class="demo-wide">{view}</div> : view),
   },
   {
     id: 'feed', name: 'Feed list', desc: '記事やお知らせのフィード一覧。項目が 1 つもないときだけ、slot="empty" の中身（mk-empty など）を出す。',

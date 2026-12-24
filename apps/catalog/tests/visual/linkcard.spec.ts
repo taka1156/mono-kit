@@ -98,3 +98,19 @@ test('mk-link-card puts a gap between cards that follow each other, and takes mk
   expect(await gap('p', 'c')).toBe(await space('--space-5'));
   expect(await gap('c', 'd')).toBe(await space('--space-5'));
 });
+
+test('mk-link-card keeps the image square-cornered and filling its box inside mk-prose', async ({ page }) => {
+  await page.waitForFunction(() => customElements.get('mk-prose') !== undefined);
+  await page.evaluate((src) => {
+    document.body.innerHTML = `<mk-prose><mk-link-card id="v" href="#" layout="vert"><img slot="image" src="${src}" alt="">Title</mk-link-card>
+      <mk-link-card id="r" href="#"><img slot="image" src="${src}" alt="">Title</mk-link-card></mk-prose>`;
+  }, svg(400, 400));
+  for (const id of ['v', 'r']) {
+    const box = await page.locator(`#${id}`).evaluate((el) => {
+      const img = el.querySelector('img')!.getBoundingClientRect();
+      const frame = el.shadowRoot!.querySelector('[part="image"]')!.getBoundingClientRect();
+      return { radius: getComputedStyle(el.querySelector('img')!).borderTopLeftRadius, w: img.width - frame.width, h: img.height - frame.height };
+    });
+    expect(box).toEqual({ radius: '0px', w: 0, h: 0 });
+  }
+});
