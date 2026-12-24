@@ -1,6 +1,15 @@
 import { LitElement, css, html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { base } from '../_shared/base';
+import { adoptLightSheet } from '../_shared/light-sheet';
+
+// Cards that follow each other get a gap (see adoptLightSheet). :where() keeps it weaker than
+// the spacing of a container such as mk-prose, which then sets the gap itself.
+const siblingStyles = css`
+  :where(mk-link-card + mk-link-card) {
+    margin-top: var(--space-4);
+  }
+`;
 
 // The large / small rule of layout="auto": large when the page asks for the large card
 // (twitter:card = summary_large_image), else when the image is at least 300px wide and
@@ -24,13 +33,20 @@ export class MkLinkCard extends LitElement {
     cardType: { attribute: 'card-type' },
     _large: { state: true },
     _pic: { state: true },
+    _image: { state: true },
   };
   static styles = [
     base,
     css`
+      /* The host takes a box (unlike base's display: contents), so the margins that a
+         container gives its children, and the gap between cards, apply to the card. */
+      :host {
+        display: block;
+        width: min(100%, 480px);
+      }
       a {
         display: flex;
-        width: min(100%, 480px);
+        width: 100%;
         border: 1px solid var(--line);
         border-radius: var(--radius-md);
         overflow: hidden;
@@ -127,6 +143,7 @@ export class MkLinkCard extends LitElement {
   declare cardType?: string;
   declare _large: boolean;
   declare _pic: boolean;
+  declare _image: boolean;
 
   private _img?: HTMLImageElement;
 
@@ -135,6 +152,12 @@ export class MkLinkCard extends LitElement {
     this.layout = 'row';
     this._large = false;
     this._pic = false;
+    this._image = false;
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    adoptLightSheet(this, siblingStyles);
   }
 
   disconnectedCallback(): void {
@@ -149,6 +172,8 @@ export class MkLinkCard extends LitElement {
   // The image slot may hold the img itself or a wrapper around it (picture, a span).
   private onImage = (e: Event): void => {
     const el = (e.target as HTMLSlotElement).assignedElements()[0];
+    // With nothing in the image slot the image box is left out, so no empty band shows.
+    this._image = !!el;
     const img = el && (el instanceof HTMLImageElement ? el : el.querySelector('img'));
     this._pic = !!img;
     this.watch(img ?? undefined);
@@ -180,7 +205,7 @@ export class MkLinkCard extends LitElement {
       part="card"
       class=${size}
       href=${ifDefined(this.href)}
-      ><span part="image" class=${this._pic ? 'img pic' : 'img'}><slot name="image" @slotchange=${this.onImage}></slot></span
+      ><span part="image" class=${this._pic ? 'img pic' : 'img'} ?hidden=${!this._image}><slot name="image" @slotchange=${this.onImage}></slot></span
       ><span class="tx"
         ><span part="title" class="t"><slot></slot></span
         ><span part="description" class="d"><slot name="description"></slot></span
