@@ -14,6 +14,9 @@ export type Story = {
   desc: string;
   c: Control[];
   r: (p: Props, env: Env) => Child;
+  /** Layout that only the catalog's preview needs (a width, a grid, a demo control). It wraps
+   * the preview but stays out of the markup shown under it, which is only what r returns. */
+  wrap?: (p: Props, view: Child) => Child;
   /** More code to show under the markup, such as the Markdown source and the code that renders it. */
   extra?: (p: Props) => { title: string; text: string }[];
   wide?: boolean;
@@ -77,7 +80,7 @@ export const stories: Story[] = [
     c: [['level', 'seg', ['h1', 'h2', 'h3']], ['style', 'seg', ['plain', 'accent', 'bar', 'under']], ['text', 'text', 'D1 と KV の使い分け']],
     r: (p) => {
       const H = p.level as 'h1' | 'h2' | 'h3';
-      return <mk-heading variant={p.style}><H class={`demo-${H}`}>{p.text}</H></mk-heading>;
+      return <mk-heading variant={p.style}><H>{p.text}</H></mk-heading>;
     },
   },
   {
@@ -176,15 +179,14 @@ export const stories: Story[] = [
     id: 'appbar', name: 'App bar', desc: 'サイトの一番上のヘッダー。サイト名・ナビ・操作を 1 行に並べる。幅が collapse より狭いとナビを隠し、slot="menu" のメニューのボタンを出す（ドロワーを開くのは使う側）。',
     c: [['width', 'seg', ['wide', 'narrow']], ['current', 'seg', ['ホーム', '記事', '概要']]],
     r: (p, env) => (
-      <div class={p.width === 'wide' ? 'demo-wide' : 'demo-narrow'}>
-        <mk-app-bar collapse="560">
-          <a slot="brand" href="#">サンプルのサイト</a>
-          <mk-nav variant="plain">{['ホーム', '記事', '概要'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>
-          <mk-theme-toggle slot="actions" theme={env.dark ? 'dark' : 'light'} label="表示モードを切り替える"></mk-theme-toggle>
-          <mk-menu-button slot="menu" label="メニュー"></mk-menu-button>
-        </mk-app-bar>
-      </div>
+      <mk-app-bar collapse="560">
+        <a slot="brand" href="#">サンプルのサイト</a>
+        <mk-nav variant="plain">{['ホーム', '記事', '概要'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>
+        <mk-theme-toggle slot="actions" theme={env.dark ? 'dark' : 'light'} label="表示モードを切り替える"></mk-theme-toggle>
+        <mk-menu-button slot="menu" label="メニュー"></mk-menu-button>
+      </mk-app-bar>
     ),
+    wrap: (p, view) => <div class={p.width === 'wide' ? 'demo-wide' : 'demo-narrow'}>{view}</div>,
   },
   {
     id: 'toc', name: 'Table of contents', desc: '記事の見出しへ飛ぶ目次。スクロールに合わせて、画面の上から offset の線を過ぎた最後の見出しのリンクに aria-current="location" を付けてアクセントにする（この作例には見出しがないので、current で付けている）。data-level="3" で一段下げる。',
@@ -347,9 +349,10 @@ export const stories: Story[] = [
       <>
         <mk-button variant="secondary" id="demo-splash-open">スプラッシュを出す</mk-button>
         <mk-splash id="demo-splash" open={p.open === 'on'}><img src={SPLASH_IMG} width="240" height="240" alt="サンプルのロゴ" /></mk-splash>
-        <div class="demo-splash-close"><mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button></div>
       </>
     ),
+    // The button that closes the splash in the catalog sits above it; a page closes it from its own logic.
+    wrap: (_p, view) => <>{view}<div class="demo-splash-close"><mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button></div></>,
   },
   {
     id: 'accordion', name: 'Accordion', desc: '開け閉めできる項目の並び。中身はネイティブの details なので、開け閉め・キーボード・読み上げはブラウザのまま。同じ name を付けると 1 つだけ開く。',
@@ -382,7 +385,7 @@ export const stories: Story[] = [
     id: 'card', name: 'Card', desc: '画像・タイトル・メタ情報・本文・操作ボタンをまとめたカード。カード自体はリンクではない。幅は置いた場所いっぱいに広がるので、並べ方は使う側の grid で決める。同じ行のカードは高さがそろい、ボタンは下端に付く。画像はサンプルの代わり。',
     c: [['image', 'seg', ['on', 'off']], ['meta', 'seg', ['on', 'off']], ['actions', 'seg', ['on', 'off']]],
     r: (p) => (
-      <div class="demo-grid">
+      <>
         {([['サンプルのタイトル', ['design', 'web'], 'カードの説明文が入ります。'], ['2 つ目のカード', ['release'], '説明が長いときも、同じ行のカードは高さがそろい、ボタンは下端に付きます。'], ['3 つ目のカード', ['note'], '短い説明。']] as [string, string[], string][]).map((c) => (
           <mk-card>
             {p.image === 'on' && <span slot="image">IMG</span>}
@@ -392,8 +395,9 @@ export const stories: Story[] = [
             {p.actions === 'on' && <mk-button slot="actions" size="sm" variant="secondary">詳しく見る</mk-button>}
           </mk-card>
         ))}
-      </div>
+      </>
     ),
+    wrap: (_p, view) => <div class="demo-grid">{view}</div>,
   },
   {
     id: 'prose', name: 'Prose', desc: 'Markdown を変換した本文などのリッチな HTML に、トークンだけで見た目を付ける。この作例は GFM の Markdown を marked・marked-alert・Shiki で HTML にして mk-prose に入れている。画像は本文の幅より広がらず、幅の広い表とコードはそれぞれ横にスクロールする。mono-kit は marked も Shiki も含まず、使う側が入れる。Shiki は CSS 変数のテーマ（variablePrefix は --code-）にすると mk-prose と mk-code の色になる。下に Markdown の原文と変換の実装を載せる。画像はサンプルの代わり。',

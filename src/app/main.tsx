@@ -179,7 +179,7 @@ function renderStage() {
   $('sname').textContent = s.name;
   $('sdesc').textContent = s.desc;
   $('canvas').classList.toggle('roomy', !!s.roomy);
-  render(<>{view()}</>, $('canvas'));
+  render(<>{s.wrap ? s.wrap(p, view()) : view()}</>, $('canvas'));
   // indeterminate は属性がないので、作例ではスクリプトで立てる
   $('canvas').querySelectorAll<HTMLInputElement>('[data-indeterminate]').forEach((i) => (i.indeterminate = true));
   // The markup is taken from a copy that is never connected, so the components leave it as written.

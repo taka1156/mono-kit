@@ -58,10 +58,11 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 [data-isolate] .stage{padding:var(--space-5)}
 
 
-/* Layout helpers for the stories' samples */
-.demo-h1{font-size:2rem}
-.demo-h2{font-size:1.5rem}
-.demo-h3{font-size:1.15rem}
+/* Layout that only the preview uses; the markup shown under it leaves these out. The heading
+   sizes stand for the page's own CSS, which sets them in a real page. */
+#canvas mk-heading>h1{font-size:2rem}
+#canvas mk-heading>h2{font-size:1.5rem}
+#canvas mk-heading>h3{font-size:1.15rem}
 .demo-wide{width:100%}
 .demo-narrow{width:min(100%,420px)}
 .demo-splash-close{position:fixed;z-index:1001;inset:auto 0 24px;display:flex;justify-content:center}
