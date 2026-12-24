@@ -2,13 +2,29 @@ import { LitElement, css, html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { base } from '../_shared/base';
 
+// The large / small rule of layout="auto": large when the page asks for the large card
+// (twitter:card = summary_large_image), else when the image is at least 300px wide and
+// landscape (width at least 1.2 times the height). Anything else is small. A card with no
+// image stays small even with summary_large_image, as there is nothing to show large.
+const LARGE_CARD = 'summary_large_image';
+const isLarge = (cardType: string | undefined, w: number, h: number): boolean =>
+  cardType === LARGE_CARD || (w >= 300 && h > 0 && w / h >= 1.2);
+
 /**
- * A link card (OGP style). layout="vert" puts the image above the text.
+ * A link card (OGP style). layout="vert" puts the image above the text. layout="auto" picks
+ * vert (large) or row (small) from card-type and the size of the slotted image: the img's
+ * width / height attributes when both are set, else its natural size once it has loaded.
  * <mk-link-card href="https://example.com/"><img slot="image" alt="">Title
  *   <span slot="description">Description</span><span slot="url">example.com</span></mk-link-card>
  */
 export class MkLinkCard extends LitElement {
-  static properties = { layout: { reflect: true }, href: {} };
+  static properties = {
+    layout: { reflect: true },
+    href: {},
+    cardType: { attribute: 'card-type' },
+    _large: { state: true },
+    _pic: { state: true },
+  };
   static styles = [
     base,
     css`
@@ -56,11 +72,31 @@ export class MkLinkCard extends LitElement {
         color: var(--accent);
         font: 700 var(--text-lg) var(--mono);
       }
-      :host([layout='vert']) a {
+      :host([layout='vert']) a,
+      a.large {
         flex-direction: column;
       }
-      :host([layout='vert']) .img {
+      :host([layout='vert']) .img,
+      a.large .img {
         flex-basis: 140px;
+      }
+      /* A real image fills its box: the OGP ratio (1200 x 630) when large, a cropped
+         square-ish thumbnail beside the text when small. */
+      .img.pic {
+        position: relative;
+        overflow: hidden;
+      }
+      ::slotted(img) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      :host([layout='vert']) .img.pic,
+      a.large .img.pic {
+        flex: none;
+        aspect-ratio: 1200 / 630;
       }
       @media (prefers-reduced-motion: reduce) {
         a {
@@ -74,23 +110,77 @@ export class MkLinkCard extends LitElement {
         .img {
           flex-basis: 100px;
         }
+        /* A small image cropped to a wide band says nothing, so the small card of
+           layout="auto" keeps its thumbnail beside the text on narrow screens too. */
+        a.small {
+          flex-direction: row;
+        }
+        a.small .img {
+          flex-basis: 96px;
+        }
       }
     `,
   ];
 
   declare href?: string;
-  declare layout: 'row' | 'vert';
+  declare layout: 'row' | 'vert' | 'auto';
+  declare cardType?: string;
+  declare _large: boolean;
+  declare _pic: boolean;
+
+  private _img?: HTMLImageElement;
 
   constructor() {
     super();
     this.layout = 'row';
+    this._large = false;
+    this._pic = false;
   }
 
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.watch(undefined);
+  }
+
+  protected willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has('cardType')) this.measure();
+  }
+
+  // The image slot may hold the img itself or a wrapper around it (picture, a span).
+  private onImage = (e: Event): void => {
+    const el = (e.target as HTMLSlotElement).assignedElements()[0];
+    const img = el && (el instanceof HTMLImageElement ? el : el.querySelector('img'));
+    this._pic = !!img;
+    this.watch(img ?? undefined);
+  };
+
+  private watch(img: HTMLImageElement | undefined): void {
+    this._img?.removeEventListener('load', this.measure);
+    this._img = img;
+    // load fires again when the src changes, so the card follows a replaced image.
+    img?.addEventListener('load', this.measure);
+    this.measure();
+  }
+
+  private measure = (): void => {
+    const img = this._img;
+    if (!img) {
+      this._large = false;
+      return;
+    }
+    const w = Number(img.getAttribute('width'));
+    const h = Number(img.getAttribute('height'));
+    this._large =
+      w > 0 && h > 0 ? isLarge(this.cardType, w, h) : isLarge(this.cardType, img.naturalWidth, img.naturalHeight);
+  };
+
   render() {
+    const size = this.layout === 'auto' ? (this._large ? 'large' : this._pic ? 'small' : '') : '';
     return html`<a
       part="card"
+      class=${size}
       href=${ifDefined(this.href)}
-      ><span part="image" class="img"><slot name="image"></slot></span
+      ><span part="image" class=${this._pic ? 'img pic' : 'img'}><slot name="image" @slotchange=${this.onImage}></slot></span
       ><span class="tx"
         ><span part="title" class="t"><slot></slot></span
         ><span part="description" class="d"><slot name="description"></slot></span
