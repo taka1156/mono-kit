@@ -332,7 +332,8 @@ export class MkLinkCard extends LitElement {
       u.textContent = host;
       parts.push(u);
     }
-    if (ogp?.cardType) this.cardType = ogp.cardType;
+    // As an attribute, so the filled card reads like one written by hand (the property follows).
+    if (ogp?.cardType) this.setAttribute('card-type', ogp.cardType);
     this.replaceChildren(...parts);
   }
 
