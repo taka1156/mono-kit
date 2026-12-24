@@ -13,5 +13,7 @@
   },
   "routes": [{ "pattern": "mono-kit.taka1156.site", "custom_domain": true }],
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  // Settings for Worker Previews; Workers Builds uses them to build pull requests
+  "previews": {}
 }
