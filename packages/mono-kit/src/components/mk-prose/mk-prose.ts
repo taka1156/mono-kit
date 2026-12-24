@@ -175,16 +175,16 @@ const proseStyles = css`
     background: var(--surface);
   }
   /* A block, not a flex row: the title may hold inline code or links, which a flex row
-     would pull apart into separate items. The arrow sits at the right end on its own. */
+     would pull apart into separate items. align-content centers the text in the 44px row,
+     and the arrow sits at the right end on its own. */
   mk-prose > details > summary {
-    /* The row height and the arrow's box (8px plus its 2px border). */
-    --summary-h: 44px;
+    /* The arrow's box: 8px plus its 2px border. */
     --arrow-w: 10px;
     position: relative;
     display: block;
-    min-height: var(--summary-h);
-    padding: calc((var(--summary-h) - 1lh) / 2) calc(var(--space-4) + var(--arrow-w) + var(--space-3))
-      calc((var(--summary-h) - 1lh) / 2) var(--space-4);
+    align-content: center;
+    min-height: 44px;
+    padding: 0 calc(var(--space-4) + var(--arrow-w) + var(--space-3)) 0 var(--space-4);
     font-weight: 700;
     list-style: none;
     cursor: pointer;
