@@ -38,6 +38,7 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 
 ## No external resources
 - Components never load fonts, images or other external resources. Fonts are referenced via `--font` / `--mono`; loading is the consuming site's job.
+- The one exception is opt-in: `mk-link-card` with `ogp-origin` reads the OGP API (`/api/ogp`) of the mono-kit server the consumer names, and shows the image it returns. Without that attribute it loads nothing.
 
 ## Accessibility
 - Tie visual state to `aria-pressed`, `aria-selected` or `aria-current`.

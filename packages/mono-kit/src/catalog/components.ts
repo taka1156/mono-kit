@@ -191,13 +191,18 @@ export const components: ComponentMeta[] = [
   サンプル記事のタイトル
   <span slot="description">リンク先ページの説明文が入ります。</span>
   <span slot="url">example.com</span>
-</mk-link-card>`,
+</mk-link-card>
+<mk-link-card href="https://example.com/article" layout="auto" ogp-origin="https://example.com">https://example.com/article</mk-link-card>`,
     notes: [
       'layout は row（既定、画像が左）、vert（画像が上）、auto（大小を部品が決める）',
       'auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら vert の大きいカード、それ以外は row の小さいカード。画像がなければ小さいカード',
       'card-type には twitter:card の値をそのまま渡す。画像の大きさは img の width / height 属性（og:image:width / og:image:height を渡す）があればそれ、なければ読み込んだ画像の実寸で決める。属性があれば読み込みを待たずに決まり、表示が後から変わらない',
       '画像は枠いっぱいに引き伸ばす（fill）。大きいカード（vert と auto の大）の枠は 16:9、小さいカードの枠は 96px 四方で内側に 10px の余白。枠に背景色はない',
-      '部品は画像も OGP も読み込まない。slot="image" の img と OGP の値は使う側が置く',
+      'ogp-origin がなければ部品は画像も OGP も読み込まない。slot="image" の img と OGP の値は使う側が置く',
+      'ogp-origin に mono-kit のサーバー（apps/backend の Worker）のオリジンだけを渡すと、部品が <オリジン>/api/ogp?url=<href> から OGP を読み、画像・タイトル・説明・ドメインを自分の中に入れる。パスは部品が足す',
+      'ogp-origin で読んでいる間はタイトルと説明が骨組み（スケルトン）になり、中の a に aria-busy が付く。読めなければ中に書いた内容がそのまま残る（何も書いていなければ URL とドメインのカードになる）。中には URL だけを書いておくとよい',
+      'ogp-origin で読んだ値は文字として入れ、HTML としては解釈しない。画像は http(s) の URL だけ使う。同じページで同じサーバーと URL の組は 1 回だけ問い合わせる',
+      'ogp-origin のサーバーが別のオリジンのときは、そのサーバーの OGP_ALLOWED_ORIGINS に使う側のページのオリジンを入れる',
       'slot="image" に何もなければ画像の枠を出さない（スマホ幅でも空の帯が出ない）',
       'カードはブロックの箱を持つ。続けて並べると間が var(--space-4) 空き、mk-prose の中では mk-prose の間隔になる',
     ],

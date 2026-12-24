@@ -116,3 +116,68 @@ test('mk-link-card keeps the image square-cornered and filling its box inside mk
     expect(box).toEqual({ radius: '0px', w: inset, h: inset });
   }
 });
+
+test('mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route('https://img.example/wide.svg', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: decodeURIComponent(svg(1200, 630).slice('data:image/svg+xml,'.length)) }),
+  );
+  await page.route('https://ogp.example/api/ogp?*', async (route) => {
+    asked.push(route.request().url());
+    await route.fulfill({
+      json: {
+        title: 'Read title <b>not html</b>',
+        description: 'Read description',
+        image: 'https://img.example/wide.svg',
+        url: 'https://example.com/a',
+        cardType: 'summary_large_image',
+        error: '',
+      },
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  await page.evaluate(() => {
+    const card = (id: string) =>
+      `<mk-link-card id="${id}" href="https://example.com/a" layout="auto" ogp-origin="https://ogp.example">https://example.com/a</mk-link-card>`;
+    document.body.innerHTML = card('a') + card('b');
+  });
+  await expect.poll(() => page.locator('#a').evaluate((el) => el.textContent?.includes('Read title'))).toBe(true);
+  await expect.poll(() => page.locator('#b').evaluate((el) => el.textContent?.includes('Read title'))).toBe(true);
+  // The same origin and URL are asked once for the page; the path comes from the card.
+  expect(asked).toEqual([`https://ogp.example/api/ogp?url=${encodeURIComponent('https://example.com/a')}`]);
+  const filled = await page.locator('#a').evaluate((el) => ({
+    html: el.querySelector('b') === null,
+    image: el.querySelector('img[slot="image"]')?.getAttribute('src'),
+    description: el.querySelector('[slot="description"]')?.textContent,
+    url: el.querySelector('[slot="url"]')?.textContent,
+    cardType: el.getAttribute('card-type'),
+    busy: el.shadowRoot!.querySelector('[part="card"]')!.hasAttribute('aria-busy'),
+  }));
+  expect(filled).toEqual({ html: true, image: 'https://img.example/wide.svg', description: 'Read description', url: 'example.com', cardType: 'summary_large_image', busy: false });
+  await expect.poll(() => direction(page, 'a')).toBe('column');
+});
+
+test('mk-link-card with ogp-origin shows skeleton bars while reading and keeps its content when the read fails', async ({ page }) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://ogp.example/api/ogp?*', async (route) => {
+    await held;
+    await route.fulfill({ status: 502, json: { status: 'error', message: 'failed to fetch metadata' }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.evaluate(() => {
+    document.body.innerHTML = `<mk-link-card id="kept" href="https://example.com/b" ogp-origin="https://ogp.example">https://example.com/b<span slot="url">example.com</span></mk-link-card>
+      <mk-link-card id="empty" href="https://example.com/c" ogp-origin="https://ogp.example"></mk-link-card>`;
+  });
+  const state = (id: string) =>
+    page.locator(`#${id}`).evaluate((el) => ({
+      busy: el.shadowRoot!.querySelector('[part="card"]')!.getAttribute('aria-busy'),
+      skeleton: el.shadowRoot!.querySelectorAll('.sk').length,
+      titleShown: getComputedStyle(el.shadowRoot!.querySelector('[part="title"]')!).display !== 'none',
+    }));
+  await expect.poll(() => state('kept')).toEqual({ busy: 'true', skeleton: 2, titleShown: false });
+  release();
+  await expect.poll(() => state('kept')).toEqual({ busy: null, skeleton: 0, titleShown: true });
+  expect(await page.locator('#kept').evaluate((el) => el.innerHTML)).toBe('https://example.com/b<span slot="url">example.com</span>');
+  // With nothing written inside, a failed read leaves a card with the URL and the domain.
+  await expect.poll(() => page.locator('#empty').evaluate((el) => el.textContent)).toBe('https://example.com/cexample.com');
+});
