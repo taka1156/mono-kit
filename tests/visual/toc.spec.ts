@@ -50,3 +50,30 @@ test('mk-tag with a link inside keeps the tag size and takes a 36px-high click a
   const linkedRow = await page.locator('#canvas mk-tag').first().evaluate((el) => el.shadowRoot!.querySelector('span')!.getBoundingClientRect().height);
   expect(Math.abs(linkedRow - plain)).toBeLessThanOrEqual(1);
 });
+
+test('mk-tag with an icon keeps the tag height, and the icon of a linked tag is part of the link', async ({ page }) => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  const spanBox = () =>
+    page.locator('#canvas mk-tag').first().evaluate((el) => {
+      const r = el.shadowRoot!.querySelector('span')!.getBoundingClientRect();
+      return { height: r.height, left: r.left, width: r.width };
+    });
+  await page.goto('/?component=tag&link=off&icon=off&theme=light&accent=cyan&isolate=1');
+  await page.waitForFunction(() => customElements.get('mk-tag') !== undefined);
+  const plain = await spanBox();
+  await page.goto('/?component=tag&link=off&icon=on&theme=light&accent=cyan&isolate=1');
+  const withIcon = await spanBox();
+  expect(Math.abs(withIcon.height - plain.height)).toBeLessThanOrEqual(1);
+  await page.goto('/?component=tag&link=on&icon=on&theme=light&accent=cyan&isolate=1');
+  const linked = await spanBox();
+  expect(Math.abs(linked.height - plain.height)).toBeLessThanOrEqual(1);
+  // The point at the middle of the icon belongs to the link, and the link starts at the tag's edge.
+  const hit = await page.locator('#canvas mk-tag').first().evaluate((el) => {
+    const icon = el.querySelector('[slot="icon"]')!.getBoundingClientRect();
+    const a = el.querySelector('a')!;
+    const at = document.elementFromPoint(icon.left + icon.width / 2, icon.top + icon.height / 2);
+    return { inLink: at === a || a.contains(at), linkLeft: a.getBoundingClientRect().left };
+  });
+  expect(hit.inLink).toBe(true);
+  expect(Math.abs(hit.linkLeft - linked.left)).toBeLessThanOrEqual(1);
+});

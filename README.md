@@ -64,7 +64,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Heading | `mk-heading` (wraps a heading element) |
 | Text | `mk-text` |
 | Status pill | `mk-pill` |
-| Tag | `mk-tag` (put an `a` inside to make it a tag-shaped link; `aria-current` on the `a` marks the current one) |
+| Tag | `mk-tag` (put an `a` inside to make it a tag-shaped link; `aria-current` on the `a` marks the current one; an icon goes in `slot="icon"`) |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` with `mk-tab` |

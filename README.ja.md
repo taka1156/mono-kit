@@ -64,7 +64,7 @@
 | Heading | `mk-heading`（見出し要素を包む） |
 | Text | `mk-text` |
 | Status pill | `mk-pill` |
-| Tag | `mk-tag`（中に `a` を書くとタグの形のリンク。`a` の `aria-current` で今の分類） |
+| Tag | `mk-tag`（中に `a` を書くとタグの形のリンク。`a` の `aria-current` で今の分類。アイコンは `slot="icon"`） |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` と `mk-tab` |
