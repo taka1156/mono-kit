@@ -23,7 +23,7 @@ jobs:
       - run: pnpm typecheck
       # 配布物とカタログを作ってから apps/backend/dist-site/ にまとめる
       - run: pnpm build
-      - run: pnpm test:worker
+      - run: pnpm test:backend
       # Worker の設定と bundle を確かめる（デプロイはしない）
       - run: pnpm exec wrangler deploy --dry-run
         working-directory: apps/backend

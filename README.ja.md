@@ -23,11 +23,11 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | `pnpm dev` | カタログの Vite 開発サーバー |
 | `pnpm build` | サイト全体を `apps/backend/dist-site/` に出す（[AI 向けの配布物](#ai-向けの配布物)） |
 | `pnpm build:kit` | 配布物だけを `packages/mono-kit/dist/` に出す |
-| `pnpm build:catalog`、`pnpm preview` | カタログだけを `apps/frontend/dist/` に出す、それを開く |
+| `pnpm build:frontend`、`pnpm preview` | カタログだけを `apps/frontend/dist/` に出す、それを開く |
 | `pnpm typecheck` | 全パッケージで `tsc --noEmit` |
 | `pnpm lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
 | `pnpm test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
-| `pnpm test:worker`、`pnpm dev:worker` | `/api/ogp` のテストと wrangler dev（`pnpm build` のあと） |
+| `pnpm test:backend`、`pnpm dev:backend` | `/api/ogp` のテストと wrangler dev（`pnpm build` のあと） |
 
 ## 方針
 
@@ -136,7 +136,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 ## カタログの開き方
 
 - 手元で見る：`pnpm dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
-- ビルド：`pnpm build:catalog` でカタログを `apps/frontend/dist/` に出します。`pnpm preview` で開けます。
+- ビルド：`pnpm build:frontend` でカタログを `apps/frontend/dist/` に出します。`pnpm preview` で開けます。
 - オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
@@ -152,7 +152,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 | パス | 中身 |
 | --- | --- |
-| `/` | カタログ（`SITE_URL` を付けた `pnpm build:catalog` と同じ） |
+| `/` | カタログ（`SITE_URL` を付けた `pnpm build:frontend` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
 | `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |
@@ -183,7 +183,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
 
-デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:worker`（wrangler dev）で同じサイトを出せ、`pnpm test:worker` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:backend`（wrangler dev）で同じサイトを出せ、`pnpm test:backend` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
 ## URL で部品を開く
 
