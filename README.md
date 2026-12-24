@@ -109,7 +109,7 @@ mono-kit does not bundle a Markdown parser or a highlighter. The page renders GF
 - Shiki: use `createCssVariablesTheme({ variablePrefix: '--code-' })`. Its output then reads the `--code-foreground`, `--code-background` and `--code-token-*` variables that `mk-prose` and `mk-code` set from the tokens (keywords and links in the accent, strings in `--ok`, comments and punctuation in `--fg-2`, the rest in `--fg`). For `mk-code`, call `codeToHtml` with `structure: 'inline'` and put the spans inside.
 - OGP cards are outside GFM: the page turns a link into `mk-link-card` itself.
 
-marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Markdown story is a working example: `src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are devDependencies used by the catalog only; they are not in the distribution.
+marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Prose story is a working example: `src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are devDependencies used by the catalog only; they are not in the distribution.
 
 ## Opening the catalog
 

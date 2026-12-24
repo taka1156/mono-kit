@@ -109,7 +109,7 @@ mono-kit は Markdown の変換もコードの色付けも含みません。使�
 - Shiki：`createCssVariablesTheme({ variablePrefix: '--code-' })` のテーマを使います。出力が `--code-foreground`・`--code-background`・`--code-token-*` の変数を読み、`mk-prose` と `mk-code` がそれをトークンから決めます（キーワードとリンクはアクセント、文字列は `--ok`、コメントと記号は `--fg-2`、ほかは `--fg`）。`mk-code` には `codeToHtml` を `structure: 'inline'` で呼んだ span をそのまま入れます。
 - OGP のカードは GFM の外なので、使う側がリンクを `mk-link-card` にします。
 
-marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Markdown の作例が動く実装です。`src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki はカタログだけが使う devDependencies で、配布物には入りません。
+marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Prose の作例が動く実装です。`src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki はカタログだけが使う devDependencies で、配布物には入りません。
 
 ## カタログの開き方
 

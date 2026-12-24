@@ -20,8 +20,7 @@ export type Story = {
   roomy?: boolean;
 };
 
-// Card・Prose・Avatar・Splash の作例用の画像（外部の画像は読み込まない）
-const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
+// Avatar・Splash の作例用の画像（外部の画像は読み込まない）
 const AVATAR_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
 const SPLASH_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='10' y='10' width='100' height='100' rx='24' fill='%23888' fill-opacity='.25'/><circle cx='60' cy='60' r='26' fill='%23888'/></svg>";
 const FEED: [string, string, string, string[]][] = [
@@ -395,27 +394,7 @@ export const stories: Story[] = [
     ),
   },
   {
-    id: 'prose', name: 'Prose', desc: 'Markdown を変換した本文などのリッチな HTML に、トークンだけで見た目を付ける。画像は本文の幅より広がらず、幅の広い表とコードはそれぞれ横にスクロールする。画像はサンプルの代わり。',
-    c: [],
-    r: () => (
-      <mk-prose>
-        <h2>はじめに</h2>
-        <p>この文章は <a href="#">サンプルのリンク</a> を含む本文です。<code>npm install</code> のような短いコードも書けます。</p>
-        <h3>使い方</h3>
-        <ul><li>1 つ目の項目</li><li>2 つ目の項目<ul><li>入れ子の項目</li></ul></li></ul>
-        <ol><li>手順の 1 つ目</li><li>手順の 2 つ目</li></ol>
-        <blockquote><p>引用の文章が入ります。</p></blockquote>
-        <pre><code>{"const greeting = 'hello';\nconsole.log(greeting);"}</code></pre>
-        <h4>補足</h4>
-        <p><img src={WIDE_IMG} width="1200" height="300" alt="サンプルの画像" /></p>
-        <table><thead><tr><th>項目</th><th>説明</th></tr></thead><tbody><tr><td>A</td><td>1 つ目の説明</td></tr><tr><td>B</td><td>2 つ目の説明</td></tr></tbody></table>
-        <hr />
-        <p>区切り線の後の段落です。</p>
-      </mk-prose>
-    ),
-  },
-  {
-    id: 'markdown', name: 'Markdown', desc: 'marked・marked-alert・Shiki で変換した GFM の Markdown を mk-prose に入れた作例。mono-kit は marked も Shiki も含まず、使う側が入れる。Shiki は CSS 変数のテーマ（variablePrefix は --code-）にすると mk-prose と mk-code の色になる。下に Markdown の原文と変換の実装を載せる。',
+    id: 'prose', name: 'Prose', desc: 'Markdown を変換した本文などのリッチな HTML に、トークンだけで見た目を付ける。この作例は GFM の Markdown を marked・marked-alert・Shiki で HTML にして mk-prose に入れている。画像は本文の幅より広がらず、幅の広い表とコードはそれぞれ横にスクロールする。mono-kit は marked も Shiki も含まず、使う側が入れる。Shiki は CSS 変数のテーマ（variablePrefix は --code-）にすると mk-prose と mk-code の色になる。下に Markdown の原文と変換の実装を載せる。画像はサンプルの代わり。',
     c: [['sample', 'seg', ['article', 'alerts', 'code']]],
     r: (p) => <mk-prose data-markdown={p.sample}></mk-prose>,
     extra: (p) => [

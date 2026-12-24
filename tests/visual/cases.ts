@@ -134,10 +134,9 @@ export const cases: Case[] = [
   { name: 'card-full', component: 'card' },
   { name: 'card-text-only', component: 'card', params: { image: 'off', meta: 'off', actions: 'off' } },
 
-  { name: 'prose', component: 'prose' },
-  { name: 'markdown-article', component: 'markdown', params: { sample: 'article' } },
-  { name: 'markdown-alerts', component: 'markdown', params: { sample: 'alerts' } },
-  { name: 'markdown-code', component: 'markdown', params: { sample: 'code' } },
+  { name: 'prose-article', component: 'prose', params: { sample: 'article' } },
+  { name: 'prose-alerts', component: 'prose', params: { sample: 'alerts' } },
+  { name: 'prose-code', component: 'prose', params: { sample: 'code' } },
 
   { name: 'avatar-sm', component: 'avatar', params: { size: 'sm' } },
   { name: 'avatar-md', component: 'avatar', params: { size: 'md' } },
