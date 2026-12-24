@@ -15,7 +15,7 @@
 --text-xs:.75rem;--text-sm:.85rem;--text-md:1rem;--text-lg:1.4rem;
 --font:'Noto Sans JP',system-ui,sans-serif;--mono:'JetBrains Mono','Noto Sans JP',monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-accent=cyan]{--ac-d:#00d4ff;--ac-l:#0077b6}[data-accent=mint]{--ac-d:#3ddc97;--ac-l:#0f7a50}
-[data-accent=amber]{--ac-d:#ffb454;--ac-l:#a15c00}[data-accent=lavender]{--ac-d:#b392f0;--ac-l:#6f42c1}
-[data-accent=sky]{--ac-d:#79c0ff;--ac-l:#0969da}[data-accent=coral]{--ac-d:#ff7b72;--ac-l:#c0362c}
-[data-accent=pink]{--ac-d:#ff79c6;--ac-l:#b5307a}[data-accent=lime]{--ac-d:#c3e88d;--ac-l:#4d7a12}
+[data-accent=teal]{--ac-d:#4fd8d0;--ac-l:#0e7470}[data-accent=cyan]{--ac-d:#00d4ff;--ac-l:#006aa3}
+[data-accent=sky]{--ac-d:#79c0ff;--ac-l:#0969da}[data-accent=indigo]{--ac-d:#9aa8ff;--ac-l:#4a4fd0}
+[data-accent=lavender]{--ac-d:#b392f0;--ac-l:#6f42c1}[data-accent=orchid]{--ac-d:#e08cf5;--ac-l:#9b2ba8}
+[data-accent=pink]{--ac-d:#ff79c6;--ac-l:#b5307a}

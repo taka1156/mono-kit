@@ -364,7 +364,7 @@ export const components: ComponentMeta[] = [
     avoidWhen: ['文中の短いコード（code 要素で足りる）'],
     example: `<mk-code><span slot="header">example.sh</span><span class="k">echo</span> <span class="s">"hello"</span> <span class="m"># 挨拶を出す</span></mk-code>`,
     notes: [
-      'class="k" はキーワード（アクセント）、class="s" は文字列（ok 色）、class="m" はコメント（灰色）',
+      'class="k" はキーワード（アクセント）、class="s" は文字列（本文の色と灰色の中間）、class="m" はコメント（灰色）',
       '中身は pre の中に入るので、改行と空白はそのまま出る。HTML として解釈される文字（< や &）はエスケープする',
       'slot="header" にファイル名やコピー用のボタンを置ける。コピーの処理は使う側が持つ',
       '色は部品に置いた CSS 変数 --code-foreground・--code-background・--code-token-*（keyword・string・comment など）で決まる。変数の名前は Shiki の CSS 変数テーマと同じ',

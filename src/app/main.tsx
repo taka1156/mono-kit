@@ -10,8 +10,8 @@ import { stories, type Props, type Story } from './stories.tsx';
 
 type Theme = '' | 'light' | 'dark';
 const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
-  ['cyan', 'シアン', '#00d4ff', '#0077b6'], ['mint', 'ミント', '#3ddc97', '#0f7a50'], ['amber', 'アンバー', '#ffb454', '#a15c00'], ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'],
-  ['sky', 'スカイ', '#79c0ff', '#0969da'], ['coral', 'コーラル', '#ff7b72', '#c0362c'], ['pink', 'ピンク', '#ff79c6', '#b5307a'], ['lime', 'ライム', '#c3e88d', '#4d7a12'],
+  ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
+  ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
 ];
 const TOKENS = ['--accent', '--on-accent', '--bg', '--surface', '--fg', '--fg-2', '--line', '--chip', '--ok', '--warn', '--ng'];
 
@@ -40,6 +40,8 @@ const q = new URLSearchParams(location.search);
 }
 if (['auto', 'light', 'dark'].includes(q.get('theme') ?? '')) st.mode = q.get('theme') === 'auto' ? '' : (q.get('theme') as Theme);
 if (ACCENTS.some((a) => a[0] === q.get('accent'))) st.accent = q.get('accent')!;
+// A preset kept from an older version of the catalog may be gone: fall back to the default.
+if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = 'cyan';
 if (q.get('isolate') === '1') root.dataset.isolate = '';
 
 const save = () => {

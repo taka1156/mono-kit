@@ -43,7 +43,7 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 - Tie visual state to `aria-pressed`, `aria-selected` or `aria-current`.
 - `:focus-visible` uses an accent outline.
 - Stop animations under `prefers-reduced-motion: reduce`.
-- Text contrast must be at least 4.5:1 against its background for all 8 accent presets in both light and dark.
+- Text contrast must be at least 4.5:1 against its background for all 7 accent presets in both light and dark.
 
 ## Definition of done
 - The component is added to the catalog (a story in `src/app/stories.tsx`).

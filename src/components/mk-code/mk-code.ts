@@ -4,7 +4,7 @@ import { codeColors } from '../_shared/code-colors';
 
 /**
  * A code block. The code goes inside as text; wrap tokens in <span class="k"> (keyword,
- * accent), <span class="s"> (string, ok color) or <span class="m"> (comment, muted).
+ * accent), <span class="s"> (string, between the text color and gray) or <span class="m"> (comment, muted).
  * Shiki's inline output (codeToHtml with structure: 'inline' and createCssVariablesTheme with
  * variablePrefix: '--code-') can go inside as it is: the colors are the --code-* variables
  * set on the host. Anything with slot="header" (a file name, a copy button) goes in a header row.

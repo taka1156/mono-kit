@@ -217,7 +217,7 @@ export const stories: Story[] = [
     r: (_p, env) => <mk-theme-toggle id="demo-toggle" theme={env.dark ? 'dark' : 'light'} label="表示モードを切り替える"></mk-theme-toggle>,
   },
   {
-    id: 'code', name: 'Code block', desc: 'コードブロック。キーワードはアクセント、文字列は ok 色。',
+    id: 'code', name: 'Code block', desc: 'コードブロック。キーワードはアクセント、コメントは灰色、文字列は本文の色と灰色の中間、そのほかは本文の色。',
     c: [['header', 'seg', ['on', 'off']], ['highlight', 'seg', ['class', 'shiki']]],
     // Text between the spans is written as strings so the line breaks stay as they are.
     // highlight=shiki leaves the code to the page script, which puts Shiki's inline output in.

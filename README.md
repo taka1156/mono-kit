@@ -40,18 +40,17 @@ They are defined in `src/tokens.css`, which the catalog and the distribution bui
 
 ## Accent presets
 
-Set `data-accent` on `<html>` to pick one of 8 presets (dark / light):
+Set `data-accent` on `<html>` to pick one of 7 presets (dark / light):
 
 | Preset | Dark | Light |
 | --- | --- | --- |
-| `cyan` | `#00d4ff` | `#0077b6` |
-| `mint` | `#3ddc97` | `#0f7a50` |
-| `amber` | `#ffb454` | `#a15c00` |
-| `lavender` | `#b392f0` | `#6f42c1` |
+| `teal` | `#4fd8d0` | `#0e7470` |
+| `cyan` | `#00d4ff` | `#006aa3` |
 | `sky` | `#79c0ff` | `#0969da` |
-| `coral` | `#ff7b72` | `#c0362c` |
+| `indigo` | `#9aa8ff` | `#4a4fd0` |
+| `lavender` | `#b392f0` | `#6f42c1` |
+| `orchid` | `#e08cf5` | `#9b2ba8` |
 | `pink` | `#ff79c6` | `#b5307a` |
-| `lime` | `#c3e88d` | `#4d7a12` |
 
 Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; leave it out to follow the OS.
 
@@ -106,7 +105,7 @@ mono-kit does not bundle a Markdown parser or a highlighter. The page renders GF
 
 - marked (GFM is on by default): headings, text, tables, links, inline code, task-list checkboxes and `~~strikethrough~~`. Raw `<details>` in the Markdown gets the look of an `mk-accordion` item.
 - marked-alert: `> [!NOTE]` and the other GFM alerts become `div.markdown-alert`, with the `mk-callout` colors (note → info, tip and important → point, warning → warn, caution → danger).
-- Shiki: use `createCssVariablesTheme({ variablePrefix: '--code-' })`. Its output then reads the `--code-foreground`, `--code-background` and `--code-token-*` variables that `mk-prose` and `mk-code` set from the tokens (keywords and links in the accent, strings in `--ok`, comments and punctuation in `--fg-2`, the rest in `--fg`). For `mk-code`, call `codeToHtml` with `structure: 'inline'` and put the spans inside.
+- Shiki: use `createCssVariablesTheme({ variablePrefix: '--code-' })`. Its output then reads the `--code-foreground`, `--code-background` and `--code-token-*` variables that `mk-prose` and `mk-code` set from the tokens (keywords and links in the accent, comments and punctuation in `--fg-2`, strings halfway between `--fg` and `--fg-2`, the rest in `--fg`). For `mk-code`, call `codeToHtml` with `structure: 'inline'` and put the spans inside.
 - OGP cards are outside GFM: the page turns a link into `mk-link-card` itself.
 
 marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Prose story is a working example: `src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are devDependencies used by the catalog only; they are not in the distribution.
@@ -158,7 +157,7 @@ The catalog takes query parameters, which override the values kept in `localStor
 | `component` | Component id (`button`, `meter`, `switch`, ...) |
 | Control name | Value of that control (`variant=primary`, `size=sm`, `value=58`). Controls left out use their defaults. |
 | `theme` | `auto` / `light` / `dark` |
-| `accent` | One of the 8 presets (`cyan`, `mint`, ...) |
+| `accent` | One of the 7 presets (`cyan`, `teal`, ...) |
 | `isolate` | `1` shows only the preview, without the bar, lists, controls, markup and tokens |
 
 Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` after the catalog URL

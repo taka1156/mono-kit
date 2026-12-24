@@ -40,18 +40,17 @@
 
 ## アクセントのプリセット
 
-`<html>` の `data-accent` で 8 組から選びます（ダーク／ライト）。
+`<html>` の `data-accent` で 7 組から選びます（ダーク／ライト）。
 
 | プリセット | ダーク | ライト |
 | --- | --- | --- |
-| `cyan` | `#00d4ff` | `#0077b6` |
-| `mint` | `#3ddc97` | `#0f7a50` |
-| `amber` | `#ffb454` | `#a15c00` |
-| `lavender` | `#b392f0` | `#6f42c1` |
+| `teal` | `#4fd8d0` | `#0e7470` |
+| `cyan` | `#00d4ff` | `#006aa3` |
 | `sky` | `#79c0ff` | `#0969da` |
-| `coral` | `#ff7b72` | `#c0362c` |
+| `indigo` | `#9aa8ff` | `#4a4fd0` |
+| `lavender` | `#b392f0` | `#6f42c1` |
+| `orchid` | `#e08cf5` | `#9b2ba8` |
 | `pink` | `#ff79c6` | `#b5307a` |
-| `lime` | `#c3e88d` | `#4d7a12` |
 
 モードを固定したいときは `<html>` に `data-theme="light"` か `data-theme="dark"` を付けます。付けなければ OS の設定に従います。
 
@@ -106,7 +105,7 @@ mono-kit は Markdown の変換もコードの色付けも含みません。使�
 
 - marked（GFM は既定でオン）：見出し・本文・表・リンク・インラインコード・タスクリストのチェックボックス・`~~取り消し線~~`。Markdown に書いた `<details>` は `mk-accordion` の 1 項目と同じ見た目になります。
 - marked-alert：`> [!NOTE]` などの GFM のアラートが `div.markdown-alert` になり、`mk-callout` の色になります（note は info、tip と important は point、warning は warn、caution は danger）。
-- Shiki：`createCssVariablesTheme({ variablePrefix: '--code-' })` のテーマを使います。出力が `--code-foreground`・`--code-background`・`--code-token-*` の変数を読み、`mk-prose` と `mk-code` がそれをトークンから決めます（キーワードとリンクはアクセント、文字列は `--ok`、コメントと記号は `--fg-2`、ほかは `--fg`）。`mk-code` には `codeToHtml` を `structure: 'inline'` で呼んだ span をそのまま入れます。
+- Shiki：`createCssVariablesTheme({ variablePrefix: '--code-' })` のテーマを使います。出力が `--code-foreground`・`--code-background`・`--code-token-*` の変数を読み、`mk-prose` と `mk-code` がそれをトークンから決めます（キーワードとリンクはアクセント、コメントと記号は `--fg-2`、文字列は `--fg` と `--fg-2` の中間、ほかは `--fg`）。`mk-code` には `codeToHtml` を `structure: 'inline'` で呼んだ span をそのまま入れます。
 - OGP のカードは GFM の外なので、使う側がリンクを `mk-link-card` にします。
 
 marked は HTML を無害化しないので、信用できない Markdown は DOMPurify などを通します。カタログの Prose の作例が動く実装です。`src/app/markdown.ts` は Shiki を部品ごとに読み込み（`shiki/core`・JavaScript の正規表現エンジン・言語ごと）、Markdown にコードブロックがあるときだけ読み込みます。marked・marked-alert・Shiki はカタログだけが使う devDependencies で、配布物には入りません。
@@ -158,7 +157,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `component` | 部品の id（`button`、`meter`、`switch` など） |
 | 操作パネルの項目名 | その項目の値（`variant=primary`、`size=sm`、`value=58`）。指定しない項目は初期値になります |
 | `theme` | `auto` / `light` / `dark` |
-| `accent` | 8 組のプリセットのどれか（`cyan`、`mint` など） |
+| `accent` | 7 組のプリセットのどれか（`cyan`、`teal` など） |
 | `isolate` | `1` にすると、上のバー・一覧・操作パネル・マークアップ・トークンを隠してプレビューだけを出します |
 
 例：カタログの URL のあとに `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1`
