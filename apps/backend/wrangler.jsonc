@@ -1,7 +1,7 @@
 // One Worker serves the whole site: the catalog at /, the distribution at /cp/ (Workers Assets,
 // headers from dist-site/_headers) and the OGP API at /api/ogp (Hono, src/index.ts).
-// Browser origins allowed to call the API come from the OGP_ALLOWED_ORIGINS variable, set on the
-// Worker in the Cloudflare dashboard (keep_vars keeps it across deploys); unset, only same-origin pages can read it.
+// Browser origins allowed to call the API come from the OGP_ALLOWED_ORIGINS variable in "vars" below;
+// unset, only same-origin pages can read it. keep_vars keeps other variables set in the dashboard across deploys.
 // Build first with `pnpm build` (scripts/build-site.mjs); the account comes from the deploy environment.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -15,6 +15,9 @@
   },
   "routes": [{ "pattern": "mono-kit.taka1156.site", "custom_domain": true }],
   "keep_vars": true,
+  "vars": {
+    "OGP_ALLOWED_ORIGINS": "https://*.taka1156.site,https://taka1156.site"
+  },
   // Workers Caching: GET responses of the Worker are cached at the edge as their Cache-Control
   // says (/api/ogp: 1 hour on success, errors are no-store; Vary: Origin keeps CORS per origin).
   // The cache is per deployed version, so a deploy starts empty.
