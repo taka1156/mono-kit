@@ -46,7 +46,7 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 - Text contrast must be at least 4.5:1 against its background for all 7 accent presets in both light and dark.
 
 ## Definition of done
-- The component is added to the catalog (a story in `apps/catalog/src/app/stories.tsx`).
-- It is added to the snapshot case list for light and dark (`apps/catalog/tests/visual/cases.ts`).
+- The component is added to the catalog (a story in `apps/frontend/src/app/stories.tsx`).
+- It is added to the snapshot case list for light and dark (`apps/frontend/tests/visual/cases.ts`).
 - Wording and sample content are generic (no site- or repo-specific names; use example.com-style samples).
 - Stylelint passes (`pnpm lint:css`).

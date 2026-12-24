@@ -1,5 +1,5 @@
 {
-  "name": "@mono-kit/catalog",
+  "name": "@mono-kit/frontend",
   "private": true,
   "type": "module",
   "scripts": {

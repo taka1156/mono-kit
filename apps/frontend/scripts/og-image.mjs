@@ -1,7 +1,7 @@
-// Renders the catalog's OGP image (1200x630) to src/public/og.png (run it in apps/catalog).
+// Renders the catalog's OGP image (1200x630) to src/public/og.png (run it in apps/frontend).
 // Run it in the official Playwright Docker image (same as the visual tests) so fonts match; from the
 // repository root, after pnpm install:
-//   docker run --rm -v "$PWD":/w -w /w/apps/catalog mcr.microsoft.com/playwright:v1.66.1-noble node scripts/og-image.mjs
+//   docker run --rm -v "$PWD":/w -w /w/apps/frontend mcr.microsoft.com/playwright:v1.66.1-noble node scripts/og-image.mjs
 import { chromium } from '@playwright/test';
 
 const html = `<!DOCTYPE html><html><head><style>

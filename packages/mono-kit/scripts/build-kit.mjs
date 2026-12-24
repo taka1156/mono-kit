@@ -1,5 +1,5 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
-// site serves at /cp/ (apps/worker copies it there): components.js, tokens.css, SKILL.md,
+// site serves at /cp/ (apps/backend copies it there): components.js, tokens.css, SKILL.md,
 // catalog.md, examples.md, agents-snippet.md, custom-elements.json, references/, data.json (the docs data).
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs

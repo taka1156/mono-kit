@@ -4,7 +4,7 @@
 
 A general-purpose set of UI components built on "monochrome + one accent".
 
-The components are Lit Web Components in `packages/mono-kit/src/components/` (one folder per component, `mk-*` tags). The catalog page (`apps/catalog/src/index.html` holds only the head and the script; the page, its stories and logic are in `apps/catalog/src/app/`, written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
+The components are Lit Web Components in `packages/mono-kit/src/components/` (one folder per component, `mk-*` tags). The catalog page (`apps/frontend/src/index.html` holds only the head and the script; the page, its stories and logic are in `apps/frontend/src/app/`, written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
 ## Repository layout
 
@@ -13,17 +13,17 @@ A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageM
 | Folder | Package | Contents |
 | --- | --- | --- |
 | `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) and the distribution build (`scripts/`). Its only runtime dependency is `lit` |
-| `apps/catalog/` | `@mono-kit/catalog` | The catalog page (Vite, `hono/jsx/dom`, marked, marked-alert, Shiki) and the Playwright tests |
-| `apps/worker/` | `@mono-kit/worker` | The Cloudflare Worker (Hono, the OGP API `/api/ogp`) and the site build that puts the catalog and the distribution together |
+| `apps/frontend/` | `@mono-kit/frontend` | The pages (Vite, `hono/jsx/dom`): the catalog (with marked, marked-alert, Shiki) and the OGP API sample page, and the Playwright tests |
+| `apps/backend/` | `@mono-kit/backend` | The Cloudflare Worker (Hono, the OGP API `/api/ogp`) and the site build that puts the catalog and the distribution together |
 
 The catalog bundles the components from the `mono-kit` package's sources (`import 'mono-kit'`, `mono-kit/tokens.css`). The site build uses the package's docs tools (`mono-kit/kit/*`) for `_headers`.
 
 | Command | Does |
 | --- | --- |
 | `pnpm dev` | Vite dev server for the catalog |
-| `pnpm build` | The whole site into `apps/worker/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
+| `pnpm build` | The whole site into `apps/backend/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
 | `pnpm build:kit` | Only the distribution, into `packages/mono-kit/dist/` |
-| `pnpm build:catalog`, `pnpm preview` | Only the catalog, into `apps/catalog/dist/`, and serving it |
+| `pnpm build:catalog`, `pnpm preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
 | `pnpm test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
@@ -131,21 +131,21 @@ mono-kit does not bundle a Markdown parser or a highlighter. The page renders GF
 - Shiki: use `createCssVariablesTheme({ variablePrefix: '--code-' })`. Its output then reads the `--code-foreground`, `--code-background` and `--code-token-*` variables that `mk-prose` and `mk-code` set from the tokens (keywords and links in the accent, comments and punctuation in `--fg-2`, strings halfway between `--fg` and `--fg-2`, the rest in `--fg`). For `mk-code`, call `codeToHtml` with `structure: 'inline'` and put the spans inside.
 - OGP cards are outside GFM: the page turns a link into `mk-link-card` itself.
 
-marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Prose story is a working example: `apps/catalog/src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are dependencies of `apps/catalog` only; they are not in the `mono-kit` package or the distribution.
+marked does not sanitize HTML, so run untrusted Markdown through a sanitizer such as DOMPurify. The catalog's Prose story is a working example: `apps/frontend/src/app/markdown.ts` imports Shiki piece by piece (`shiki/core`, the JavaScript regex engine and each language) and loads it only when the Markdown has a fenced code block. marked, marked-alert and Shiki are dependencies of `apps/frontend` only; they are not in the `mono-kit` package or the distribution.
 
 ## Opening the catalog
 
 - Locally: run `pnpm dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
-- Build: `pnpm build:catalog` writes the catalog to `apps/catalog/dist/`; `pnpm preview` serves it.
+- Build: `pnpm build:catalog` writes the catalog to `apps/frontend/dist/`; `pnpm preview` serves it.
 - Online: the Worker serves the catalog at the top of the site, built by `pnpm build` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
 ## Distribution for AI agents
 
-`pnpm build` writes `apps/worker/dist-site/` (not in Git), laid out for Workers Assets: the catalog at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/worker/scripts/build-site.mjs`, which builds in this order:
+`pnpm build` writes `apps/backend/dist-site/` (not in Git), laid out for Workers Assets: the catalog at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/backend/scripts/build-site.mjs`, which builds in this order:
 
-1. The distribution (`packages/mono-kit`, into its `dist/`) and the catalog (`apps/catalog`, into its `dist/`). They do not depend on each other; both get the same `SITE_URL`.
+1. The distribution (`packages/mono-kit`, into its `dist/`) and the catalog (`apps/frontend`, into its `dist/`). They do not depend on each other; both get the same `SITE_URL`.
 2. Then it copies the catalog to `dist-site/`, the distribution to `dist-site/cp/`, and writes `dist-site/_headers`.
 
 `pnpm build:kit` builds only the distribution.
@@ -166,9 +166,9 @@ The docs are in Japanese. Attributes, properties, events, slots and parts are re
 
 ### Worker and OGP API
 
-One Cloudflare Worker serves `apps/worker/dist-site/` (`apps/worker/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/worker/src/` answers only `/api/*`.
+One Cloudflare Worker serves `apps/backend/dist-site/` (`apps/backend/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/backend/src/` answers only `/api/*`.
 
-The sample page at `/ogp` (`apps/worker/pages/`, separate from the catalog; written in JSX with `hono/jsx/dom` like the catalog and built with Vite by `scripts/build-site.mjs`, which also sets its path; see `.claude/skills/mono-kit-page`) calls the API on the same site and shows each answer with `mk-link-card`.
+The sample page at `/ogp` (`apps/frontend/src/ogp.html` and `src/ogp/`, separate from the catalog; written in JSX with `hono/jsx/dom` like the catalog and built by the same Vite config as a second entry, its file name setting its path; see `.claude/skills/mono-kit-page`) calls the API on the same site and shows each answer with `mk-link-card`.
 
 `GET /api/ogp?url=<URL>` fetches the page and returns its OGP / Twitter Card values as JSON, in the shape `mk-link-card` takes: `{ title, description, image, url, cardType, error }` (`image` and `url` are absolute http(s) URLs or empty). The components never fetch; the catalog's Link card shows how to build an `mk-link-card` from this response.
 
@@ -183,7 +183,7 @@ Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled`
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/worker` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:worker` (wrangler dev) serve the same site, and `pnpm test:worker` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:worker` (wrangler dev) serve the same site, and `pnpm test:worker` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
 
 ## Opening a component by URL
 
@@ -201,7 +201,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 ## Visual snapshot tests
 
-`apps/catalog/tests/visual/` holds Playwright screenshot tests of the built catalog: the test builds the catalog and opens `apps/catalog/dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/` (both under `apps/catalog/`). The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
+`apps/frontend/tests/visual/` holds Playwright screenshot tests of the built catalog: the test builds the catalog and opens `apps/frontend/dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/` (both under `apps/frontend/`). The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
 
 The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. `list.spec.ts` checks the keyboard and selection of `mk-list`, and that the catalog's menu button opens the component list in a drawer and closes it on a pick. `kit-examples.spec.ts` renders each example of the distribution with the built `packages/mono-kit/dist/` files and checks that it uses only existing tags, attributes, values and slots and logs no errors (no screenshots; the test server also builds the distribution). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
@@ -213,7 +213,7 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
 ```
 
 - Update the baselines after an intended change, either:
-  - run the workflow by hand with `update` checked, download the `visual-baselines` artifact into `apps/catalog/tests/visual/__screenshots__/` and commit it, or
+  - run the workflow by hand with `update` checked, download the `visual-baselines` artifact into `apps/frontend/tests/visual/__screenshots__/` and commit it, or
   - run `pnpm test:visual --update-snapshots` inside the image above and commit the changed files.
 
 When you upgrade `@playwright/test`, change the image tag in the workflow and in the command above to the same version. When you upgrade pnpm, change `packageManager` and the version in the command above.

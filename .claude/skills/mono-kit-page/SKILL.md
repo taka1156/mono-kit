@@ -5,18 +5,21 @@ description: How a page of this repository's site is written and built (hono/jsx
 
 # mono-kit page rules
 
+## Where pages live
+- `apps/frontend` holds every page of the site and builds them with Vite. `apps/backend` holds the Worker (`/api/*`) and assembles the built pages and the distribution into `dist-site/` for Workers Assets (`scripts/build-site.mjs`).
+- References: the catalog (`apps/frontend/src/index.html` + `src/app/main.tsx`) and the OGP API sample page (`apps/frontend/src/ogp.html` + `src/ogp/ogp.tsx`).
+
 ## Stack
 - A page is a static HTML entry plus a TSX module that renders the page in the browser with `hono/jsx/dom` (`render(<Frame />, document.body)`). The HTML holds only the head and the module script.
-- References: the catalog (`apps/catalog/src/index.html` + `apps/catalog/src/app/main.tsx`) and the OGP API sample page (`apps/worker/pages/ogp.html` + `apps/worker/pages/ogp.tsx`).
 - Keep pages in JSX. Do not switch a page to plain HTML with inline scripts, server-side rendering in the Worker, or another framework without the user's OK.
 
 ## TypeScript
-- The folder of the page has a `tsconfig.json` that extends `tsconfig.base.json` with `"jsx": "react-jsx"`, `"jsxImportSource": "hono/jsx/dom"` and `"types": ["vite/client"]` (for CSS imports). Its package's `typecheck` script covers it.
+- `apps/frontend/tsconfig.json` sets `"jsx": "react-jsx"`, `"jsxImportSource": "hono/jsx/dom"` and `"types": ["vite/client"]` (for CSS imports), and covers everything under `src/`.
 - `mk-*` elements are written as JSX tags directly; attributes are set from props.
 
 ## Components and styles
-- Import the components and tokens from the workspace package, as the catalog does: `import 'mono-kit'` and `import 'mono-kit/tokens.css'`. Vite bundles them into the page.
-- Page layout CSS lives in a `.css` file next to the TSX module and only places components (grid, gaps, widths). It uses tokens only, follows the component rules for literals (`mono-kit-component` skill), and is covered by `pnpm lint:css`.
+- Import the components and tokens from the workspace package: `import 'mono-kit'` and `import 'mono-kit/tokens.css'`. Vite bundles them into the page.
+- Page layout CSS lives in a `.css` file next to the TSX module and only places components (grid, gaps, widths). It uses tokens only, follows the component rules for literals (`mono-kit-component` skill), and is covered by `pnpm lint:css` (add the folder's glob there).
 - The page sets `lang` and `data-accent` on `html` and gives `body` the `--bg` / `--fg` / `--font` tokens.
 
 ## Behavior
@@ -25,7 +28,7 @@ description: How a page of this repository's site is written and built (hono/jsx
 - Samples and wording stay generic (example.com, well-known public sites); no references to the user's own sites.
 
 ## Build and serving
-- The catalog is built by its own Vite config (`apps/catalog`). Other pages live in `apps/worker/pages/` and are built by `apps/worker/scripts/build-site.mjs` with Vite's `build()` API into a temporary folder, then copied into `dist-site/` (assets under `assets/<page>/`).
-- A page's public path is set in one place: the constant in `build-site.mjs` (for the OGP sample page, `OGP_SAMPLE_PATH`). Workers Assets serves `<name>.html` at `/<name>`.
-- Pages are static assets. The Worker (`apps/worker/src/`) answers only `/api/*` (`assets.run_worker_first` in `wrangler.jsonc`); do not add a Worker route to render a page.
+- Each page is an entry in `build.rollupOptions.input` of `apps/frontend/vite.config.ts`; `pnpm build` (in `apps/frontend`) writes all of them to `apps/frontend/dist/`.
+- The HTML file name sets the public path: Workers Assets serves `<name>.html` at `/<name>` (`src/ogp.html` → `/ogp`), and `index.html` at `/`.
+- Pages are static assets. The Worker (`apps/backend/src/`) answers only `/api/*` (`assets.run_worker_first` in `apps/backend/wrangler.jsonc`); do not add a Worker route to render a page.
 - A page calls the Worker's API on the same site with a relative path (e.g. `/api/ogp`).

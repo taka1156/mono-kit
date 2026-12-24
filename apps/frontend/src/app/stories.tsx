@@ -29,7 +29,7 @@ const SPLASH_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
 // Link card の作例用の画像。大きさで layout="auto" の判定が変わるので、幅と高さを持たせる
 const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
 const SQUARE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
-// Link card に OGP 取得 API（apps/worker の GET /api/ogp）の結果を流し込む例。部品は取得せず、
+// Link card に OGP 取得 API（apps/backend の GET /api/ogp）の結果を流し込む例。部品は取得せず、
 // 取得と組み立ては使う側が行う。値は textContent と属性で入れ、HTML として解釈させない
 const OGP_API_EXAMPLE = `// GET /api/ogp?url=… は { title, description, image, url, cardType } を返す
 const API = 'https://example.com/api/ogp'; // Worker を置いたホスト

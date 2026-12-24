@@ -4,16 +4,16 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "dev": "pnpm --filter @mono-kit/catalog dev",
-    "build": "pnpm --filter @mono-kit/worker build",
+    "dev": "pnpm --filter @mono-kit/frontend dev",
+    "build": "pnpm --filter @mono-kit/backend build",
     "build:kit": "pnpm --filter mono-kit build",
-    "build:catalog": "pnpm --filter @mono-kit/catalog build",
-    "preview": "pnpm --filter @mono-kit/catalog preview",
+    "build:catalog": "pnpm --filter @mono-kit/frontend build",
+    "preview": "pnpm --filter @mono-kit/frontend preview",
     "typecheck": "pnpm -r typecheck",
-    "lint:css": "stylelint \"apps/catalog/src/**/*.html\" \"apps/worker/pages/**/*.html\" \"apps/worker/pages/**/*.css\" \"apps/catalog/src/app/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
-    "test:visual": "pnpm --filter @mono-kit/catalog test:visual",
-    "test:worker": "pnpm --filter @mono-kit/worker test",
-    "dev:worker": "pnpm --filter @mono-kit/worker dev"
+    "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
+    "test:visual": "pnpm --filter @mono-kit/frontend test:visual",
+    "test:worker": "pnpm --filter @mono-kit/backend test",
+    "dev:worker": "pnpm --filter @mono-kit/backend dev"
   },
   "devDependencies": {
     "postcss-html": "^2.0.1",

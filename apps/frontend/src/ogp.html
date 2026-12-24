@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- The OGP API sample page (separate from the catalog). The page is rendered in the browser by
-     ogp.tsx (hono/jsx/dom, as in the catalog); scripts/build-site.mjs builds it with Vite and sets its path. -->
+     ogp/ogp.tsx (hono/jsx/dom, as in the catalog). Vite builds it as a second entry (vite.config.ts);
+     the file name sets its path: ogp.html is served at /ogp. -->
 <html lang="ja" data-accent="cyan">
 <head>
 <meta charset="UTF-8">
@@ -10,6 +11,6 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<script type="module" src="./ogp.tsx"></script>
+<script type="module" src="./ogp/ogp.tsx"></script>
 </body>
 </html>

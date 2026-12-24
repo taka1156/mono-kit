@@ -1,6 +1,6 @@
 name: Distribution kit
 
-# 配布物（packages/mono-kit/dist/）とサイト（apps/worker/dist-site/）を生成する。部品のコードとメタデータ（packages/mono-kit/src/catalog/）が食い違うと失敗する
+# 配布物（packages/mono-kit/dist/）とサイト（apps/backend/dist-site/）を生成する。部品のコードとメタデータ（packages/mono-kit/src/catalog/）が食い違うと失敗する
 on:
   push:
   pull_request:
@@ -21,9 +21,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      # 配布物とカタログを作ってから apps/worker/dist-site/ にまとめる
+      # 配布物とカタログを作ってから apps/backend/dist-site/ にまとめる
       - run: pnpm build
       - run: pnpm test:worker
       # Worker の設定と bundle を確かめる（デプロイはしない）
       - run: pnpm exec wrangler deploy --dry-run
-        working-directory: apps/worker
+        working-directory: apps/backend

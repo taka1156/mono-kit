@@ -1,4 +1,4 @@
-// pnpm test (in apps/worker): the OGP API (/api/ogp) and its URL checks. fetch is replaced by a
+// pnpm test (in apps/backend): the OGP API (/api/ogp) and its URL checks. fetch is replaced by a
 // stub per test, so nothing goes out to the network.
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
