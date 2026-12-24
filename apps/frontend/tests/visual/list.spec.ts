@@ -61,3 +61,18 @@ test('the catalog opens its component list from the menu button and closes it on
   await expect(page.locator('#drawer dialog')).toBeHidden();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('the catalog drawer opens on the left below the header, with 部品 and その他', async ({ page }) => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.goto('/?component=button');
+  await page.waitForFunction(() => customElements.get('mk-dialog') !== undefined);
+  await page.locator('#menu button').click();
+  const dialog = page.locator('#drawer dialog');
+  await expect(dialog).toBeVisible();
+  const bar = await page.locator('body > .bar').boundingBox();
+  const box = await dialog.boundingBox();
+  expect(box!.x).toBe(0);
+  expect(box!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+  await expect(page.locator('#drawer .drawer-h')).toHaveText(['部品', 'その他']);
+  await expect(page.locator('#drawer mk-nav a')).toHaveAttribute('href', './ogp');
+});

@@ -219,7 +219,7 @@ export const stories: Story[] = [
     r: (p) => <mk-nav direction={p.direction} variant={when(p.variant === 'plain', 'plain')}>{['一覧', 'クイズ', 'ロードマップ', '設定'].map((t) => <a href="#" aria-current={when(t === p.current, 'page')}>{t}</a>)}</mk-nav>,
   },
   {
-    id: 'menubutton', name: 'Menu button', desc: 'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの右上の部品一覧もこれで開く。',
+    id: 'menubutton', name: 'Menu button', desc: 'メニューやドロワーを開く三本線のボタン。開いている間は使う側が expanded を付け、アイコンが × になる。このページの左上のメニューもこれで開く。',
     c: [['expanded', 'seg', ['off', 'on']], ['label', 'text', 'メニュー']],
     r: (p) => <mk-menu-button label={p.label} expanded={p.expanded === 'on'}></mk-menu-button>,
   },
