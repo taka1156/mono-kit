@@ -29,8 +29,13 @@ const SPLASH_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
 // Link card の作例用の画像。大きさで layout="auto" の判定が変わるので、幅と高さを持たせる
 const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
 const SQUARE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
-// Link card に OGP 取得 API（apps/backend の GET /api/ogp）の結果を流し込む例。部品は取得せず、
-// 取得と組み立ては使う側が行う。値は textContent と属性で入れ、HTML として解釈させない
+// Link card に OGP 取得 API（apps/backend の GET /api/ogp）を読ませる例。ogp-origin にサーバーの
+// オリジンだけを渡すと、部品が /api/ogp を足して読み、中身を入れる
+const OGP_ORIGIN_EXAMPLE = `<!-- ogp-origin は Worker を置いたサーバーのオリジン。読んでいる間は骨組み、読めなければ中に書いた URL のカード -->
+<mk-link-card href="https://example.com/article" layout="auto" ogp-origin="https://example.com">
+  https://example.com/article
+</mk-link-card>`;
+// 部品に読ませず、使う側で取得して組み立てる例。値は textContent と属性で入れ、HTML として解釈させない
 const OGP_API_EXAMPLE = `// GET /api/ogp?url=… は { title, description, image, url, cardType } を返す
 const API = 'https://example.com/api/ogp'; // Worker を置いたホスト
 
@@ -176,7 +181,7 @@ export const stories: Story[] = [
     r: (p) => <Meter {...p} />,
   },
   {
-    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。',
+    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。ogp-origin に mono-kit のサーバーのオリジンを渡すと、部品が /api/ogp から OGP を読んで中身を入れる（読んでいる間は骨組み、読めなければ中に書いた URL のカード）。',
     c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square', 'none']], ['card', 'seg', ['summary', 'summary_large_image']], ['count', 'seg', ['1', '2']], ['context', 'seg', ['plain', 'prose']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
     r: (p) => {
       const card = (title: string) => (
@@ -194,7 +199,10 @@ export const stories: Story[] = [
     },
     // 2 枚や本文の中のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
     wrap: (p, view) => (p.count === '2' || p.context === 'prose' ? <div class="demo-wide">{view}</div> : view),
-    extra: () => [{ title: 'OGP 取得 API の結果から組み立てる', text: OGP_API_EXAMPLE }],
+    extra: () => [
+      { title: 'ogp-origin で OGP 取得 API を読ませる', text: OGP_ORIGIN_EXAMPLE },
+      { title: 'OGP 取得 API の結果を使う側で組み立てる', text: OGP_API_EXAMPLE },
+    ],
   },
   {
     id: 'feed', name: 'Feed list', desc: '記事やお知らせのフィード一覧。項目が 1 つもないときだけ、slot="empty" の中身（mk-empty など）を出す。',
