@@ -10,7 +10,7 @@
     "build:catalog": "pnpm --filter @mono-kit/catalog build",
     "preview": "pnpm --filter @mono-kit/catalog preview",
     "typecheck": "pnpm -r typecheck",
-    "lint:css": "stylelint \"apps/catalog/src/**/*.html\" \"apps/worker/pages/**/*.html\" \"apps/catalog/src/app/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
+    "lint:css": "stylelint \"apps/catalog/src/**/*.html\" \"apps/worker/pages/**/*.html\" \"apps/worker/pages/**/*.css\" \"apps/catalog/src/app/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
     "test:visual": "pnpm --filter @mono-kit/catalog test:visual",
     "test:worker": "pnpm --filter @mono-kit/worker test",
     "dev:worker": "pnpm --filter @mono-kit/worker dev"

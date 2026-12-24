@@ -168,7 +168,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 `apps/worker/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/worker/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/worker/src/` の Hono アプリは `/api/*` だけに答えます。
 
-`/ogp` のサンプルページ（`apps/worker/pages/ogp.html`。カタログとは別のページで、パスは `scripts/build-site.mjs` で決めています）は、同じサイトの API を呼んで結果を `mk-link-card` で表示します。
+`/ogp` のサンプルページ（`apps/worker/pages/`。カタログとは別のページで、カタログと同じく `hono/jsx/dom` の JSX で書き、`scripts/build-site.mjs` が Vite でビルドしてパスも決めます。`.claude/skills/mono-kit-page` を参照）は、同じサイトの API を呼んで結果を `mk-link-card` で表示します。
 
 `GET /api/ogp?url=<URL>` はページを取得し、OGP・Twitter Card の値を `mk-link-card` に渡せる形の JSON で返します：`{ title, description, image, url, cardType, error }`（`image` と `url` は http(s) の絶対 URL か空）。部品は取得をしません。この結果から `mk-link-card` を組み立てる例はカタログの Link card にあります。
 

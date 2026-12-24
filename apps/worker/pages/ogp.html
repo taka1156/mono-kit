@@ -1,141 +1,15 @@
 <!DOCTYPE html>
-<!-- The OGP API sample page: fetches /api/ogp on the same site and shows each result with
-     mk-link-card. scripts/build-site.mjs copies it into dist-site/ (its path is set there). -->
+<!-- The OGP API sample page (separate from the catalog). The page is rendered in the browser by
+     ogp.tsx (hono/jsx/dom, as in the catalog); scripts/build-site.mjs builds it with Vite and sets its path. -->
 <html lang="ja" data-accent="cyan">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>OGP 取得 API のサンプル</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/cp/tokens.css" />
-    <script type="module" src="/cp/components.js"></script>
-    <style>
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--fg);
-        font-family: var(--font);
-      }
-      main {
-        width: min(100% - 2 * var(--space-5), 1024px);
-        margin: var(--space-6) auto;
-        display: grid;
-        gap: var(--space-5);
-      }
-      form {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: end;
-        gap: var(--space-3);
-      }
-      form mk-field {
-        flex: 1 1 320px;
-      }
-      #cards {
-        width: min(100%, var(--w, 1024px));
-        margin-inline: auto;
-        display: grid;
-        justify-items: center;
-        gap: var(--space-4);
-        padding: var(--space-4);
-        border: 1px dashed var(--line);
-        border-radius: var(--radius-md);
-      }
-      #cards > mk-link-card {
-        margin: 0;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <mk-heading variant="bar"><h1>OGP 取得 API のサンプル</h1></mk-heading>
-      <mk-text>
-        <code>/api/ogp?url=…</code> で取った OGP の値を mk-link-card で表示します。部品は取得をせず、取得とカードの組み立てはこのページの
-        script が行います。
-      </mk-text>
-      <form id="form">
-        <mk-field>
-          <label for="url">表示する URL</label>
-          <mk-input><input id="url" name="url" type="url" required placeholder="https://example.com/" /></mk-input>
-        </mk-field>
-        <mk-button id="add" variant="primary">カードを追加</mk-button>
-      </form>
-      <mk-tabs id="width" label="カードを並べる幅">
-        <mk-tab selected data-w="1024">PC（1024px）</mk-tab>
-        <mk-tab data-w="768">タブレット（768px）</mk-tab>
-        <mk-tab data-w="375">スマホ（375px）</mk-tab>
-      </mk-tabs>
-      <div id="cards"></div>
-    </main>
-    <script type="module">
-      const API = '/api/ogp';
-      // Sample targets: public pages with and without OGP tags.
-      const SAMPLES = ['https://example.com/', 'https://developer.mozilla.org/ja/', 'https://ja.wikipedia.org/'];
-      const cards = document.getElementById('cards');
-
-      const slotted = (tag, slot, text) => {
-        const el = document.createElement(tag);
-        el.slot = slot;
-        el.textContent = text;
-        return el;
-      };
-
-      // Values go in through textContent and properties only, never as HTML.
-      async function linkCard(href) {
-        const card = document.createElement('mk-link-card');
-        card.href = href;
-        card.layout = 'auto';
-        let res;
-        try {
-          res = await fetch(`${API}?url=${encodeURIComponent(href)}`);
-        } catch {
-          res = null;
-        }
-        if (!res?.ok) {
-          const body = res ? await res.json().catch(() => ({})) : {};
-          const note = document.createElement('mk-callout');
-          note.kind = 'warn';
-          note.append(slotted('span', 'title', '取得できませんでした'), `${href}（${body.message ?? body.error ?? res?.status ?? 'network error'}）`);
-          return note;
-        }
-        const ogp = await res.json();
-        card.href = ogp.url;
-        card.cardType = ogp.cardType;
-        if (ogp.image) {
-          const img = document.createElement('img');
-          img.slot = 'image';
-          img.src = ogp.image;
-          img.alt = '';
-          card.append(img);
-        }
-        card.append(ogp.title, slotted('span', 'description', ogp.description), slotted('span', 'url', new URL(ogp.url).hostname));
-        return card;
-      }
-
-      async function add(href) {
-        const loading = document.createElement('mk-loading');
-        loading.kind = 'skeleton';
-        cards.append(loading);
-        loading.replaceWith(await linkCard(href));
-      }
-
-      const input = document.getElementById('url');
-      const submit = () => {
-        if (!input.reportValidity()) return;
-        add(input.value);
-        input.value = '';
-      };
-      document.getElementById('form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        submit();
-      });
-      document.getElementById('add').addEventListener('click', submit);
-      document.getElementById('width').addEventListener('mk-change', (e) => {
-        cards.style.setProperty('--w', `${e.detail.tab.dataset.w}px`);
-      });
-
-      for (const href of SAMPLES) add(href);
-    </script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OGP 取得 API のサンプル</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<script type="module" src="./ogp.tsx"></script>
+</body>
 </html>
