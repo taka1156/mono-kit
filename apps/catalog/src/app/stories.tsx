@@ -140,16 +140,22 @@ export const stories: Story[] = [
     r: (p) => <Meter {...p} />,
   },
   {
-    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。',
-    c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square']], ['card', 'seg', ['summary', 'summary_large_image']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
-    r: (p) => (
-      <mk-link-card href="#" layout={p.layout} card-type={when(p.card !== 'summary', p.card)}>
-        {p.image === 'placeholder' ? <span slot="image">OGP</span> : <img slot="image" src={p.image === 'wide' ? WIDE_IMG : SQUARE_IMG} alt="" />}
-        {p.title}
-        <span slot="description">リンク先ページの説明文が入ります。長いときは 2 行で切ります。</span>
-        <span slot="url">{p.domain}</span>
-      </mk-link-card>
-    ),
+    id: 'linkcard', name: 'Link card', desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。',
+    c: [['layout', 'seg', ['row', 'vert', 'auto']], ['image', 'seg', ['placeholder', 'wide', 'square', 'none']], ['card', 'seg', ['summary', 'summary_large_image']], ['count', 'seg', ['1', '2']], ['title', 'text', 'サンプル記事のタイトル'], ['domain', 'text', 'example.com']],
+    r: (p) => {
+      const card = (title: string) => (
+        <mk-link-card href="#" layout={p.layout} card-type={when(p.card !== 'summary', p.card)}>
+          {p.image === 'placeholder' && <span slot="image">OGP</span>}
+          {(p.image === 'wide' || p.image === 'square') && <img slot="image" src={p.image === 'wide' ? WIDE_IMG : SQUARE_IMG} alt="" />}
+          {title}
+          <span slot="description">リンク先ページの説明文が入ります。長いときは 2 行で切ります。</span>
+          <span slot="url">{p.domain}</span>
+        </mk-link-card>
+      );
+      return p.count === '2' ? <>{card(p.title)}{card('2 つめのサンプル記事')}</> : card(p.title);
+    },
+    // 2 枚のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
+    wrap: (p, view) => (p.count === '2' ? <div class="demo-wide">{view}</div> : view),
   },
   {
     id: 'feed', name: 'Feed list', desc: '記事やお知らせのフィード一覧。項目が 1 つもないときだけ、slot="empty" の中身（mk-empty など）を出す。',

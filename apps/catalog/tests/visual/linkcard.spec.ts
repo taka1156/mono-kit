@@ -66,3 +66,35 @@ test('mk-link-card keeps the small card beside its thumbnail on a narrow screen'
   // A fixed row card still stacks below 600px, as before.
   expect(await direction(page, 'row')).toBe('column');
 });
+
+test('mk-link-card leaves the image box out when the image slot is empty', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.evaluate(() => {
+    document.body.innerHTML = `<mk-link-card id="c" href="#">Title<span slot="url">example.com</span></mk-link-card>`;
+  });
+  const imageShown = () =>
+    page.locator('#c').evaluate((el) => getComputedStyle(el.shadowRoot!.querySelector('[part="image"]')!).display !== 'none');
+  await expect.poll(imageShown).toBe(false);
+  await page.evaluate(() => document.querySelector('#c')!.insertAdjacentHTML('afterbegin', '<span slot="image">OGP</span>'));
+  await expect.poll(imageShown).toBe(true);
+  await page.evaluate(() => document.querySelector('#c [slot="image"]')!.remove());
+  await expect.poll(imageShown).toBe(false);
+});
+
+test('mk-link-card puts a gap between cards that follow each other, and takes mk-prose spacing', async ({ page }) => {
+  await page.waitForFunction(() => customElements.get('mk-prose') !== undefined);
+  await page.evaluate(() => {
+    const card = (id: string) => `<mk-link-card id="${id}" href="#">Title</mk-link-card>`;
+    document.body.innerHTML = `<div>${card('a')}${card('b')}</div><mk-prose><p id="p">Text</p>${card('c')}${card('d')}</mk-prose>`;
+  });
+  const gap = (upper: string, lower: string) =>
+    page.evaluate(
+      ([u, l]) => document.getElementById(l)!.getBoundingClientRect().top - document.getElementById(u)!.getBoundingClientRect().bottom,
+      [upper, lower],
+    );
+  const space = (name: string) =>
+    page.evaluate((n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)), name);
+  expect(await gap('a', 'b')).toBe(await space('--space-4'));
+  expect(await gap('p', 'c')).toBe(await space('--space-5'));
+  expect(await gap('c', 'd')).toBe(await space('--space-5'));
+});
