@@ -107,8 +107,10 @@ const proseStyles = css`
     font-size: var(--text-sm);
   }
   /* Shiki's <pre class="shiki"> sets its own background and color to --code-background and
-     --code-foreground, and each token's color to a --code-token-* variable. */
-  mk-prose > pre {
+     --code-foreground, and each token's color to a --code-token-* variable. A code block in a
+     <details> body looks the same. */
+  mk-prose > pre,
+  mk-prose > details > pre {
     padding: var(--space-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -117,10 +119,12 @@ const proseStyles = css`
     font: var(--text-sm) / 1.6 var(--mono);
     overflow-x: auto;
   }
-  mk-prose > pre > code {
+  mk-prose > pre > code,
+  mk-prose > details > pre > code {
     font: inherit;
   }
-  mk-prose > pre:focus-visible {
+  mk-prose > pre:focus-visible,
+  mk-prose > details > pre:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -170,13 +174,17 @@ const proseStyles = css`
     border-radius: var(--radius-md);
     background: var(--surface);
   }
+  /* A block, not a flex row: the title may hold inline code or links, which a flex row
+     would pull apart into separate items. The arrow sits at the right end on its own. */
   mk-prose > details > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 44px;
-    padding: 0 var(--space-4);
+    /* The row height and the arrow's box (8px plus its 2px border). */
+    --summary-h: 44px;
+    --arrow-w: 10px;
+    position: relative;
+    display: block;
+    min-height: var(--summary-h);
+    padding: calc((var(--summary-h) - 1lh) / 2) calc(var(--space-4) + var(--arrow-w) + var(--space-3))
+      calc((var(--summary-h) - 1lh) / 2) var(--space-4);
     font-weight: 700;
     list-style: none;
     cursor: pointer;
@@ -186,7 +194,9 @@ const proseStyles = css`
   }
   mk-prose > details > summary::after {
     content: '';
-    flex: 0 0 8px;
+    position: absolute;
+    top: calc(50% - var(--arrow-w) / 2);
+    right: var(--space-4);
     width: 8px;
     height: 8px;
     border-right: 2px solid var(--fg-2);
@@ -204,15 +214,16 @@ const proseStyles = css`
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
+  /* The body is inset with margins, so each element keeps its own padding: a list keeps
+     the room for its markers, a code block its inner space. */
   mk-prose > details > :not(summary) {
-    margin: 0;
-    padding: 0 var(--space-4);
+    margin: 0 var(--space-4);
   }
   mk-prose > details > :not(summary) + :not(summary) {
     margin-top: var(--space-3);
   }
   mk-prose > details > :not(summary):last-child {
-    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
   }
   @media (prefers-reduced-motion: reduce) {
     mk-prose > details > summary::after {
