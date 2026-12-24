@@ -1,9 +1,10 @@
 // The catalog page: theme and accent switching, the component list, the controls and the
-// preview. The static frame is in index.html; everything that changes is rendered here with
-// hono/jsx/dom. Each render builds the preview anew (as innerHTML did before), so a story's
+// preview. index.html holds only the head and this script; the frame and everything in it are
+// rendered here with hono/jsx/dom. Each render builds the preview anew (as innerHTML did before), so a story's
 // first render is the same as opening it from the URL.
 import { render } from 'hono/jsx/dom';
 import '../components/index.ts';
+import './catalog.css';
 import { codeSnippet, samples } from './markdown-samples.ts';
 import { children as markup } from './markup.ts';
 import { stories, type Props, type Story } from './stories.tsx';
@@ -14,6 +15,38 @@ const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
   ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
 ];
 const TOKENS = ['--accent', '--on-accent', '--bg', '--surface', '--fg', '--fg-2', '--line', '--chip', '--ok', '--warn', '--ng'];
+
+const Frame = () => (
+  <>
+    <div class="bar">
+      <h1>MonoKit</h1>
+      <div class="tools">
+        <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
+        <div class="swatches" id="sw" aria-label="アクセント色"></div>
+      </div>
+      <div class="end"><mk-menu-button id="menu" label="部品の一覧"></mk-menu-button></div>
+    </div>
+    <mk-dialog id="drawer" placement="end" size="sm" close-label="閉じる"><span slot="header">部品</span><mk-list id="list" label="部品"></mk-list></mk-dialog>
+    <div class="shell">
+      <main class="stage">
+        <header><h2 id="sname"></h2><p id="sdesc"></p></header>
+        <div class="canvas" id="canvas"></div>
+        <div class="code">
+          <div class="code-head"><h2 class="sub">マークアップ</h2><button class="copy" id="copy" type="button">コピー</button></div>
+          <pre id="code"></pre>
+        </div>
+        <div id="extra"></div>
+        <section>
+          <h2 class="sub tokens-head">今のトークン</h2>
+          <div class="tokens" id="tokens"></div>
+          <p class="note">部品はこの変数だけを参照します。色を固定したい側は <code>:root</code> か <code>data-accent</code> で値を置くだけです。ページの内容はサンプルです。</p>
+        </section>
+      </main>
+      <aside class="panel" aria-label="操作"><h2>操作</h2><div id="ctls"></div></aside>
+    </div>
+  </>
+);
+render(<Frame />, document.body);
 
 const root = document.documentElement;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;

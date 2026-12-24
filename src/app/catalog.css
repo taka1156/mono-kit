@@ -1,0 +1,58 @@
+/* The catalog page's own frame: the bar, the stage, the controls panel and the isolate mode for
+   the snapshot tests. Imported by main.tsx. */
+/* stylelint-disable */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}
+/* 部品が中で使うネイティブの入力欄は部品側で整えるので、ここではカタログの枠の入力欄だけにかける */
+button,.ctl select,.ctl input{font:inherit;color:inherit}
+:focus-visible:not(#canvas :is(input,select,textarea)){outline:2px solid var(--accent);outline-offset:2px}
+
+/* ===== カタログの枠 ===== */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
+ padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar h1{margin:0 auto 0 0;font:700 1.05rem var(--mono);letter-spacing:.06em;color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;
+ background:linear-gradient(135deg,var(--d) 50%,var(--l) 50%)}
+.sw[aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 280px;min-height:calc(100vh - 56px)}
+.panel h2{font:700 .72rem var(--mono);color:var(--fg-2);margin:12px 8px 6px;letter-spacing:.04em}
+.stage{padding:24px clamp(16px,3vw,40px)}
+.stage>header h2{margin:0;font-size:1.6rem;line-height:1.15}
+.stage>header p{margin:4px 0 16px;color:var(--fg-2)}
+.canvas{background:var(--bg);border:1px dashed var(--line);border-radius:var(--radius);padding:32px;min-height:220px;
+ display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;
+ background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
+.canvas>*{flex:0 1 auto}
+.canvas.wide>*{flex:1 1 100%}
+/* 横に出す部品の置き場所を空ける */
+.canvas.roomy{justify-content:center;align-items:center;min-height:440px}
+.panel{border-left:1px solid var(--line);padding:12px 16px;background:var(--surface)}
+.ctl{display:grid;gap:4px;margin:0 0 14px}
+.ctl label{font-size:.8rem;color:var(--fg-2)}
+.ctl select,.ctl input[type=text],.ctl input[type=number]{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.ctl .seg{display:flex;flex-wrap:wrap;gap:4px}
+.ctl .seg button{flex:1 1 auto;min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;padding:4px 8px;font-size:.85rem}
+.ctl .seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.code{margin-top:18px}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{margin:0;font-size:.95rem}.sub.tokens-head{margin:24px 0 0}
+.code pre{background:var(--chip);border-radius:8px;padding:12px;font-size:.8rem;line-height:1.5;margin:6px 0 0;white-space:pre}
+.copy{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:.8rem}
+.tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:24px}
+.tk{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);font-size:.75rem}
+.tk i{display:block;height:36px;background:var(--c)}
+.tk span{display:block;padding:6px 8px;font-family:var(--mono)}
+.note{font-size:.8rem;color:var(--fg-2);margin-top:16px}
+@media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;border-top:1px solid var(--line)}}
+/* 狭い幅では、ロゴと部品一覧のボタンを 1 行目の両端に置き、モードと色を 2 行目に回す */
+@media(max-width:760px){.bar .end{order:1}.bar .tools{order:2;flex-basis:100%}}
+@media(max-width:600px){.canvas{padding:16px}}
+/* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
+[data-isolate] body>.bar,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
+[data-isolate] .shell{display:block;min-height:0}
+[data-isolate] .stage{padding:16px}
+
+/* stylelint-enable */
