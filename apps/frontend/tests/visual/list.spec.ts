@@ -80,7 +80,8 @@ test('the side panel sits on the left below the header, the page stays usable an
   await expect(page.locator('#nav mk-nav a')).toHaveAttribute('href', './ogp');
   await expect(page.locator('#nav button')).toHaveCount(0);
   // Not modal: the header and the page can still be used while it is open.
-  await page.locator('#mode mk-tab[data-m="dark"]').click();
+  await page.locator('#mode-now').click();
+  await page.locator('#mode mk-menu-item[value="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(nav).toBeVisible();
   // The menu button (now an X) closes it.

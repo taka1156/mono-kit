@@ -14,9 +14,10 @@ async function load(page: Page) {
   });
 }
 
-const trigger = (page: Page) => page.locator('mk-dropdown mk-button button');
-const pop = (page: Page) => page.locator('mk-dropdown .pop');
-const item = (page: Page, value: string) => page.locator(`mk-menu-item[value=${value}] button`);
+// Only the preview's dropdown: the catalog's header has its own (display mode and accent).
+const trigger = (page: Page) => page.locator('#canvas mk-dropdown mk-button button');
+const pop = (page: Page) => page.locator('#canvas mk-dropdown .pop');
+const item = (page: Page, value: string) => page.locator(`#canvas mk-menu-item[value=${value}] button`);
 const picks = (page: Page) => page.evaluate(() => (window as unknown as { picks: string[] }).picks);
 
 test('mk-dropdown opens with ArrowDown on the first item and moves past disabled items', async ({ page }) => {

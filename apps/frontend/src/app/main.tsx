@@ -187,7 +187,7 @@ const { applyTheme } = setupShell(st, {
   },
 });
 // Theme toggle の作例は今の表示モードを映すので、モードが変わったら描き直す
-$('mode').addEventListener('mk-change', () => {
+$('mode').addEventListener('mk-select', () => {
   if (st.story === 'toggle') renderStage();
 });
 $('canvas').addEventListener('click', (e) => {

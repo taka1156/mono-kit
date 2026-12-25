@@ -1,20 +1,31 @@
 // The site's header and side panel, shared by the catalog (main.tsx) and the OGP API sample page
-// (ogp/ogp.tsx): the menu button, the display-mode tabs and the accent swatches in the header, and
+// (ogp/ogp.tsx): the menu button, the logo, the accent swatches and, at the right end, the
+// display-mode dropdown (its button shows the current mode's icon) in the header, and
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
 // are kept in localStorage ('catalog'), so both pages show the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
+import type { Child } from 'hono/jsx';
 import { render } from 'hono/jsx/dom';
 import { stories, type Props } from './stories.tsx';
 import './shell.css';
 
 export type Theme = '' | 'light' | 'dark';
+// Light and dark are the sun and the moon of mk-theme-toggle; auto (follow the OS) is a monitor.
+const MODES: [id: Theme, name: string, icon: Child][] = [
+  ['', '自動', <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>],
+  ['light', 'ライト', <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>],
+  ['dark', 'ダーク', <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />],
+];
+const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
+  <svg slot={slot} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">{d}</svg>
+);
 export const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
   ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
   ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
 ];
 // view: 'tokens' shows the token list (from the トークン group) in place of a component.
 export type State = { story: string; view?: 'tokens'; mode: Theme; accent: string; props: Record<string, Props> };
-type MkEl = HTMLElement & { selected?: boolean; expanded?: boolean };
+type MkEl = HTMLElement & { expanded?: boolean };
 
 export function loadState(): State {
   const st: State = { story: 'button', mode: '', accent: 'cyan', props: {} };
@@ -34,8 +45,11 @@ export const Bar = () => (
     <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
     <h1>MonoKit</h1>
     <div class="tools">
-      <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
       <div class="swatches" id="sw" aria-label="アクセント色"></div>
+      <mk-dropdown id="mode">
+        <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
+        {MODES.map(([id, name, icon]) => <mk-menu-item value={id}><Icon d={icon} />{name}</mk-menu-item>)}
+      </mk-dropdown>
     </div>
   </div>
 );
@@ -74,7 +88,10 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     if (st.mode) root.dataset.theme = st.mode;
     else delete root.dataset.theme;
     root.dataset.accent = st.accent;
-    $('mode').querySelectorAll<MkEl>('mk-tab').forEach((b) => (b.selected = b.dataset.m === st.mode));
+    // The mode button shows the current mode's icon only; its accessible name says the mode.
+    const mode = MODES.find((m) => m[0] === st.mode) ?? MODES[0];
+    render(<Icon slot="icon" d={mode[2]} />, $('mode-now'));
+    $('mode-now').setAttribute('label', `表示モード：${mode[1]}`);
     $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
     onTheme?.();
   }
@@ -127,8 +144,8 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   };
   $('list').addEventListener('mk-change', (e) => pick({ story: (e as CustomEvent).detail.value }));
   $('tlist').addEventListener('mk-change', () => pick({ view: 'tokens' }));
-  $('mode').addEventListener('mk-change', (e) => {
-    st.mode = (e as CustomEvent).detail.tab.dataset.m;
+  $('mode').addEventListener('mk-select', (e) => {
+    st.mode = (e as CustomEvent).detail.value as Theme;
     saveState(st);
     applyTheme();
   });
