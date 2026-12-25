@@ -7,32 +7,16 @@ import 'mono-kit';
 import './catalog.css';
 import { codeSnippet, samples } from './markdown-samples.ts';
 import { children as markup } from './markup.ts';
+import { ACCENTS, Bar, Nav, loadState, saveState, setupShell, type Theme } from './shell.tsx';
 import { stories, type Props, type Story } from './stories.tsx';
+import { TokenList } from '../tokens/token-list.tsx';
 
-type Theme = '' | 'light' | 'dark';
-const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
-  ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
-  ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
-];
 const TOKENS = ['--accent', '--on-accent', '--bg', '--surface', '--fg', '--fg-2', '--line', '--chip', '--ok', '--warn', '--ng'];
 
 const Frame = () => (
   <>
-    <div class="bar">
-      <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
-      <h1>MonoKit</h1>
-      <div class="tools">
-        <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
-        <div class="swatches" id="sw" aria-label="アクセント色"></div>
-      </div>
-    </div>
-    <aside class="nav" id="nav" aria-label="メニュー" hidden>
-      <mk-accordion>
-        <details open><summary>部品</summary><mk-list id="list" label="部品"></mk-list></details>
-      </mk-accordion>
-      <h2 class="sub nav-h">その他</h2>
-      <mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav>
-    </aside>
+    <Bar />
+    <Nav />
     <div class="shell">
       <main class="stage">
         <header><h2 id="sname"></h2><p id="sdesc"></p></header>
@@ -42,6 +26,7 @@ const Frame = () => (
           <pre id="code"></pre>
         </div>
         <div id="extra"></div>
+        <div id="tokenview"></div>
         <section>
           <h2 class="sub tokens-head">今のトークン</h2>
           <div class="tokens" id="tokens"></div>
@@ -53,26 +38,19 @@ const Frame = () => (
   </>
 );
 render(<Frame />, document.body);
-// サイドパネルはヘッダー（.bar）の下に出す（catalog.css の .nav）。その高さを --bar-h に入れておく
-{
-  const bar = document.querySelector<HTMLElement>('body > .bar')!;
-  new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`)).observe(bar);
-}
 
 const root = document.documentElement;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-type MkEl = HTMLElement & { selected?: boolean; expanded?: boolean; indeterminate?: boolean; show(): void; close(): void; open?: boolean };
+type MkEl = HTMLElement & { selected?: boolean; indeterminate?: boolean; show(): void; close(): void; open?: boolean };
 
-let st: { story: string; mode: Theme; accent: string; props: Record<string, Props> } = { story: 'button', mode: '', accent: 'cyan', props: {} };
-try {
-  Object.assign(st, JSON.parse(localStorage.getItem('catalog') || '{}'));
-} catch {}
+const st = loadState();
 // URL の指定は localStorage より優先する（読み込み時は保存しない）
 const q = new URLSearchParams(location.search);
 {
   const s = stories.find((x) => x.id === q.get('component'));
   if (s) {
     st.story = s.id;
+    delete st.view;
     const p: Props = {};
     s.c.forEach(([k, t, o]) => {
       if (!q.has(k)) return;
@@ -84,27 +62,13 @@ const q = new URLSearchParams(location.search);
 }
 if (['auto', 'light', 'dark'].includes(q.get('theme') ?? '')) st.mode = q.get('theme') === 'auto' ? '' : (q.get('theme') as Theme);
 if (ACCENTS.some((a) => a[0] === q.get('accent'))) st.accent = q.get('accent')!;
-// A preset kept from an older version of the catalog may be gone: fall back to the default.
-if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = 'cyan';
 if (q.get('isolate') === '1') root.dataset.isolate = '';
 
-const save = () => {
-  try {
-    localStorage.setItem('catalog', JSON.stringify(st));
-  } catch {}
-};
+const save = () => saveState(st);
 const isDark = () => st.mode === 'dark' || (!st.mode && matchMedia('(prefers-color-scheme: dark)').matches);
 const defaults = (s: Story): Props => Object.fromEntries(s.c.map(([k, t, o]) => [k, t === 'seg' ? o[0] : o]));
 const story = () => stories.find((s) => s.id === st.story) || stories[0];
 const props = (): Props => ({ ...defaults(story()), ...st.props[story().id] });
-
-const Swatches = () => (
-  <>
-    {ACCENTS.map(([id, name, dark, light]) => (
-      <button class="sw" type="button" data-a={id} style={`--d:${dark};--l:${light}`} title={name} aria-label={name} onClick={() => setAccent(id)}></button>
-    ))}
-  </>
-);
 
 const Tokens = () => (
   <>
@@ -174,18 +138,24 @@ async function fillAsync(canvas: HTMLElement) {
   $('code').textContent = markup(canvas).replace(/></g, '>\n<');
 }
 
-function applyTheme() {
-  if (st.mode) root.dataset.theme = st.mode;
-  else delete root.dataset.theme;
-  root.dataset.accent = st.accent;
-  $('mode').querySelectorAll<MkEl>('mk-tab').forEach((b) => (b.selected = b.dataset.m === st.mode));
-  $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
-  render(<Tokens />, $('tokens'));
-}
 function renderCtls() {
   render(<Controls s={story()} p={props()} />, $('ctls'));
 }
+function renderTokens() {
+  $('sname').textContent = 'トークン一覧';
+  $('sdesc').textContent = '部品が参照する tokens.css の変数と、その値と見本。値はファイルに書かれたままで、見本は今の表示モードとアクセントで描く。';
+  render(<TokenList />, $('tokenview'));
+}
 function renderStage() {
+  const tokens = st.view === 'tokens';
+  root.toggleAttribute('data-view-tokens', tokens);
+  $('tlist').querySelectorAll<MkEl>('mk-list-item').forEach((i) => (i.selected = tokens));
+  if (tokens) {
+    $('list').querySelectorAll<MkEl>('mk-list-item').forEach((i) => (i.selected = false));
+    renderTokens();
+    return;
+  }
+  render(<></>, $('tokenview'));
   const s = story(), p = props(), view = () => s.r(p, { dark: isDark() });
   $('sname').textContent = s.name;
   $('sdesc').textContent = s.desc;
@@ -201,11 +171,6 @@ function renderStage() {
   void fillAsync($('canvas'));
   $('list').querySelectorAll<MkEl>('mk-list-item').forEach((i) => (i.selected = i.getAttribute('value') === s.id));
 }
-function setAccent(id: string) {
-  st.accent = id;
-  save();
-  applyTheme();
-}
 function setProp(k: string, v: string) {
   const id = story().id;
   st.props[id] = { ...st.props[id], [k]: v };
@@ -213,36 +178,16 @@ function setProp(k: string, v: string) {
   renderStage();
 }
 
-render(<Swatches />, $('sw'));
-render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
-// メニュー：左上の Menu button で左のサイドパネル（部品とその他）を開け閉めする。モーダルではないので、
-// 開いている間もヘッダーとページは操作できる。部品を List で選ぶか、パネルの中かメニューボタンで Esc を押すと閉じる
-const setNav = (open: boolean) => {
-  $('nav').hidden = !open;
-  root.toggleAttribute('data-nav-open', open);
-  $<MkEl>('menu').expanded = open;
-  if (open) requestAnimationFrame(() => $('list').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
-};
-$('menu').addEventListener('click', () => setNav(Boolean($('nav').hidden)));
-// Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || $('nav').hidden) return;
-  const path = e.composedPath();
-  if (!path.includes($('nav')) && !path.includes($('menu'))) return;
-  setNav(false);
-  $('menu').focus();
+// 表示モード・アクセント・サイドパネルは shell.tsx。パネルで選んだものをステージに出す
+const { applyTheme } = setupShell(st, {
+  onTheme: () => render(<Tokens />, $('tokens')),
+  onPick: () => {
+    renderCtls();
+    renderStage();
+  },
 });
-$('list').addEventListener('mk-change', (e) => {
-  st.story = (e as CustomEvent).detail.value;
-  save();
-  renderCtls();
-  renderStage();
-  setNav(false);
-});
-$('mode').addEventListener('mk-change', (e) => {
-  st.mode = (e as CustomEvent).detail.tab.dataset.m;
-  save();
-  applyTheme();
+// Theme toggle の作例は今の表示モードを映すので、モードが変わったら描き直す
+$('mode').addEventListener('mk-change', () => {
   if (st.story === 'toggle') renderStage();
 });
 $('canvas').addEventListener('click', (e) => {
@@ -277,6 +222,5 @@ $('copy').addEventListener('click', async () => {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (st.story === 'toggle') renderStage();
 });
-applyTheme();
 renderCtls();
 renderStage();

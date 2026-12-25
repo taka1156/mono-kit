@@ -1,0 +1,21 @@
+/* The header (.bar) and the side panel (.nav) shared by the catalog and the OGP API sample page.
+   Imported by shell.tsx. */
+/* The scale rule is for the components. The header keeps a few sizes off the token scale (such as
+   10px); values that sit on the scale use the tokens. The color rules apply. */
+/* stylelint-disable declaration-property-value-disallowed-list */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px var(--space-5);align-items:center;justify-content:space-between;
+ padding:10px var(--space-5);background:var(--surface);border-bottom:1px solid var(--line)}
+.bar h1{margin:0 auto 0 0;font:700 1.05rem var(--mono);letter-spacing:.06em;color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;
+ background:linear-gradient(135deg,var(--d) 50%,var(--l) 50%)}
+.sw[aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+/* 狭い幅では、ロゴと部品一覧のボタンを 1 行目の両端に置き、モードと色を 2 行目に回す */
+@media(max-width:760px){.bar .tools{order:2;flex-basis:100%}}
+/* サイドパネル（メニュー）：ヘッダー（.bar）の下に左から出す。モーダルではなく、開いている間もページは操作できる。
+   --bar-h は shell.tsx が .bar の高さを入れる。広い画面ではページを右へ押し（各ページの CSS）、狭い画面ではページの上に重ねる */
+.nav{position:fixed;top:var(--bar-h);bottom:0;left:0;z-index:4;width:var(--nav-w);overflow:auto;
+ padding:var(--space-3);background:var(--surface);border-right:1px solid var(--line)}
+:root{--nav-w:min(100%,300px)}
+.nav-h{margin:var(--space-5) var(--space-3) var(--space-2);font:700 var(--text-xs) var(--mono);color:var(--fg-2);letter-spacing:.04em}

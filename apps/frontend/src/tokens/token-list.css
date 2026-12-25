@@ -1,0 +1,47 @@
+/* The token list's own layout: the samples' boxes. Components are styled by themselves. */
+.tl {
+  display: grid;
+  gap: var(--space-6);
+}
+.tl section {
+  display: grid;
+  gap: var(--space-3);
+}
+.tl mk-table > table {
+  width: 100%;
+}
+.tl code {
+  font-family: var(--mono);
+  overflow-wrap: normal;
+}
+/* A token name stays on one line. A long value (light-dark(…)) wraps only after a comma or a
+   parenthesis (Value puts <wbr> there), so a short one such as .75rem never splits. */
+.tl td:first-child code {
+  white-space: nowrap;
+}
+.tl-swatch {
+  display: inline-block;
+  width: 48px;
+  height: 24px;
+  vertical-align: middle;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.tl-space {
+  display: inline-block;
+  height: 16px;
+  vertical-align: middle;
+  background: var(--accent);
+}
+.tl-radius {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  vertical-align: middle;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+.tl-presets {
+  display: inline-flex;
+  gap: var(--space-2);
+}

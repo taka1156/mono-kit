@@ -1,10 +1,11 @@
 // The OGP API sample page: fetches /api/ogp on the same site and shows each result with
 // mk-link-card. The frame is rendered once with hono/jsx/dom (as in the catalog); the card list
 // is rendered again whenever a result arrives. JSX escapes text and sets attributes, so nothing
-// from a fetched page is read as HTML.
+// from a fetched page is read as HTML. The header and the side panel are the catalog's (app/shell.tsx).
 import { render } from 'hono/jsx/dom';
 import 'mono-kit';
 import 'mono-kit/tokens.css';
+import { Bar, Nav, loadState, setupShell } from '../app/shell.tsx';
 import './ogp.css';
 
 const API = '/api/ogp';
@@ -59,27 +60,32 @@ const Card = ({ item }: { item: Item }) => {
 };
 
 const Frame = () => (
-  <main>
-    <mk-heading variant="bar"><h1>OGP 取得 API のサンプル</h1></mk-heading>
-    <mk-text>
-      <code>{API}?url=…</code> で取った OGP の値を mk-link-card で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
-    </mk-text>
-    <form id="form">
-      <mk-field>
-        <label for="url">表示する URL</label>
-        <mk-input><input id="url" name="url" type="url" required placeholder="https://example.com/" /></mk-input>
-      </mk-field>
-      <mk-button id="add" variant="primary">カードを追加</mk-button>
-    </form>
-    <div class="tabs">
-      <mk-tabs id="width" label="カードを並べる幅">
-        {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
-      </mk-tabs>
-    </div>
-    <div id="cards"></div>
-  </main>
+  <>
+    <Bar />
+    <Nav />
+    <main>
+      <mk-heading variant="bar"><h1>OGP 取得 API のサンプル</h1></mk-heading>
+      <mk-text>
+        <code>{API}?url=…</code> で取った OGP の値を mk-link-card で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
+      </mk-text>
+      <form id="form">
+        <mk-field>
+          <label for="url">表示する URL</label>
+          <mk-input><input id="url" name="url" type="url" required placeholder="https://example.com/" /></mk-input>
+        </mk-field>
+        <mk-button id="add" variant="primary">カードを追加</mk-button>
+      </form>
+      <div class="tabs">
+        <mk-tabs id="width" label="カードを並べる幅">
+          {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
+        </mk-tabs>
+      </div>
+      <div id="cards"></div>
+    </main>
+  </>
 );
 render(<Frame />, document.body);
+setupShell(loadState());
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const cards = $('cards');
