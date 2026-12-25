@@ -21,6 +21,7 @@ description: How a page of this repository's site is written and built (hono/jsx
 - Import the components and tokens from the workspace package: `import 'mono-kit'` and `import 'mono-kit/tokens.css'`. Vite bundles them into the page.
 - Page layout CSS lives in a `.css` file next to the TSX module and only places components (grid, gaps, widths). It uses tokens only, follows the component rules for literals (`mono-kit-component` skill), and is covered by `pnpm lint:css` (add the folder's glob there).
 - The page sets `lang` and `data-accent` on `html` and gives `body` the `--bg` / `--fg` / `--font` tokens.
+- Every page shows the site's header and side panel: render `<Bar />` and `<Nav />` from `apps/frontend/src/app/shell.tsx` before the page's own content and call `setupShell(loadState())` after the render (the catalog passes `onPick` to show the picked item itself). The display mode and the accent are shared by all pages through localStorage.
 
 ## Behavior
 - Render the frame once. Wire component events (`mk-change`, `mk-close`, ...) with `addEventListener`, as the catalog does. Re-render a region with `render(...)` on its container when its data changes.

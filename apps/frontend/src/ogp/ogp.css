@@ -43,3 +43,10 @@ form mk-field {
 #cards > mk-link-card {
   margin: 0;
 }
+/* While the side panel (app/shell.css) is open, wide screens push the page right of it. */
+@media (min-width: 761px) {
+  [data-nav-open] main {
+    width: min(100% - var(--nav-w) - 2 * var(--space-5), 1024px);
+    margin-left: calc(var(--nav-w) + var(--space-5));
+  }
+}
