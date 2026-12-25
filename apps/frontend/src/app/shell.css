@@ -6,9 +6,9 @@
 .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px var(--space-5);align-items:center;
  padding:10px var(--space-5);background:var(--surface);border-bottom:1px solid var(--line)}
 .bar h1{margin:0;font:700 1.05rem var(--mono);letter-spacing:.06em;color:var(--accent)}
-/* 左からメニューボタン・ロゴ・アクセント 7 色と続け、表示モードのボタンだけ右端に寄せる */
+/* 左にメニューボタンとロゴ、右にアクセント 7 色と表示モードのボタン（右端） */
 .tools{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
-.swatches{display:flex;gap:6px;margin-right:auto}
+.swatches{display:flex;gap:6px;margin-left:auto}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;
  background:linear-gradient(135deg,var(--d) 50%,var(--l) 50%)}
 .sw[aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
