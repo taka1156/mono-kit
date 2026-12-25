@@ -74,8 +74,8 @@ test('the side panel sits on the left below the header, the page stays usable an
   const box = await nav.boundingBox();
   expect(box!.x).toBe(0);
   expect(box!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
-  // 部品 is in an accordion, その他 holds the link to the OGP sample page; no close button inside.
-  await expect(page.locator('#nav mk-accordion details[open] > summary')).toHaveText('部品');
+  // トークン and 部品 are in an accordion, その他 holds the link to the OGP sample page; no close button inside.
+  await expect(page.locator('#nav mk-accordion details[open] > summary')).toHaveText(['トークン', '部品']);
   await expect(page.locator('#nav .nav-h')).toHaveText('その他');
   await expect(page.locator('#nav mk-nav a')).toHaveAttribute('href', './ogp');
   await expect(page.locator('#nav button')).toHaveCount(0);
