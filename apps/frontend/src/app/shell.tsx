@@ -1,15 +1,24 @@
 // The site's header and side panel, shared by the catalog (main.tsx) and the OGP API sample page
-// (ogp/ogp.tsx): the menu button and the display-mode and accent dropdowns (each showing the current
-// choice) in the header, and
+// (ogp/ogp.tsx): the menu button, the display-mode dropdown (its button shows the current mode's icon)
+// and the accent swatches in the header, and
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
 // are kept in localStorage ('catalog'), so both pages show the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
+import type { Child } from 'hono/jsx';
 import { render } from 'hono/jsx/dom';
 import { stories, type Props } from './stories.tsx';
 import './shell.css';
 
 export type Theme = '' | 'light' | 'dark';
-const MODES: [id: Theme, name: string][] = [['', '自動'], ['light', 'ライト'], ['dark', 'ダーク']];
+// Light and dark are the sun and the moon of mk-theme-toggle; auto is a circle with its left half filled.
+const MODES: [id: Theme, name: string, icon: Child][] = [
+  ['', '自動', <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" /></>],
+  ['light', 'ライト', <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>],
+  ['dark', 'ダーク', <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />],
+];
+const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
+  <svg slot={slot} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">{d}</svg>
+);
 export const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
   ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
   ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
@@ -38,14 +47,9 @@ export const Bar = () => (
     <div class="tools">
       <mk-dropdown id="mode">
         <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
-        {MODES.map(([id, name]) => <mk-menu-item value={id}>{name}</mk-menu-item>)}
+        {MODES.map(([id, name, icon]) => <mk-menu-item value={id}><Icon d={icon} />{name}</mk-menu-item>)}
       </mk-dropdown>
-      <mk-dropdown id="sw">
-        <mk-button slot="trigger" variant="secondary" size="sm" id="sw-now"></mk-button>
-        {ACCENTS.map(([id, name, dark, light]) => (
-          <mk-menu-item value={id}><i class="sw" style={`--d:${dark};--l:${light}`}></i>{name}</mk-menu-item>
-        ))}
-      </mk-dropdown>
+      <div class="swatches" id="sw" aria-label="アクセント色"></div>
     </div>
   </div>
 );
@@ -84,13 +88,11 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     if (st.mode) root.dataset.theme = st.mode;
     else delete root.dataset.theme;
     root.dataset.accent = st.accent;
-    // The triggers show the current choice; their accessible names say what they switch.
+    // The mode button shows the current mode's icon only; its accessible name says the mode.
     const mode = MODES.find((m) => m[0] === st.mode) ?? MODES[0];
-    const accent = ACCENTS.find((a) => a[0] === st.accent)!;
-    render(<>{mode[1]}</>, $('mode-now'));
+    render(<Icon slot="icon" d={mode[2]} />, $('mode-now'));
     $('mode-now').setAttribute('label', `表示モード：${mode[1]}`);
-    render(<><i class="sw" style={`--d:${accent[2]};--l:${accent[3]}`}></i>{accent[1]}</>, $('sw-now'));
-    $('sw-now').setAttribute('label', `アクセント色：${accent[1]}`);
+    $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
     onTheme?.();
   }
   function setAccent(id: string) {
@@ -99,6 +101,14 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     applyTheme();
   }
 
+  render(
+    <>
+      {ACCENTS.map(([id, name, dark, light]) => (
+        <button class="sw" type="button" data-a={id} style={`--d:${dark};--l:${light}`} title={name} aria-label={name} onClick={() => setAccent(id)}></button>
+      ))}
+    </>,
+    $('sw'),
+  );
   render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
 
   // メニュー：左上の Menu button で左のサイドパネル（トークン・部品・その他）を開け閉めする。モーダルではないので、
@@ -139,7 +149,6 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     saveState(st);
     applyTheme();
   });
-  $('sw').addEventListener('mk-select', (e) => setAccent((e as CustomEvent).detail.value));
   applyTheme();
   return { applyTheme };
 }
