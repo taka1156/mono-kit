@@ -59,9 +59,8 @@ export const Nav = () => (
     <mk-accordion>
       <details open><summary>トークン</summary><mk-list id="tlist" label="トークン"><mk-list-item value="tokens">トークン一覧</mk-list-item></mk-list></details>
       <details open><summary>部品</summary><mk-list id="list" label="部品"></mk-list></details>
+      <details open><summary>その他</summary><mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav></details>
     </mk-accordion>
-    <h2 class="sub nav-h">その他</h2>
-    <mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav>
   </aside>
 );
 
