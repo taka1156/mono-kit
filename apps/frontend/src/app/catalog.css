@@ -73,4 +73,5 @@ button,.ctl select,.ctl input{font:inherit;color:inherit}
 .demo-wide{width:100%}
 .demo-narrow{width:min(100%,420px)}
 .demo-splash-close{position:fixed;z-index:1001;inset:auto 0 24px;display:flex;justify-content:center}
+#demo-splash:not([open])~.demo-splash-close{display:none}
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--space-5);width:100%}
