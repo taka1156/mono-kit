@@ -1,5 +1,6 @@
 // The site's header and side panel, shared by the catalog (main.tsx) and the OGP API sample page
-// (ogp/ogp.tsx): the menu button, the display-mode tabs and the accent swatches in the header, and
+// (ogp/ogp.tsx): the menu button and the display-mode and accent dropdowns (each showing the current
+// choice) in the header, and
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
 // are kept in localStorage ('catalog'), so both pages show the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
@@ -8,13 +9,14 @@ import { stories, type Props } from './stories.tsx';
 import './shell.css';
 
 export type Theme = '' | 'light' | 'dark';
+const MODES: [id: Theme, name: string][] = [['', '自動'], ['light', 'ライト'], ['dark', 'ダーク']];
 export const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
   ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
   ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
 ];
 // view: 'tokens' shows the token list (from the トークン group) in place of a component.
 export type State = { story: string; view?: 'tokens'; mode: Theme; accent: string; props: Record<string, Props> };
-type MkEl = HTMLElement & { selected?: boolean; expanded?: boolean };
+type MkEl = HTMLElement & { expanded?: boolean };
 
 export function loadState(): State {
   const st: State = { story: 'button', mode: '', accent: 'cyan', props: {} };
@@ -34,8 +36,16 @@ export const Bar = () => (
     <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
     <h1>MonoKit</h1>
     <div class="tools">
-      <mk-tabs label="表示モード" id="mode"><mk-tab data-m="">自動</mk-tab><mk-tab data-m="light">ライト</mk-tab><mk-tab data-m="dark">ダーク</mk-tab></mk-tabs>
-      <div class="swatches" id="sw" aria-label="アクセント色"></div>
+      <mk-dropdown id="mode">
+        <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
+        {MODES.map(([id, name]) => <mk-menu-item value={id}>{name}</mk-menu-item>)}
+      </mk-dropdown>
+      <mk-dropdown id="sw">
+        <mk-button slot="trigger" variant="secondary" size="sm" id="sw-now"></mk-button>
+        {ACCENTS.map(([id, name, dark, light]) => (
+          <mk-menu-item value={id}><i class="sw" style={`--d:${dark};--l:${light}`}></i>{name}</mk-menu-item>
+        ))}
+      </mk-dropdown>
     </div>
   </div>
 );
@@ -74,8 +84,13 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     if (st.mode) root.dataset.theme = st.mode;
     else delete root.dataset.theme;
     root.dataset.accent = st.accent;
-    $('mode').querySelectorAll<MkEl>('mk-tab').forEach((b) => (b.selected = b.dataset.m === st.mode));
-    $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
+    // The triggers show the current choice; their accessible names say what they switch.
+    const mode = MODES.find((m) => m[0] === st.mode) ?? MODES[0];
+    const accent = ACCENTS.find((a) => a[0] === st.accent)!;
+    render(<>{mode[1]}</>, $('mode-now'));
+    $('mode-now').setAttribute('label', `表示モード：${mode[1]}`);
+    render(<><i class="sw" style={`--d:${accent[2]};--l:${accent[3]}`}></i>{accent[1]}</>, $('sw-now'));
+    $('sw-now').setAttribute('label', `アクセント色：${accent[1]}`);
     onTheme?.();
   }
   function setAccent(id: string) {
@@ -84,14 +99,6 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     applyTheme();
   }
 
-  render(
-    <>
-      {ACCENTS.map(([id, name, dark, light]) => (
-        <button class="sw" type="button" data-a={id} style={`--d:${dark};--l:${light}`} title={name} aria-label={name} onClick={() => setAccent(id)}></button>
-      ))}
-    </>,
-    $('sw'),
-  );
   render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
 
   // メニュー：左上の Menu button で左のサイドパネル（トークン・部品・その他）を開け閉めする。モーダルではないので、
@@ -127,11 +134,12 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   };
   $('list').addEventListener('mk-change', (e) => pick({ story: (e as CustomEvent).detail.value }));
   $('tlist').addEventListener('mk-change', () => pick({ view: 'tokens' }));
-  $('mode').addEventListener('mk-change', (e) => {
-    st.mode = (e as CustomEvent).detail.tab.dataset.m;
+  $('mode').addEventListener('mk-select', (e) => {
+    st.mode = (e as CustomEvent).detail.value as Theme;
     saveState(st);
     applyTheme();
   });
+  $('sw').addEventListener('mk-select', (e) => setAccent((e as CustomEvent).detail.value));
   applyTheme();
   return { applyTheme };
 }
