@@ -18,4 +18,3 @@
 .nav{position:fixed;top:var(--bar-h);bottom:0;left:0;z-index:4;width:var(--nav-w);overflow:auto;
  padding:var(--space-3);background:var(--surface);border-right:1px solid var(--line)}
 :root{--nav-w:min(100%,300px)}
-.nav-h{margin:var(--space-5) var(--space-3) var(--space-2);font:700 var(--text-xs) var(--mono);color:var(--fg-2);letter-spacing:.04em}

@@ -74,10 +74,9 @@ test('the side panel sits on the left below the header, the page stays usable an
   const box = await nav.boundingBox();
   expect(box!.x).toBe(0);
   expect(box!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
-  // トークン and 部品 are in an accordion, その他 holds the link to the OGP sample page; no close button inside.
-  await expect(page.locator('#nav mk-accordion details[open] > summary')).toHaveText(['トークン', '部品']);
-  await expect(page.locator('#nav .nav-h')).toHaveText('その他');
-  await expect(page.locator('#nav mk-nav a')).toHaveAttribute('href', './ogp');
+  // トークン, 部品 and その他 are in an accordion; その他 holds the link to the OGP sample page; no close button inside.
+  await expect(page.locator('#nav mk-accordion details[open] > summary')).toHaveText(['トークン', '部品', 'その他']);
+  await expect(page.locator('#nav details:nth-of-type(3) mk-nav a')).toHaveAttribute('href', './ogp');
   await expect(page.locator('#nav button')).toHaveCount(0);
   // Not modal: the header and the page can still be used while it is open.
   await page.locator('#mode mk-tab[data-m="dark"]').click();
