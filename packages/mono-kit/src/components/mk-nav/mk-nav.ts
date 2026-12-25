@@ -45,7 +45,7 @@ export class MkNav extends LitElement {
         border-radius: var(--radius-sm);
         color: var(--fg-2);
         text-decoration: none;
-        font: 600 var(--text-xs) var(--mono);
+        font: 600 var(--text-md) var(--mono);
       }
       ::slotted(a:hover) {
         color: var(--accent);
