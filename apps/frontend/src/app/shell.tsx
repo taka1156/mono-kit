@@ -1,6 +1,6 @@
 // The site's header and side panel, shared by the catalog (main.tsx) and the OGP API sample page
-// (ogp/ogp.tsx): the menu button, the display-mode dropdown (its button shows the current mode's icon)
-// and the accent swatches in the header, and
+// (ogp/ogp.tsx): the menu button, the logo, the accent swatches and, at the right end, the
+// display-mode dropdown (its button shows the current mode's icon) in the header, and
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
 // are kept in localStorage ('catalog'), so both pages show the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
@@ -45,11 +45,11 @@ export const Bar = () => (
     <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
     <h1>MonoKit</h1>
     <div class="tools">
+      <div class="swatches" id="sw" aria-label="アクセント色"></div>
       <mk-dropdown id="mode">
         <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
         {MODES.map(([id, name, icon]) => <mk-menu-item value={id}><Icon d={icon} />{name}</mk-menu-item>)}
       </mk-dropdown>
-      <div class="swatches" id="sw" aria-label="アクセント色"></div>
     </div>
   </div>
 );
