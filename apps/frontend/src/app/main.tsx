@@ -32,6 +32,7 @@ const Frame = () => (
     <div class="shell">
       <main class="stage">
         <header>
+          {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- the script fills it in */}
           <h2 id="sname"></h2>
           <p id="sdesc"></p>
         </header>

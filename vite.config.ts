@@ -11,17 +11,31 @@ export default defineConfig({
     embeddedLanguageFormatting: "off",
   },
   lint: {
+    // Setting plugins replaces the default list, so the defaults (the first four) are named too.
+    plugins: ["eslint", "typescript", "unicorn", "oxc", "jsx-a11y", "vitest"],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
       "vite-plus/vitest-matcher-types": "error",
+      // Vitest takes a message as the second argument.
+      "vitest/valid-expect": ["warn", { maxArgs: 2 }],
     },
+    // hono/jsx uses the HTML attribute name.
+    settings: { "jsx-a11y": { attributes: { for: ["for"] } } },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    options: { typeAware: true, typeCheck: true },
+    options: { typeAware: true, typeCheck: true, denyWarnings: true },
     overrides: [
       {
         // Lit calls the handlers in its templates (@click=${this.onClick}) with the component as `this`.
         files: ["packages/mono-kit/src/components/**"],
         rules: { "typescript/unbound-method": "off" },
+      },
+      {
+        // The samples' links go nowhere, and a native checkbox gives role="switch" its state.
+        files: ["apps/frontend/src/app/stories.tsx"],
+        rules: {
+          "jsx-a11y/anchor-is-valid": "off",
+          "jsx-a11y/role-has-required-aria-props": "off",
+        },
       },
     ],
   },
