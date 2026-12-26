@@ -3,15 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp run --filter @mono-kit/frontend dev",
-    "build": "vp run --filter @mono-kit/backend build",
-    "build:kit": "vp run --filter mono-kit build",
-    "build:frontend": "vp run --filter @mono-kit/frontend build",
-    "preview": "vp run --filter @mono-kit/frontend preview",
+    "check": "vp check",
+    "fix": "vp check --fix",
     "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"apps/frontend/src/top/**/*.css\" \"apps/frontend/src/tokens/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
+    "test": "vp test run",
     "test:visual": "vp run --filter @mono-kit/frontend test:visual",
-    "test:backend": "vp run --filter @mono-kit/backend test",
+    "dev": "vp run --filter @mono-kit/frontend dev",
     "dev:backend": "vp run --filter @mono-kit/backend dev",
+    "build": "vp run --filter @mono-kit/backend build",
+    "preview": "vp run --filter @mono-kit/frontend preview",
     "prepare": "vp config"
   },
   "devDependencies": {

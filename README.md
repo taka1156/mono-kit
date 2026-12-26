@@ -22,12 +22,11 @@ The catalog bundles the components from the `mono-kit` package's sources (`impor
 | --- | --- |
 | `vp run dev` | Vite dev server for the catalog |
 | `vp run build` | The whole site into `apps/backend/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
-| `vp run build:kit` | Only the distribution, into `packages/mono-kit/dist/` |
-| `vp run build:frontend`, `vp run preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
+| `vp run preview` | Serves the catalog built into `apps/frontend/dist/` (after `vp run build`) |
 | `vp check` | Formatting, lint and type checks (`vp check --fix` fixes what it can) |
 | `vp run lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
 | `vp run test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
-| `vp run test:backend`, `vp run dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `vp run build`) |
+| `vp run test`, `vp run dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `vp run build`) |
 
 ## Principles
 
@@ -136,7 +135,7 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 ## Opening the catalog
 
 - Locally: run `vp run dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
-- Build: `vp run build:frontend` writes the catalog to `apps/frontend/dist/`; `vp run preview` serves it.
+- Build: `vp run build` also writes the catalog to `apps/frontend/dist/`; `vp run preview` serves it.
 - Online: the Worker serves the catalog at `/catalog` of the site, built by `vp run build`; the site's top page (`/`, `apps/frontend/src/index.html` + `src/top/`) introduces mono-kit and links to the pages. On the first visit it shows a splash (the OGP image as an animated SVG) that fades out by itself; `?debug=true` shows it every time. An old catalog URL `/?component=…` is sent on to `/catalog` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
@@ -148,11 +147,9 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 1. The distribution (`packages/mono-kit`, into its `dist/`) and the catalog (`apps/frontend`, into its `dist/`). They do not depend on each other; both get the same `SITE_URL`.
 2. Then it copies the catalog to `dist-site/`, the distribution to `dist-site/cp/`, and writes `dist-site/_headers`.
 
-`vp run build:kit` builds only the distribution.
-
 | Path | Contents |
 | --- | --- |
-| `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (same as `vp run build:frontend`, with `SITE_URL` set) |
+| `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (the catalog's build in `apps/frontend/dist/`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
@@ -181,7 +178,7 @@ Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled`
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `vp run build` and then `vp run dev:backend` (wrangler dev) serve the same site, and `vp run test:backend` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `vp run build` and then `vp run dev:backend` (wrangler dev) serve the same site, and `vp run test` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
 
 ## Opening a component by URL
 
