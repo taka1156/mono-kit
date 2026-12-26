@@ -15,7 +15,8 @@ afterEach(() => {
 function stub(pages) {
   const seen = [];
   globalThis.fetch = async (input, init) => {
-    const url = String(input instanceof Request ? input.url : input);
+    const url =
+      typeof input === "object" && "url" in input ? input.url : String(input);
     seen.push({ url, init });
     const page = pages[url];
     if (!page) {

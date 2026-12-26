@@ -15,20 +15,25 @@ async function load(page: Page, open: "on" | "off") {
     () => customElements.get("mk-splash") !== undefined,
   );
   await page.evaluate(() => {
-    (window as unknown as { closes: Array<string> }).closes = [];
-    document.addEventListener("mk-close", (e) =>
-      (window as unknown as { closes: Array<string> }).closes.push(
-        (e as CustomEvent).detail.reason,
-      ),
-    );
+    window.closes = [];
+    document.addEventListener("mk-close", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "reason" in d &&
+        typeof d.reason === "string"
+      ) {
+        window.closes.push(d.reason);
+      }
+    });
   });
 }
 
-const closes = (page: Page) =>
-  page.evaluate(() => (window as unknown as { closes: Array<string> }).closes);
+const closes = (page: Page) => page.evaluate(() => window.closes);
 const callClose = (page: Page, times: number) =>
   page.evaluate((times) => {
-    const s = document.querySelector("#canvas mk-splash") as Splash;
+    const s = document.querySelector<Splash>("#canvas mk-splash")!;
     for (let i = 0; i < times; i++) {
       s.close();
     }

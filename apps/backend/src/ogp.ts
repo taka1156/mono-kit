@@ -169,7 +169,13 @@ export function checkTarget(raw: string, selfHost: string): URL | null {
   return url;
 }
 
-export class BlockedTarget extends Error {}
+export class BlockedTarget extends Error {
+  override name = "BlockedTarget";
+}
+
+/** Whether a thrown value is a BlockedTarget (told by its name: instanceof is not used). */
+export const isBlockedTarget = (e: unknown): e is BlockedTarget =>
+  e instanceof Error && e.name === "BlockedTarget";
 
 /** Fetches the page, checking the first URL and every redirect; returns the HTML and its final URL. */
 export async function fetchPage(

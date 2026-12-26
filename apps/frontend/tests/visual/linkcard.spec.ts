@@ -81,19 +81,17 @@ test('mk-link-card layout="auto" follows a replaced image and a changed card-typ
   await expect.poll(() => direction(page, "c")).toBe("row");
   await page.evaluate(
     (src) =>
-      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
-        "src",
-        src,
-      ),
+      document
+        .querySelector<HTMLImageElement>("#c img")!
+        .setAttribute("src", src),
     svg(1200, 630),
   );
   await expect.poll(() => direction(page, "c")).toBe("column");
   await page.evaluate(
     (src) =>
-      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
-        "src",
-        src,
-      ),
+      document
+        .querySelector<HTMLImageElement>("#c img")!
+        .setAttribute("src", src),
     svg(400, 400),
   );
   await expect.poll(() => direction(page, "c")).toBe("row");

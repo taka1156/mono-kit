@@ -130,4 +130,6 @@ writeFileSync(
   "src/public/apple-touch-icon.png",
   render(180, { radius: 0, scale: 0.8 }),
 );
-console.log("icons: src/public/favicon.svg, favicon.ico, apple-touch-icon.png");
+process.stdout.write(
+  "icons: src/public/favicon.svg, favicon.ico, apple-touch-icon.png\n",
+);

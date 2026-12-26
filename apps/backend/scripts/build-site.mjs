@@ -33,6 +33,6 @@ rmSync(out, { recursive: true, force: true });
 cpSync(join(dir("@mono-kit/frontend"), "dist"), out, { recursive: true });
 cpSync(join(dir("mono-kit"), "dist"), join(out, "cp"), { recursive: true });
 writeFileSync(join(out, "_headers"), headersFile);
-console.log(
-  `build-site: dist-site/ (top page, /catalog, /ogp) + dist-site/cp/ (distribution) for ${site}`,
+process.stdout.write(
+  `build-site: dist-site/ (top page, /catalog, /ogp) + dist-site/cp/ (distribution) for ${site}\n`,
 );

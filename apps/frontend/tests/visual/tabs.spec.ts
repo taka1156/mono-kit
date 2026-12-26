@@ -12,13 +12,20 @@ test("mk-tabs moves with the arrow keys and skips a disabled tab", async ({
   await page.goto("/catalog?component=tabs&count=4&disabled=on&isolate=1");
   await page.waitForFunction(() => customElements.get("mk-tabs") !== undefined);
   await page.evaluate(() => {
-    const w = window as unknown as { changes: Array<number> };
-    w.changes = [];
+    window.changes = [];
     document
       .querySelector("#canvas mk-tabs")!
-      .addEventListener("mk-change", (e) =>
-        w.changes.push((e as CustomEvent).detail.index),
-      );
+      .addEventListener("mk-change", (e) => {
+        const d: unknown = "detail" in e ? e.detail : undefined;
+        if (
+          typeof d === "object" &&
+          d !== null &&
+          "index" in d &&
+          typeof d.index === "number"
+        ) {
+          window.changes.push(d.index);
+        }
+      });
   });
   const tab = (i: number) =>
     page.locator("#canvas mk-tab").nth(i).locator("button");
@@ -38,8 +45,6 @@ test("mk-tabs moves with the arrow keys and skips a disabled tab", async ({
   await expect(tab(2)).toBeFocused();
   await page.keyboard.press("Home");
   await expect(tab(0)).toBeFocused();
-  const changes = await page.evaluate(
-    () => (window as unknown as { changes: Array<number> }).changes,
-  );
+  const changes = await page.evaluate(() => window.changes);
   expect(changes).toEqual([1, 2, 0, 2, 0]);
 });

@@ -66,11 +66,11 @@ const { data, gaps, errors } = buildKit(sources, tokensCss, baseUrl);
 const files = kitFiles(data);
 errors.push(...checkFiles(data, files));
 for (const g of gaps) {
-  console.warn(`注意 ${g.tag}: ${g.message}`);
+  process.stderr.write(`注意 ${g.tag}: ${g.message}\n`);
 }
 if (errors.length) {
-  console.error(
-    `build:kit failed:\n${errors.map((e) => `  - ${e}`).join("\n")}`,
+  process.stderr.write(
+    `build:kit failed:\n${errors.map((e) => `  - ${e}`).join("\n")}\n`,
   );
   process.exit(1);
 }
@@ -78,6 +78,6 @@ for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(cp, path)), { recursive: true });
   writeFileSync(join(cp, path), text);
 }
-console.log(
-  `build:kit: dist/ (${Object.keys(files).length + 2} files, ${data.components.length} components, ${data.patterns.length} patterns)`,
+process.stdout.write(
+  `build:kit: dist/ (${Object.keys(files).length + 2} files, ${data.components.length} components, ${data.patterns.length} patterns)\n`,
 );

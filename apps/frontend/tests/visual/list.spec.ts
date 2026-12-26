@@ -14,13 +14,20 @@ test("mk-list moves the focus with the arrow keys and selects with Enter, Space 
   );
   await page.waitForFunction(() => customElements.get("mk-list") !== undefined);
   await page.evaluate(() => {
-    const w = window as unknown as { changes: Array<string> };
-    w.changes = [];
+    window.changes = [];
     document
       .querySelector("#canvas mk-list")!
-      .addEventListener("mk-change", (e) =>
-        w.changes.push((e as CustomEvent).detail.value),
-      );
+      .addEventListener("mk-change", (e) => {
+        const d: unknown = "detail" in e ? e.detail : undefined;
+        if (
+          typeof d === "object" &&
+          d !== null &&
+          "value" in d &&
+          typeof d.value === "string"
+        ) {
+          window.changes.push(d.value);
+        }
+      });
   });
   const item = (i: number) =>
     page.locator("#canvas mk-list-item").nth(i).locator("[role=option]");
@@ -45,9 +52,7 @@ test("mk-list moves the focus with the arrow keys and selects with Enter, Space 
   await expect(item(1)).toHaveAttribute("aria-selected", "true");
   await item(3).click({ force: true });
   await expect(item(3)).toHaveAttribute("aria-selected", "false");
-  const changes = await page.evaluate(
-    () => (window as unknown as { changes: Array<string> }).changes,
-  );
+  const changes = await page.evaluate(() => window.changes);
   expect(changes).toEqual(["item-3", "item-1", "item-2"]);
 });
 

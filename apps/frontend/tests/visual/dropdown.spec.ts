@@ -13,11 +13,18 @@ async function load(page: Page) {
     () => customElements.get("mk-dropdown") !== undefined,
   );
   await page.evaluate(() => {
-    const w = window as unknown as { picks: Array<string> };
-    w.picks = [];
-    document.addEventListener("mk-select", (e) =>
-      w.picks.push((e as CustomEvent).detail.value),
-    );
+    window.picks = [];
+    document.addEventListener("mk-select", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "value" in d &&
+        typeof d.value === "string"
+      ) {
+        window.picks.push(d.value);
+      }
+    });
   });
 }
 
@@ -27,8 +34,7 @@ const trigger = (page: Page) =>
 const pop = (page: Page) => page.locator("#canvas mk-dropdown .pop");
 const item = (page: Page, value: string) =>
   page.locator(`#canvas mk-menu-item[value=${value}] button`);
-const picks = (page: Page) =>
-  page.evaluate(() => (window as unknown as { picks: Array<string> }).picks);
+const picks = (page: Page) => page.evaluate(() => window.picks);
 
 test("mk-dropdown opens with ArrowDown on the first item and moves past disabled items", async ({
   page,

@@ -5,10 +5,10 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { cors } from "hono/cors";
 import {
-  BlockedTarget,
   allowedOrigin,
   checkTarget,
   fetchPage,
+  isBlockedTarget,
   parseOgp,
 } from "./ogp.ts";
 import type { Ogp } from "./ogp.ts";
@@ -53,7 +53,7 @@ app.get("/api/ogp", async (c) => {
     const page = await fetchPage(target, selfHost);
     data = parseOgp(page.html, page.url);
   } catch (error) {
-    if (error instanceof BlockedTarget) {
+    if (isBlockedTarget(error)) {
       return c.json(
         { status: "error", message: "url not allowed" },
         400,
