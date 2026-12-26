@@ -549,17 +549,19 @@ export const stories: Array<Story> = [
             ["設定ファイル", 3],
             ["まとめ", 2],
           ] as const
-        )
-          .filter(([, l]) => p.levels === "2-3" || l === 2)
-          .map(([t, l]) => (
-            <a
-              href={`#toc-${t}`}
-              data-level={when(l === 3, "3")}
-              aria-current={when(t === p.current, "location")}
-            >
-              {t}
-            </a>
-          ))}
+        ).flatMap(([t, l]) =>
+          p.levels === "2-3" || l === 2
+            ? [
+                <a
+                  href={`#toc-${t}`}
+                  data-level={when(l === 3, "3")}
+                  aria-current={when(t === p.current, "location")}
+                >
+                  {t}
+                </a>,
+              ]
+            : [],
+        )}
       </mk-toc>
     ),
   },

@@ -18,7 +18,9 @@ const SEEN = "mono-kit:splash";
 let seen = false;
 try {
   seen = localStorage.getItem(SEEN) === "1";
-} catch {}
+} catch {
+  // Storage is unavailable: show the splash.
+}
 const splash = q.get("debug") === "true" || !seen;
 
 const PRINCIPLES: Array<[title: string, text: string]> = [
@@ -152,7 +154,9 @@ document.getElementById("to-tokens")!.addEventListener("click", () => {
 if (splash) {
   try {
     localStorage.setItem(SEEN, "1");
-  } catch {}
+  } catch {
+    // Storage is unavailable: the splash shows again next time.
+  }
   const el = document.getElementById("splash") as HTMLElement & {
     close(): void;
   };

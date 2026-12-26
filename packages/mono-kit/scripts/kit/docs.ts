@@ -175,8 +175,8 @@ export function customElementsManifest(d: KitData): object {
           type: { text: x.type },
           ...(x.default !== undefined
             ? { default: JSON.stringify(x.default) }
-            : {}),
-          ...(x.field ? { fieldName: x.field } : {}),
+            : null),
+          ...(x.field ? { fieldName: x.field } : null),
         })),
         members: [
           ...a.properties.map((p) => {
@@ -187,9 +187,9 @@ export function customElementsManifest(d: KitData): object {
               type: { text: attr?.type ?? p.type },
               ...(p.default !== undefined
                 ? { default: JSON.stringify(p.default) }
-                : {}),
-              ...(p.attribute ? { attribute: p.attribute } : {}),
-              ...(attr?.reflects ? { reflects: true } : {}),
+                : null),
+              ...(p.attribute ? { attribute: p.attribute } : null),
+              ...(attr?.reflects ? { reflects: true } : null),
             };
           }),
           ...a.methods.map((m) => ({ kind: "method", name: m.name })),
@@ -200,7 +200,7 @@ export function customElementsManifest(d: KitData): object {
         })),
         slots: a.slots.map((s) => ({
           name: s,
-          ...(s ? {} : { description: "既定の slot" }),
+          ...(s ? null : { description: "既定の slot" }),
         })),
         cssParts: a.parts.map((p) => ({ name: p })),
         cssProperties: a.tokens.map((t) => ({ name: t })),

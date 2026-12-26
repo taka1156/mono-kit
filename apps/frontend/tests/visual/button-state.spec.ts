@@ -29,7 +29,9 @@ test("mk-button lets no click through while loading", async ({ page }) => {
     el.addEventListener("click", () => n++);
     el.shadowRoot!.querySelector("button")!.click();
     el.removeAttribute("loading");
-    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((r) => {
+      requestAnimationFrame(r);
+    });
     el.shadowRoot!.querySelector("button")!.click();
     return n;
   });

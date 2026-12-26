@@ -134,9 +134,9 @@ export function buildKit(
   const components: Array<KitComponent> = metas.map((m) => ({
     ...m,
     categoryLabel: categories[m.category],
-    api: [m.tag, ...(m.children ?? []).map((c) => c.tag)]
-      .map((t) => byTag.get(t))
-      .filter((a): a is ComponentApi => !!a),
+    api: [m.tag, ...(m.children ?? []).map((c) => c.tag)].flatMap(
+      (t) => byTag.get(t) ?? [],
+    ),
   }));
   const patterns: Array<KitPattern> = patternList.map((p) => ({
     ...p,

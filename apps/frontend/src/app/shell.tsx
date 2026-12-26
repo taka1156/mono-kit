@@ -75,13 +75,17 @@ export function loadState(): State {
   const st: State = { story: "button", mode: "", accent: "cyan", props: {} };
   try {
     Object.assign(st, JSON.parse(localStorage.getItem("catalog") || "{}"));
-  } catch {}
+  } catch {
+    // Storage is unavailable or the saved state is broken: keep the defaults.
+  }
   return st;
 }
 export function saveState(st: State) {
   try {
     localStorage.setItem("catalog", JSON.stringify(st));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the state is not kept.
+  }
 }
 
 export const Bar = () => (

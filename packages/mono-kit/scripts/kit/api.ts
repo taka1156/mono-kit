@@ -200,14 +200,18 @@ function own(block: ClassBlock): Own {
     ...t.matchAll(
       /\/\*\*[^]*?\*\/\s*\n\s*((?:async )?(\w+)\(([^)]*)\)(?:: ([^{]+?))?)\s*\{/g,
     ),
-  ]
-    .filter((m) => !/^(constructor|render)$|^_/.test(m[2]))
-    .map((m) => ({
-      name: m[2],
-      signature: singleQuoted(
-        `${m[2]}(${m[3]})${m[4] ? `: ${m[4].trim()}` : ""}`,
-      ),
-    }));
+  ].flatMap((m) =>
+    /^(constructor|render)$|^_/.test(m[2])
+      ? []
+      : [
+          {
+            name: m[2],
+            signature: singleQuoted(
+              `${m[2]}(${m[3]})${m[4] ? `: ${m[4].trim()}` : ""}`,
+            ),
+          },
+        ],
+  );
   const hostAttrs: Record<string, Array<string>> = {};
   for (const m of t.matchAll(/:host\(\[([a-z-]+)(?:=['"]([^'"]*)['"])?\]\)/g)) {
     (hostAttrs[m[1]] ??= []).push(...(m[2] !== undefined ? [m[2]] : []));
@@ -236,6 +240,11 @@ const typeOf = (opts: string) =>
       ? "number"
       : "string";
 // Drops states (:hover, ::after, :nth-child(…)) but keeps structure (:is(…), :not(…)).
+const unionValues = (type?: string) =>
+  type && /^'[^']*'(\s*\|\s*'[^']*')*$/.test(type)
+    ? [...type.matchAll(/'([^']*)'/g)].map((m) => m[1])
+    : [];
+
 const stripPseudo = (sel: string) =>
   sel
     .replaceAll(/::?(?!is\(|not\()[a-z-]+(\([^)]*\))?/g, "")
@@ -311,11 +320,6 @@ export function readApi(
     )) {
       (hostAttrs[m[1]] ??= []).push(...(m[2] !== undefined ? [m[2]] : []));
     }
-    const unionValues = (type?: string) =>
-      type && /^'[^']*'(\s*\|\s*'[^']*')*$/.test(type)
-        ? [...type.matchAll(/'([^']*)'/g)].map((m) => m[1])
-        : [];
-
     const props = new Map<string, { name: string; opts: string }>();
     for (const o of owns) {
       for (const p of o.props) {
@@ -398,8 +402,7 @@ export function readApi(
     const cssText = [...classes.map((c) => c.text), self.file].join("\n");
     const lightSheet = [...self.file.matchAll(/([^{};`]+)\{/g)]
       .flatMap((m) => splitTop(m[1].replaceAll(/\/\*[^]*?\*\//g, "")))
-      .filter((sel) => sel.startsWith(`${tag} >`))
-      .map(stripPseudo);
+      .flatMap((sel) => (sel.startsWith(`${tag} >`) ? [stripPseudo(sel)] : []));
 
     return {
       tag,

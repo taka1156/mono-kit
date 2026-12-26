@@ -23,12 +23,10 @@ const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
 const tokens: Array<Token> = blocks
   .filter((b) => b.sel === ":root")
   .flatMap((b) => b.props);
-const presets = blocks
-  .map((b) => ({
-    id: /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1],
-    props: b.props,
-  }))
-  .filter((p): p is { id: string; props: Array<Token> } => !!p.id);
+const presets = blocks.flatMap((b) => {
+  const id = /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1];
+  return id ? [{ id, props: b.props }] : [];
+});
 
 const kindOf = (name: string): Kind =>
   name.startsWith("--space-")

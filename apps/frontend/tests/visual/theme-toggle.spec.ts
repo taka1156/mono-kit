@@ -22,7 +22,9 @@ test("mk-theme-toggle flips its theme and fires mk-change with it", async ({
       seen.push((e as CustomEvent<{ theme: string }>).detail.theme),
     );
     toggle.shadowRoot!.querySelector("button")!.click();
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => {
+      setTimeout(r, 50);
+    });
     return {
       seen,
       theme: toggle.getAttribute("theme"),
