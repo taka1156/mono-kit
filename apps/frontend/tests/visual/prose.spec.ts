@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // Not a screenshot: the shape of a <details> written in the Markdown, inside mk-prose.
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/catalog');
   await page.waitForFunction(() => customElements.get('mk-prose') !== undefined);
 });
 

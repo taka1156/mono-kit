@@ -1,4 +1,4 @@
-// One Worker serves the whole site: the catalog at /, the distribution at /cp/ (Workers Assets,
+// One Worker serves the whole site: the pages at / (top), /catalog and /ogp, the distribution at /cp/ (Workers Assets,
 // headers from dist-site/_headers) and the OGP API at /api/ogp (Hono, src/index.ts).
 // Browser origins allowed to call the API come from the OGP_ALLOWED_ORIGINS variable, set on the
 // Worker in the Cloudflare dashboard (keep_vars keeps it across deploys); unset, only same-origin pages can read it.

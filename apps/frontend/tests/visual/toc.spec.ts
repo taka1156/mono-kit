@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-toc marks the heading being read and fires mk-change', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=button&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=button&theme=light&accent=cyan&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-toc') !== undefined);
   await page.evaluate(() => {
     document.body.innerHTML = `<mk-toc label="目次" offset="10" style="position:fixed;top:0;right:0">
@@ -28,25 +28,25 @@ test('mk-toc marks the heading being read and fires mk-change', async ({ page })
 
 test('mk-app-bar hides the nav and shows the menu slot when narrower than collapse', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=appbar&width=wide&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=appbar&width=wide&theme=light&accent=cyan&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-app-bar') !== undefined);
   await expect(page.locator('#canvas mk-nav a').first()).toBeVisible();
   await expect(page.locator('#canvas mk-menu-button button')).toBeHidden();
-  await page.goto('/?component=appbar&width=narrow&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=appbar&width=narrow&theme=light&accent=cyan&isolate=1');
   await expect(page.locator('#canvas mk-menu-button button')).toBeVisible();
   await expect(page.locator('#canvas mk-nav a').first()).toBeHidden();
 });
 
 test('mk-tag with a link inside keeps the tag size and takes a 36px-high click area', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-tag') !== undefined);
   const link = page.locator('#canvas mk-tag a').first();
   const box = await link.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(36);
-  await page.goto('/?component=tag&link=off&selected=on&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=off&selected=on&theme=light&accent=cyan&isolate=1');
   const plain = await page.locator('#canvas mk-tag').first().evaluate((el) => el.shadowRoot!.querySelector('span')!.getBoundingClientRect().height);
-  await page.goto('/?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=on&selected=on&theme=light&accent=cyan&isolate=1');
   const linkedRow = await page.locator('#canvas mk-tag').first().evaluate((el) => el.shadowRoot!.querySelector('span')!.getBoundingClientRect().height);
   expect(Math.abs(linkedRow - plain)).toBeLessThanOrEqual(1);
 });
@@ -58,16 +58,16 @@ test('mk-tag with an icon shows a 20px icon, linked or not at the same height, a
       const r = el.shadowRoot!.querySelector('span')!.getBoundingClientRect();
       return { height: r.height, left: r.left, width: r.width };
     });
-  await page.goto('/?component=tag&link=off&icon=off&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=off&icon=off&theme=light&accent=cyan&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-tag') !== undefined);
   const plain = await spanBox();
-  await page.goto('/?component=tag&link=off&icon=on&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=off&icon=on&theme=light&accent=cyan&isolate=1');
   const withIcon = await spanBox();
   const iconSize = await page.locator('#canvas mk-tag [slot="icon"]').first().evaluate((el) => el.getBoundingClientRect().height);
   expect(iconSize).toBe(20);
   // The tag grows by the extra padding only (2px above and below), not by the icon.
   expect(Math.abs(withIcon.height - (plain.height + 4))).toBeLessThanOrEqual(1);
-  await page.goto('/?component=tag&link=on&icon=on&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=tag&link=on&icon=on&theme=light&accent=cyan&isolate=1');
   const linked = await spanBox();
   expect(Math.abs(linked.height - withIcon.height)).toBeLessThanOrEqual(1);
   // The point at the middle of the icon belongs to the link, and the link starts at the tag's edge.

@@ -13,7 +13,7 @@ const direction = (page: Page, id: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=button&theme=light&accent=cyan&isolate=1');
+  await page.goto('/catalog?component=button&theme=light&accent=cyan&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-link-card') !== undefined);
 });
 

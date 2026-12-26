@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-toast close button fires mk-close and the toast stays until removed', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=toast&isolate=1');
+  await page.goto('/catalog?component=toast&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-toast') !== undefined);
   await expect(page.locator('mk-toast-region .region')).toHaveAttribute('aria-live', 'polite');
   const fired = await page.evaluate(async () => {

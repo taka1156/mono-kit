@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-accordion opens from the keyboard and keeps one open with a shared name', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=accordion&open=first&exclusive=on&isolate=1');
+  await page.goto('/catalog?component=accordion&open=first&exclusive=on&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-accordion') !== undefined);
   // The catalog's side panel has its own accordion; look only at the preview's.
   const details = page.locator('#canvas mk-accordion > details');

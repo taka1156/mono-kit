@@ -8,12 +8,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('mk-button with only an icon takes its accessible name from label', async ({ page }) => {
-  await page.goto('/?component=button&icon=only&label=Add&isolate=1');
+  await page.goto('/catalog?component=button&icon=only&label=Add&isolate=1');
   await expect(page.getByRole('button', { name: 'Add' })).toBeVisible();
 });
 
 test('mk-button lets no click through while loading', async ({ page }) => {
-  await page.goto('/?component=button&loading=on&isolate=1');
+  await page.goto('/catalog?component=button&loading=on&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-button') !== undefined);
   const button = page.locator('#canvas mk-button button');
   await expect(button).toHaveAttribute('aria-busy', 'true');

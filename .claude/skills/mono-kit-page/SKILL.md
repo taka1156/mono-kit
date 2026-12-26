@@ -7,7 +7,7 @@ description: How a page of this repository's site is written and built (hono/jsx
 
 ## Where pages live
 - `apps/frontend` holds every page of the site and builds them with Vite. `apps/backend` holds the Worker (`/api/*`) and assembles the built pages and the distribution into `dist-site/` for Workers Assets (`scripts/build-site.mjs`).
-- References: the catalog (`apps/frontend/src/index.html` + `src/app/main.tsx`) and the OGP API sample page (`apps/frontend/src/ogp.html` + `src/ogp/ogp.tsx`).
+- References: the top page (`apps/frontend/src/index.html` + `src/top/top.tsx`), the catalog (`apps/frontend/src/catalog.html` + `src/app/main.tsx`) and the OGP API sample page (`apps/frontend/src/ogp.html` + `src/ogp/ogp.tsx`).
 
 ## Stack
 - A page is a static HTML entry plus a TSX module that renders the page in the browser with `hono/jsx/dom` (`render(<Frame />, document.body)`). The HTML holds only the head and the module script.
@@ -30,6 +30,6 @@ description: How a page of this repository's site is written and built (hono/jsx
 
 ## Build and serving
 - Each page is an entry in `build.rollupOptions.input` of `apps/frontend/vite.config.ts`; `pnpm build` (in `apps/frontend`) writes all of them to `apps/frontend/dist/`.
-- The HTML file name sets the public path: Workers Assets serves `<name>.html` at `/<name>` (`src/ogp.html` → `/ogp`), and `index.html` at `/`.
+- The HTML file name sets the public path: Workers Assets serves `<name>.html` at `/<name>` (`src/catalog.html` → `/catalog`, `src/ogp.html` → `/ogp`), and `index.html` at `/`.
 - Pages are static assets. The Worker (`apps/backend/src/`) answers only `/api/*` (`assets.run_worker_first` in `apps/backend/wrangler.jsonc`); do not add a Worker route to render a page.
 - A page calls the Worker's API on the same site with a relative path (e.g. `/api/ogp`).

@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function load(page: Page) {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=dropdown&open=off&isolate=1');
+  await page.goto('/catalog?component=dropdown&open=off&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-dropdown') !== undefined);
   await page.evaluate(() => {
     const w = window as unknown as { picks: string[] };

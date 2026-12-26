@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-list moves the focus with the arrow keys and selects with Enter, Space and a click', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=list&selected=概要&disabled=on&isolate=1');
+  await page.goto('/catalog?component=list&selected=概要&disabled=on&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-list') !== undefined);
   await page.evaluate(() => {
     const w = window as unknown as { changes: string[] };
@@ -40,7 +40,7 @@ test('mk-list moves the focus with the arrow keys and selects with Enter, Space 
 
 test('the catalog opens its side panel from the menu button and closes it on a pick', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=button');
+  await page.goto('/catalog?component=button');
   await page.waitForFunction(() => customElements.get('mk-list') !== undefined);
   const menu = page.locator('#menu button');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
@@ -64,7 +64,7 @@ test('the catalog opens its side panel from the menu button and closes it on a p
 
 test('the side panel sits on the left below the header, the page stays usable and the menu button closes it', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=button');
+  await page.goto('/catalog?component=button');
   await page.waitForFunction(() => customElements.get('mk-list') !== undefined);
   const menu = page.locator('#menu button');
   await menu.click();
