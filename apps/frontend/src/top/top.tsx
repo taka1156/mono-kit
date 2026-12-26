@@ -25,13 +25,12 @@ const PRINCIPLES: [title: string, text: string][] = [
   ['CSS 変数だけを参照', '部品は CSS 変数だけを参照し、自分では色を固定しません。'],
   ['値を固定するのは使う側', '値を固定するのは使う側の自由です（:root に --accent を置く、data-accent のプリセットを 1 つ選ぶなど）。'],
 ];
-// The ways into the site (under 機能を確認): each card is a link as a whole, with an arrow at the top right. id is set
+// The pages of the site (under 機能を確認): each card is a link as a whole, with an arrow at the top right. id is set
 // on the link whose click needs the page's script (the token list is a view of the catalog).
 const ENTRIES: [title: string, text: string, href: string, id?: string][] = [
   ['カタログ', '部品を選び、種類や状態を切り替えて見た目を確かめられます。', './catalog'],
   ['トークン一覧', '部品が参照する tokens.css の変数と、その値と見本。', './catalog', 'to-tokens'],
   ['OGP 取得 API のサンプル', '/api/ogp で取った OGP の値を mk-link-card で表示します。', './ogp'],
-  ['配布ファイル', '全部品を 1 つにした ES モジュール、tokens.css、Skill と参照ファイルを /cp/ に置いています。', './cp/SKILL.md'],
 ];
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
