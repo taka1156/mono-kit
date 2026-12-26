@@ -8,7 +8,7 @@ The components are Lit Web Components in `packages/mono-kit/src/components/` (on
 
 ## Repository layout
 
-A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageManager` in `package.json`). Run `pnpm install` once at the top, then the commands below from the top as well.
+A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageManager` in `package.json`). The commands use `vp` from [Vite+](https://viteplus.dev/) (the devcontainer has it). Run `vp install` once at the top, then the commands below from the top as well.
 
 | Folder | Package | Contents |
 | --- | --- | --- |
@@ -20,14 +20,14 @@ The catalog bundles the components from the `mono-kit` package's sources (`impor
 
 | Command | Does |
 | --- | --- |
-| `pnpm dev` | Vite dev server for the catalog |
-| `pnpm build` | The whole site into `apps/backend/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
-| `pnpm build:kit` | Only the distribution, into `packages/mono-kit/dist/` |
-| `pnpm build:frontend`, `pnpm preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
-| `pnpm typecheck` | `tsc --noEmit` in every package |
-| `pnpm lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
-| `pnpm test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
-| `pnpm test:backend`, `pnpm dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `pnpm build`) |
+| `vp run dev` | Vite dev server for the catalog |
+| `vp run build` | The whole site into `apps/backend/dist-site/` (see [Distribution for AI agents](#distribution-for-ai-agents)) |
+| `vp run build:kit` | Only the distribution, into `packages/mono-kit/dist/` |
+| `vp run build:frontend`, `vp run preview` | Only the catalog, into `apps/frontend/dist/`, and serving it |
+| `vp check` | Formatting, lint and type checks (`vp check --fix` fixes what it can) |
+| `vp run lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
+| `vp run test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
+| `vp run test:backend`, `vp run dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `vp run build`) |
 
 ## Principles
 
@@ -135,24 +135,24 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 
 ## Opening the catalog
 
-- Locally: run `pnpm dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
-- Build: `pnpm build:frontend` writes the catalog to `apps/frontend/dist/`; `pnpm preview` serves it.
-- Online: the Worker serves the catalog at `/catalog` of the site, built by `pnpm build`; the site's top page (`/`, `apps/frontend/src/index.html` + `src/top/`) introduces mono-kit and links to the pages. On the first visit it shows a splash (the OGP image as an animated SVG) that fades out by itself; `?debug=true` shows it every time. An old catalog URL `/?component=…` is sent on to `/catalog` (see [Worker and OGP API](#worker-and-ogp-api)).
+- Locally: run `vp run dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
+- Build: `vp run build:frontend` writes the catalog to `apps/frontend/dist/`; `vp run preview` serves it.
+- Online: the Worker serves the catalog at `/catalog` of the site, built by `vp run build`; the site's top page (`/`, `apps/frontend/src/index.html` + `src/top/`) introduces mono-kit and links to the pages. On the first visit it shows a splash (the OGP image as an animated SVG) that fades out by itself; `?debug=true` shows it every time. An old catalog URL `/?component=…` is sent on to `/catalog` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
 ## Distribution for AI agents
 
-`pnpm build` writes `apps/backend/dist-site/` (not in Git), laid out for Workers Assets: the pages (top page, catalog) at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/backend/scripts/build-site.mjs`, which builds in this order:
+`vp run build` writes `apps/backend/dist-site/` (not in Git), laid out for Workers Assets: the pages (top page, catalog) at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/backend/scripts/build-site.mjs`, which builds in this order:
 
 1. The distribution (`packages/mono-kit`, into its `dist/`) and the catalog (`apps/frontend`, into its `dist/`). They do not depend on each other; both get the same `SITE_URL`.
 2. Then it copies the catalog to `dist-site/`, the distribution to `dist-site/cp/`, and writes `dist-site/_headers`.
 
-`pnpm build:kit` builds only the distribution.
+`vp run build:kit` builds only the distribution.
 
 | Path | Contents |
 | --- | --- |
-| `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (same as `pnpm build:frontend`, with `SITE_URL` set) |
+| `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (same as `vp run build:frontend`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
@@ -181,7 +181,7 @@ Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled`
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `pnpm build` and then `pnpm dev:backend` (wrangler dev) serve the same site, and `pnpm test:backend` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `vp run build` and then `vp run dev:backend` (wrangler dev) serve the same site, and `vp run test:backend` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every push.
 
 ## Opening a component by URL
 
@@ -204,7 +204,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. `list.spec.ts` checks the keyboard and selection of `mk-list`, and that the catalog's menu button opens and closes its side panel (left, below the header, not modal) and that a pick closes it. `kit-examples.spec.ts` renders each example of the distribution with the built `packages/mono-kit/dist/` files and checks that it uses only existing tags, attributes, values and slots and logs no errors (no screenshots; the test server also builds the distribution). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
 - CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact. On a push to `master` it also takes the cases that have no baseline yet (`--update-snapshots=missing`; existing baselines are compared as usual) and commits the new images to `master`, so a new component needs no manual baseline step.
-- Run locally: `pnpm test:visual`. Run it inside the same image, because fonts and rendering differ between machines (the image has no pnpm, so the command installs the version from `packageManager`):
+- Run locally: `pnpm test:visual`. Run it inside the same image, because fonts and rendering differ between machines (the image has neither vp nor pnpm, so the command installs the version from `packageManager`):
 
 ```
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm i -g pnpm@12.30.1 && pnpm install --frozen-lockfile && pnpm test:visual"
