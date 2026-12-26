@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { isTag, slotElements } from "../_shared/guards";
 import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Rules for the light DOM around the card (see adoptLightSheet).
@@ -371,11 +372,10 @@ export class MkLinkCard extends LitElement {
 
   // The image slot may hold the img itself or a wrapper around it (picture, a span).
   private onImage = (e: Event): void => {
-    const el = (e.target as HTMLSlotElement).assignedElements()[0];
+    const el = slotElements(e)[0];
     // With nothing in the image slot the image box is left out, so no empty band shows.
     this._image = !!el;
-    const img =
-      el && (el instanceof HTMLImageElement ? el : el.querySelector("img"));
+    const img = el && (isTag(el, "img") ? el : el.querySelector("img"));
     this._pic = !!img;
     this.watch(img ?? undefined);
   };

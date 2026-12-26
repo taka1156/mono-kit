@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
 import { activeElement } from "../_shared/focus";
+import { slotNodes } from "../_shared/guards";
 import { closeIcon } from "../_shared/icons";
 
 type CloseReason = "escape" | "button" | "method";
@@ -194,7 +195,7 @@ export class MkDialog extends LitElement {
   }
 
   private onFooter(e: Event): void {
-    this._footer = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._footer = slotNodes(e).length > 0;
   }
 
   render() {

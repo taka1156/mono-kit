@@ -1,7 +1,12 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
 import { activeElement } from "../_shared/focus";
+import { isHTMLElement, isShadowRoot } from "../_shared/guards";
 import { MkPopoverBase } from "../_shared/popover";
+
+// An mk-menu-item (told by its tag name: instanceof is not used).
+const isMenuItem = (n: unknown): n is MkMenuItem =>
+  isHTMLElement(n) && n.localName === "mk-menu-item";
 
 /**
  * A menu opened from a trigger, built on the same popover as mk-popover. The trigger goes in
@@ -61,14 +66,9 @@ export class MkDropdown extends MkPopoverBase {
   }
 
   private current(): MkMenuItem | null {
-    const a = activeElement();
-    const host =
-      a?.getRootNode() instanceof ShadowRoot
-        ? (a.getRootNode() as ShadowRoot).host
-        : null;
-    return host instanceof MkMenuItem && host.parentElement === this
-      ? host
-      : null;
+    const root = activeElement()?.getRootNode();
+    const host = isShadowRoot(root) ? root.host : null;
+    return isMenuItem(host) && host.parentElement === this ? host : null;
   }
 
   private onMenuKey(e: KeyboardEvent): void {
@@ -76,7 +76,8 @@ export class MkDropdown extends MkPopoverBase {
     if (!items.length) {
       return;
     }
-    const i = items.indexOf(this.current() as MkMenuItem);
+    const current = this.current();
+    const i = current ? items.indexOf(current) : -1;
     let next = -1;
     if (e.key === "ArrowDown") {
       next = (i + 1) % items.length;
@@ -100,9 +101,7 @@ export class MkDropdown extends MkPopoverBase {
   }
 
   private onMenuClick(e: MouseEvent): void {
-    const item = e
-      .composedPath()
-      .find((n): n is MkMenuItem => n instanceof MkMenuItem);
+    const item = e.composedPath().find(isMenuItem);
     if (!item || item.parentElement !== this || item.disabled) {
       return;
     }

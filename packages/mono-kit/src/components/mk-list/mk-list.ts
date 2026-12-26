@@ -1,6 +1,13 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { isHTMLElement, isNode } from "../_shared/guards";
+
+// mk-list and mk-list-item are told by their tag names (instanceof is not used).
+const isList = (n: unknown): n is MkList =>
+  isHTMLElement(n) && n.localName === "mk-list";
+const isListItem = (n: unknown): n is MkListItem =>
+  isHTMLElement(n) && n.localName === "mk-list-item";
 
 /**
  * A vertical list to pick one item from, e.g. the views of a page in a side drawer.
@@ -61,9 +68,7 @@ export class MkList extends LitElement {
   }
 
   private itemOf(e: Event): MkListItem | undefined {
-    const item = e
-      .composedPath()
-      .find((n): n is MkListItem => n instanceof MkListItem);
+    const item = e.composedPath().find(isListItem);
     return item && item.parentElement === this && !item.disabled
       ? item
       : undefined;
@@ -110,7 +115,7 @@ export class MkList extends LitElement {
 
   private onFocusOut(e: FocusEvent): void {
     // Leaving the list puts the Tab stop back on the selected item.
-    if (!this.contains(e.relatedTarget as Node | null)) {
+    if (!this.contains(isNode(e.relatedTarget) ? e.relatedTarget : null)) {
       this.roving();
     }
   }
@@ -186,7 +191,7 @@ export class MkListItem extends LitElement {
     // A selected or disabled item set from outside moves the Tab stop.
     if (changed.has("selected") || changed.has("disabled")) {
       const list = this.parentElement;
-      if (list instanceof MkList) {
+      if (isList(list)) {
         list._requestRoving();
       }
     }

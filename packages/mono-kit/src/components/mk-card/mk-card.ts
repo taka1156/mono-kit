@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * A content card (not a link). An optional image on top (slot="image"), a title
@@ -90,7 +91,7 @@ export class MkCard extends LitElement {
   }
 
   private filled(e: Event): boolean {
-    return (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    return slotNodes(e).length > 0;
   }
 
   render() {

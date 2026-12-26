@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import type { TemplateResult } from "lit";
 import { base } from "./base";
+import { isTag } from "./guards";
 
 // The native `checked` property of <input>. Setting it from script fires no event, so each
 // slotted input gets an own `checked` property that calls the native one and then tells every
@@ -173,9 +174,7 @@ export abstract class MkChoice extends LitElement {
     if (path.includes(input)) {
       return;
     }
-    if (
-      path.some((n) => n instanceof HTMLLabelElement && n.control === input)
-    ) {
+    if (path.some((n) => isTag(n, "label") && n.control === input)) {
       return;
     }
     input.click();

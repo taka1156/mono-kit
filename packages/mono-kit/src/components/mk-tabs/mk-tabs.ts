@@ -1,6 +1,13 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { isHTMLElement } from "../_shared/guards";
+
+// mk-tabs and mk-tab are told by their tag names (instanceof is not used).
+const isTabs = (n: unknown): n is MkTabs =>
+  isHTMLElement(n) && n.localName === "mk-tabs";
+const isTab = (n: unknown): n is MkTab =>
+  isHTMLElement(n) && n.localName === "mk-tab";
 
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
@@ -70,7 +77,7 @@ export class MkTabs extends LitElement {
   }
 
   private onClick(e: MouseEvent): void {
-    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
+    const tab = e.composedPath().find(isTab);
     if (!tab || tab.parentElement !== this || tab.selected || tab.disabled) {
       return;
     }
@@ -78,7 +85,7 @@ export class MkTabs extends LitElement {
   }
 
   private onKey(e: KeyboardEvent): void {
-    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
+    const tab = e.composedPath().find(isTab);
     if (!tab || tab.parentElement !== this) {
       return;
     }
@@ -171,7 +178,7 @@ export class MkTab extends LitElement {
     // A selected or disabled tab set from outside moves the Tab stop.
     if (changed.has("selected") || changed.has("disabled")) {
       const tabs = this.parentElement;
-      if (tabs instanceof MkTabs) {
+      if (isTabs(tabs)) {
         tabs._requestRoving();
       }
     }

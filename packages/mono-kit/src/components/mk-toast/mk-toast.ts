@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 import { closeIcon } from "../_shared/icons";
 
 /**
@@ -138,7 +139,7 @@ export class MkToast extends LitElement {
   }
 
   private onAction(e: Event): void {
-    this._action = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._action = slotNodes(e).length > 0;
   }
 
   render() {

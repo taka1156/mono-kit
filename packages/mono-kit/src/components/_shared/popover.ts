@@ -2,6 +2,7 @@ import { LitElement, css, html } from "lit";
 import type { TemplateResult } from "lit";
 import { base, emit } from "./base";
 import { activeElement, containsDeep } from "./focus";
+import { isHTMLElement, slotElements } from "./guards";
 
 const anchorSupported =
   typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
@@ -119,17 +120,19 @@ export abstract class MkPopoverBase extends LitElement {
       pop.showPopover();
     }
     if (!anchorSupported) {
-      const r = (
-        this.renderRoot.querySelector(".anchor") as HTMLElement
-      ).getBoundingClientRect();
-      pop.style.top = `${r.bottom + 4}px`;
-      pop.style.left = `${r.left}px`;
+      const r = this.renderRoot
+        .querySelector<HTMLElement>(".anchor")
+        ?.getBoundingClientRect();
+      if (r) {
+        pop.style.top = `${r.bottom + 4}px`;
+        pop.style.left = `${r.left}px`;
+      }
     }
   }
 
   private attachTrigger(e: Event): void {
-    const el = (e.target as HTMLSlotElement).assignedElements()[0];
-    this.trigger = el instanceof HTMLElement ? el : null;
+    const el = slotElements(e)[0];
+    this.trigger = isHTMLElement(el) ? el : null;
     this.syncTrigger();
   }
 
@@ -169,7 +172,7 @@ export abstract class MkPopoverBase extends LitElement {
   }
 
   private onBeforeToggle(e: Event): void {
-    if ((e as ToggleEvent).newState !== "closed") {
+    if (!("newState" in e) || e.newState !== "closed") {
       return;
     }
     const a = activeElement();
@@ -180,7 +183,7 @@ export abstract class MkPopoverBase extends LitElement {
   }
 
   private onToggle(e: Event): void {
-    const open = (e as ToggleEvent).newState === "open";
+    const open = "newState" in e && e.newState === "open";
     this.open = open;
     this.syncTrigger();
     if (!open && this.focusInside) {

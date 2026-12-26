@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * A link. <mk-link href="https://example.com/">Text</mk-link>
@@ -73,17 +74,15 @@ export class MkLink extends LitElement {
   }
 
   private onIcon(e: Event): void {
-    this.icon = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this.icon = slotNodes(e).length > 0;
     this._iconOnly = this.icon && !this.text;
   }
 
   private onText(e: Event): void {
-    this.text = (e.target as HTMLSlotElement)
-      .assignedNodes()
-      .some(
-        (n) =>
-          n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim() !== "",
-      );
+    this.text = slotNodes(e).some(
+      (n) =>
+        n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim() !== "",
+    );
     this._iconOnly = this.icon && !this.text;
   }
 
