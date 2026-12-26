@@ -28,8 +28,8 @@ const PRINCIPLES: [title: string, text: string][] = [
 // The pages of the site (under 機能を確認): each card is a link as a whole, with an arrow at the top right. id is set
 // on the link whose click needs the page's script (the token list is a view of the catalog).
 const ENTRIES: [title: string, text: string, href: string, id?: string][] = [
-  ['カタログ', '部品を選び、種類や状態を切り替えて見た目を確かめられます。', './catalog'],
   ['トークン一覧', '部品が参照する tokens.css の変数と、その値と見本。', './catalog', 'to-tokens'],
+  ['カタログ', '部品を選び、種類や状態を切り替えて見た目を確かめられます。', './catalog'],
   ['OGP 取得 API のサンプル', '/api/ogp で取った OGP の値を mk-link-card で表示します。', './ogp'],
 ];
 const Arrow = () => (
