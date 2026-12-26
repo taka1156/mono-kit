@@ -51,12 +51,13 @@ app.get("/api/ogp", async (c) => {
     const page = await fetchPage(target, selfHost);
     data = parseOgp(page.html, page.url);
   } catch (error) {
-    if (error instanceof BlockedTarget)
+    if (error instanceof BlockedTarget) {
       return c.json(
         { status: "error", message: "url not allowed" },
         400,
         NO_STORE,
       );
+    }
     console.error(
       "Error fetching OGP data:",
       error instanceof Error ? error.message : error,

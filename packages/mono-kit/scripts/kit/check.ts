@@ -12,7 +12,9 @@ export function checkFiles(
   const errors: Array<string> = [];
   for (const f of ["catalog.md", "examples.md", "custom-elements.json"]) {
     for (const t of allTags(d)) {
-      if (!files[f]?.includes(t)) errors.push(`${f} に ${t} がない`);
+      if (!files[f]?.includes(t)) {
+        errors.push(`${f} に ${t} がない`);
+      }
     }
   }
   return errors;

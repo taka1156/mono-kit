@@ -13,7 +13,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { checkFiles } from "./kit/check.ts";
 import { kitFiles } from "./kit/docs.ts";

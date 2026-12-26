@@ -76,7 +76,7 @@ async function linkCard(href) {
 }
 
 document.querySelector('#links').append(await linkCard('https://example.com/'));`;
-const FEED: Array<[string, string, string, string[]]> = [
+const FEED: Array<[string, string, string, Array<string>]> = [
   [
     "Workers の新しい料金プランが発表された",
     "cloudflare-blog",
@@ -990,7 +990,7 @@ export const stories: Array<Story> = [
               "説明が長いときも、同じ行のカードは高さがそろい、ボタンは下端に付きます。",
             ],
             ["3 つ目のカード", ["note"], "短い説明。"],
-          ] as Array<[string, string[], string]>
+          ] as Array<[string, Array<string>, string]>
         ).map((c) => (
           <mk-card>
             {p.image === "on" && <span slot="image">IMG</span>}

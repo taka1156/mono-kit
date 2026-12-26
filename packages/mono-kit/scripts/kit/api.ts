@@ -301,7 +301,9 @@ export function readApi(
     );
     const hostAttrs: Record<string, Array<string>> = {};
     for (const h of merged("hostAttrs")) {
-      for (const [k, v] of Object.entries(h)) (hostAttrs[k] ??= []).push(...v);
+      for (const [k, v] of Object.entries(h)) {
+        (hostAttrs[k] ??= []).push(...v);
+      }
     }
     // Attribute selectors written with the tag itself (document-level sheets, e.g. mk-table[variant='striped']).
     for (const m of self.file.matchAll(
@@ -316,7 +318,9 @@ export function readApi(
 
     const props = new Map<string, { name: string; opts: string }>();
     for (const o of owns) {
-      for (const p of o.props) props.set(p.name, p);
+      for (const p of o.props) {
+        props.set(p.name, p);
+      }
     }
     const properties: Array<ApiProperty> = [];
     const attributes: Array<ApiAttribute> = [];
@@ -382,11 +386,12 @@ export function readApi(
       ...merged("eventDetails"),
     );
     for (const name of evNames) {
-      if (!details[name])
+      if (!details[name]) {
         gaps.push({
           tag,
           message: `${name} は static events にあるが emit していない`,
         });
+      }
     }
 
     // CSS of the class chain plus the file's module-level sheets (document-level styles).

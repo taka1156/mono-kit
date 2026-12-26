@@ -10,7 +10,6 @@ import { execFileSync } from "node:child_process";
 import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { headersFile } from "mono-kit/kit/docs";
 
 const root = join(import.meta.dirname, "..");

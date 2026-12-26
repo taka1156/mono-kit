@@ -78,7 +78,7 @@ const Table = ({
   rows,
 }: {
   head: Array<string>;
-  rows: Array<unknown>[];
+  rows: Array<Array<unknown>>;
 }) => (
   <mk-table>
     <table>

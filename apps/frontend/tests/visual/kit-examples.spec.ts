@@ -11,13 +11,13 @@ import type { Page } from "@playwright/test";
 
 type Api = {
   tag: string;
-  attributes: Array<{ name: string; values?: string[] }>;
+  attributes: Array<{ name: string; values?: Array<string> }>;
   slots: Array<string>;
 };
 type Data = {
   baseUrl: string;
   install: { html: string };
-  components: Array<{ tag: string; example: string; api: Api[] }>;
+  components: Array<{ tag: string; example: string; api: Array<Api> }>;
   patterns: Array<{ id: string; page: string }>;
 };
 const kit = join(

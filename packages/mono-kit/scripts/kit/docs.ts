@@ -36,8 +36,6 @@ export function apiMarkdown(api: ComponentApi, level: number): string {
   out.push(
     `イベント: ${api.events.length ? api.events.map((e) => `${code(e.name)}（detail: ${e.detail.length ? code(`{ ${e.detail.join(", ")} }`) : "なし"}）`).join("、") : "なし"}`,
     `slot: ${api.slots.length ? api.slots.map((s) => (s ? code(s) : "既定（名前なし）")).join("、") : "なし"}`,
-  );
-  out.push(
     `CSS part: ${api.parts.length ? api.parts.map(code).join("、") : "なし"}`,
   );
   if (api.methods.length) {

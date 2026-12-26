@@ -73,7 +73,7 @@ export const tagsIn = (html: string) => [
 /** Start tags of mk-* elements with their attributes, from markup or script text. */
 export function mkStartTags(
   html: string,
-): Array<{ tag: string; attrs: { name: string; value?: string }[] }> {
+): Array<{ tag: string; attrs: Array<{ name: string; value?: string }> }> {
   return [
     ...html.matchAll(
       /<(mk-[a-z-]+)((?:\s+[^\s=>/]+(?:="[^"]*"|='[^']*')?)*)\s*\/?>/g,
@@ -106,11 +106,14 @@ export function buildKit(
     ...(m.children ?? []).map((c) => c.tag),
   ]);
   for (const t of metaTags) {
-    if (!byTag.has(t)) errors.push(`メタデータの ${t} は登録されていない`);
+    if (!byTag.has(t)) {
+      errors.push(`メタデータの ${t} は登録されていない`);
+    }
   }
   for (const t of byTag.keys()) {
-    if (!metaTags.includes(t))
+    if (!metaTags.includes(t)) {
       errors.push(`${t} は登録されているがメタデータがない`);
+    }
   }
   for (const t of metaTags.filter((t, i) => metaTags.indexOf(t) !== i)) {
     errors.push(`${t} がメタデータに 2 回ある`);
@@ -122,10 +125,11 @@ export function buildKit(
       ),
     ].map((m) => m[1]),
   );
-  for (const dir of new Set(apis.map((a) => a.path.split("/")[2])))
+  for (const dir of new Set(apis.map((a) => a.path.split("/")[2]))) {
     if (!registered.has(dir)) {
       errors.push(`${dir} は src/components/index.ts で読み込まれていない`);
     }
+  }
 
   const components: Array<KitComponent> = metas.map((m) => ({
     ...m,
@@ -193,8 +197,9 @@ export function buildKit(
   }
   const ids: Array<PatternId> = ["dashboard", "form", "list", "settings"];
   for (const id of ids) {
-    if (!patterns.some((p) => p.id === id))
+    if (!patterns.some((p) => p.id === id)) {
       errors.push(`画面パターン ${id} がない`);
+    }
   }
 
   return {
