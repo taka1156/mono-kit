@@ -43,6 +43,11 @@ export default defineConfig({
     },
     overrides: [
       {
+        // Workers write logs only through console, so the Worker's error log stays.
+        files: ["apps/backend/src/index.ts"],
+        rules: { "no-console": "off" },
+      },
+      {
         // The preset's React rules don't fit hono/jsx (class, for, and so on).
         files: ["**/*.tsx"],
         rules: {
