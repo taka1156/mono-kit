@@ -283,7 +283,7 @@ export class MkLinkCard extends LitElement {
 
   protected willUpdate(changed: Map<string, unknown>): void {
     if (changed.has("cardType")) this.measure();
-    if (changed.has("href") || changed.has("ogpOrigin")) this.loadOgp();
+    if (changed.has("href") || changed.has("ogpOrigin")) void this.loadOgp();
   }
 
   private endpoint(): string {

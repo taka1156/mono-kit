@@ -17,5 +17,12 @@ export default defineConfig({
     },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
+    overrides: [
+      {
+        // Lit calls the handlers in its templates (@click=${this.onClick}) with the component as `this`.
+        files: ["packages/mono-kit/src/components/**"],
+        rules: { "typescript/unbound-method": "off" },
+      },
+    ],
   },
 });

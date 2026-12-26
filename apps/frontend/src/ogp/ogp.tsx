@@ -126,7 +126,7 @@ async function add(href: string) {
 const input = $<HTMLInputElement>("url");
 const submit = () => {
   if (!input.reportValidity()) return;
-  add(input.value);
+  void add(input.value);
   input.value = "";
 };
 $("form").addEventListener("submit", (e) => {
@@ -139,4 +139,4 @@ $("width").addEventListener("mk-change", (e) => {
   cards.style.setProperty("--w", `${tab.dataset.w}px`);
 });
 
-for (const href of SAMPLES) add(href);
+for (const href of SAMPLES) void add(href);
