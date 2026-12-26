@@ -12,13 +12,21 @@ const direction = (page: Page, id: string) =>
   page
     .locator(`#${id}`)
     .evaluate(
-      (el) => getComputedStyle(el.shadowRoot!.querySelector('[part="card"]')!).flexDirection,
+      (el) =>
+        getComputedStyle(el.shadowRoot!.querySelector('[part="card"]')!)
+          .flexDirection,
     );
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto("/catalog?component=button&theme=light&accent=cyan&isolate=1");
-  await page.waitForFunction(() => customElements.get("mk-link-card") !== undefined);
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) =>
+    route.abort(),
+  );
+  await page.goto(
+    "/catalog?component=button&theme=light&accent=cyan&isolate=1",
+  );
+  await page.waitForFunction(
+    () => customElements.get("mk-link-card") !== undefined,
+  );
 });
 
 test('mk-link-card layout="auto" picks large or small from card-type and the image size', async ({
@@ -39,8 +47,14 @@ test('mk-link-card layout="auto" picks large or small from card-type and the ima
         'card-type="summary_large_image"',
       ),
       card("none", "", 'card-type="summary_large_image"'),
-      card("hint", `<img slot="image" src="${svg(400, 400)}" width="1200" height="630" alt="">`),
-      card("wrapped", `<picture slot="image"><img src="${svg(1200, 630)}" alt=""></picture>`),
+      card(
+        "hint",
+        `<img slot="image" src="${svg(400, 400)}" width="1200" height="630" alt="">`,
+      ),
+      card(
+        "wrapped",
+        `<picture slot="image"><img src="${svg(1200, 630)}" alt=""></picture>`,
+      ),
     ].join(""),
   );
   await expect.poll(() => direction(page, "wide")).toBe("column");
@@ -64,17 +78,27 @@ test('mk-link-card layout="auto" follows a replaced image and a changed card-typ
   );
   await expect.poll(() => direction(page, "c")).toBe("row");
   await page.evaluate(
-    (src) => (document.querySelector("#c img") as HTMLImageElement).setAttribute("src", src),
+    (src) =>
+      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
+        "src",
+        src,
+      ),
     svg(1200, 630),
   );
   await expect.poll(() => direction(page, "c")).toBe("column");
   await page.evaluate(
-    (src) => (document.querySelector("#c img") as HTMLImageElement).setAttribute("src", src),
+    (src) =>
+      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
+        "src",
+        src,
+      ),
     svg(400, 400),
   );
   await expect.poll(() => direction(page, "c")).toBe("row");
   await page.evaluate(() =>
-    document.querySelector("#c")!.setAttribute("card-type", "summary_large_image"),
+    document
+      .querySelector("#c")!
+      .setAttribute("card-type", "summary_large_image"),
   );
   await expect.poll(() => direction(page, "c")).toBe("column");
 });
@@ -95,7 +119,9 @@ test("mk-link-card keeps the small card beside its thumbnail on a narrow screen"
   expect(await direction(page, "row")).toBe("column");
 });
 
-test("mk-link-card leaves the image box out when the image slot is empty", async ({ page }) => {
+test("mk-link-card leaves the image box out when the image slot is empty", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await page.evaluate(() => {
     document.body.innerHTML = `<mk-link-card id="c" href="#">Title<span slot="url">example.com</span></mk-link-card>`;
@@ -105,23 +131,31 @@ test("mk-link-card leaves the image box out when the image slot is empty", async
       .locator("#c")
       .evaluate(
         (el) =>
-          getComputedStyle(el.shadowRoot!.querySelector('[part="image"]')!).display !== "none",
+          getComputedStyle(el.shadowRoot!.querySelector('[part="image"]')!)
+            .display !== "none",
       );
   await expect.poll(imageShown).toBe(false);
   await page.evaluate(() =>
-    document.querySelector("#c")!.insertAdjacentHTML("afterbegin", '<span slot="image">OGP</span>'),
+    document
+      .querySelector("#c")!
+      .insertAdjacentHTML("afterbegin", '<span slot="image">OGP</span>'),
   );
   await expect.poll(imageShown).toBe(true);
-  await page.evaluate(() => document.querySelector('#c [slot="image"]')!.remove());
+  await page.evaluate(() =>
+    document.querySelector('#c [slot="image"]')!.remove(),
+  );
   await expect.poll(imageShown).toBe(false);
 });
 
 test("mk-link-card puts a gap between cards that follow each other, and takes mk-prose spacing", async ({
   page,
 }) => {
-  await page.waitForFunction(() => customElements.get("mk-prose") !== undefined);
+  await page.waitForFunction(
+    () => customElements.get("mk-prose") !== undefined,
+  );
   await page.evaluate(() => {
-    const card = (id: string) => `<mk-link-card id="${id}" href="#">Title</mk-link-card>`;
+    const card = (id: string) =>
+      `<mk-link-card id="${id}" href="#">Title</mk-link-card>`;
     document.body.innerHTML = `<div>${card("a")}${card("b")}</div><mk-prose><p id="p">Text</p>${card("c")}${card("d")}</mk-prose>`;
   });
   const gap = (upper: string, lower: string) =>
@@ -133,7 +167,10 @@ test("mk-link-card puts a gap between cards that follow each other, and takes mk
     );
   const space = (name: string) =>
     page.evaluate(
-      (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)),
+      (n) =>
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(n),
+        ),
       name,
     );
   expect(await gap("a", "b")).toBe(await space("--space-4"));
@@ -144,7 +181,9 @@ test("mk-link-card puts a gap between cards that follow each other, and takes mk
 test("mk-link-card keeps the image square-cornered and filling its box inside mk-prose", async ({
   page,
 }) => {
-  await page.waitForFunction(() => customElements.get("mk-prose") !== undefined);
+  await page.waitForFunction(
+    () => customElements.get("mk-prose") !== undefined,
+  );
   await page.evaluate(
     (src) => {
       document.body.innerHTML = `<mk-prose><mk-link-card id="v" href="#" layout="vert"><img slot="image" src="${src}" alt="">Title</mk-link-card>
@@ -155,7 +194,9 @@ test("mk-link-card keeps the image square-cornered and filling its box inside mk
   for (const id of ["v", "r"]) {
     const box = await page.locator(`#${id}`).evaluate((el) => {
       const img = el.querySelector("img")!.getBoundingClientRect();
-      const frame = el.shadowRoot!.querySelector('[part="image"]')!.getBoundingClientRect();
+      const frame = el
+        .shadowRoot!.querySelector('[part="image"]')!
+        .getBoundingClientRect();
       return {
         radius: getComputedStyle(el.querySelector("img")!).borderTopLeftRadius,
         w: img.width - frame.width,
@@ -168,12 +209,16 @@ test("mk-link-card keeps the image square-cornered and filling its box inside mk
   }
 });
 
-test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", async ({ page }) => {
+test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", async ({
+  page,
+}) => {
   const asked: string[] = [];
   await page.route("https://img.example/wide.svg", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
-      body: decodeURIComponent(svg(1200, 630).slice("data:image/svg+xml,".length)),
+      body: decodeURIComponent(
+        svg(1200, 630).slice("data:image/svg+xml,".length),
+      ),
     }),
   );
   await page.route("https://ogp.example/api/ogp?*", async (route) => {
@@ -196,10 +241,18 @@ test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", asy
     document.body.innerHTML = card("a") + card("b");
   });
   await expect
-    .poll(() => page.locator("#a").evaluate((el) => el.textContent?.includes("Read title")))
+    .poll(() =>
+      page
+        .locator("#a")
+        .evaluate((el) => el.textContent?.includes("Read title")),
+    )
     .toBe(true);
   await expect
-    .poll(() => page.locator("#b").evaluate((el) => el.textContent?.includes("Read title")))
+    .poll(() =>
+      page
+        .locator("#b")
+        .evaluate((el) => el.textContent?.includes("Read title")),
+    )
     .toBe(true);
   // The same origin and URL are asked once for the page; the path comes from the card.
   expect(asked).toEqual([
@@ -211,7 +264,9 @@ test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", asy
     description: el.querySelector('[slot="description"]')?.textContent,
     url: el.querySelector('[slot="url"]')?.textContent,
     cardType: el.getAttribute("card-type"),
-    busy: el.shadowRoot!.querySelector('[part="card"]')!.hasAttribute("aria-busy"),
+    busy: el
+      .shadowRoot!.querySelector('[part="card"]')!
+      .hasAttribute("aria-busy"),
   }));
   expect(filled).toEqual({
     html: true,
@@ -243,14 +298,21 @@ test("mk-link-card with ogp-origin shows skeleton bars while reading and keeps i
   });
   const state = (id: string) =>
     page.locator(`#${id}`).evaluate((el) => ({
-      busy: el.shadowRoot!.querySelector('[part="card"]')!.getAttribute("aria-busy"),
+      busy: el
+        .shadowRoot!.querySelector('[part="card"]')!
+        .getAttribute("aria-busy"),
       skeleton: el.shadowRoot!.querySelectorAll(".sk").length,
       titleShown:
-        getComputedStyle(el.shadowRoot!.querySelector('[part="title"]')!).display !== "none",
+        getComputedStyle(el.shadowRoot!.querySelector('[part="title"]')!)
+          .display !== "none",
     }));
-  await expect.poll(() => state("kept")).toEqual({ busy: "true", skeleton: 2, titleShown: false });
+  await expect
+    .poll(() => state("kept"))
+    .toEqual({ busy: "true", skeleton: 2, titleShown: false });
   release();
-  await expect.poll(() => state("kept")).toEqual({ busy: null, skeleton: 0, titleShown: true });
+  await expect
+    .poll(() => state("kept"))
+    .toEqual({ busy: null, skeleton: 0, titleShown: true });
   expect(await page.locator("#kept").evaluate((el) => el.innerHTML)).toBe(
     'https://example.com/b<span slot="url">example.com</span>',
   );

@@ -39,7 +39,11 @@ const V4_BLOCKED: [string, number][] = [
 
 const v4ToInt = (ip: string): number | null => {
   const parts = ip.split(".");
-  if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && +p <= 255)) return null;
+  if (
+    parts.length !== 4 ||
+    !parts.every((p) => /^\d{1,3}$/.test(p) && +p <= 255)
+  )
+    return null;
   return parts.reduce((n, p) => n * 256 + +p, 0);
 };
 
@@ -70,7 +74,8 @@ const v6Groups = (ip: string): number[] | null => {
   const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
   if (fill < 0) return null;
   const groups = [...head, ...Array(fill).fill("0"), ...tail];
-  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return null;
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g)))
+    return null;
   return groups.map((g) => parseInt(g, 16));
 };
 
@@ -121,7 +126,10 @@ export function checkTarget(raw: string, selfHost: string): URL | null {
 export class BlockedTarget extends Error {}
 
 /** Fetches the page, checking the first URL and every redirect; returns the HTML and its final URL. */
-export async function fetchPage(start: URL, selfHost: string): Promise<{ html: string; url: URL }> {
+export async function fetchPage(
+  start: URL,
+  selfHost: string,
+): Promise<{ html: string; url: URL }> {
   let url = start;
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   for (let hop = 0; ; hop++) {
@@ -133,9 +141,11 @@ export async function fetchPage(start: URL, selfHost: string): Promise<{ html: s
     if (res.status >= 300 && res.status < 400) {
       await res.body?.cancel();
       const location = res.headers.get("Location");
-      if (!location || hop >= MAX_REDIRECTS) throw new Error("too many or broken redirects");
+      if (!location || hop >= MAX_REDIRECTS)
+        throw new Error("too many or broken redirects");
       const next = checkTarget(new URL(location, url).href, selfHost);
-      if (!next) throw new BlockedTarget("redirect to a URL that is not allowed");
+      if (!next)
+        throw new BlockedTarget("redirect to a URL that is not allowed");
       url = next;
       continue;
     }
@@ -196,10 +206,15 @@ export function parseOgp(html: string, pageUrl: URL): Ogp {
       meta('meta[property="og:description"]') ||
       meta('meta[name="twitter:description"]') ||
       meta('meta[name="description"]'),
-    image: webUrl(meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]'), pageUrl),
+    image: webUrl(
+      meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]'),
+      pageUrl,
+    ),
     url:
-      webUrl(meta('meta[property="og:url"]') || meta('meta[name="twitter:url"]'), pageUrl) ||
-      pageUrl.href,
+      webUrl(
+        meta('meta[property="og:url"]') || meta('meta[name="twitter:url"]'),
+        pageUrl,
+      ) || pageUrl.href,
     cardType: meta('meta[name="twitter:card"]') || "summary",
     error: "",
   };
@@ -211,7 +226,10 @@ export function parseOgp(html: string, pageUrl: URL): Ogp {
  * subdomains ("https://*.example.com", which does not match example.com itself) or "*".
  * Empty: no cross-origin access from browsers (same-origin pages still work).
  */
-export function allowedOrigin(origin: string, allowed: string | undefined): string | null {
+export function allowedOrigin(
+  origin: string,
+  allowed: string | undefined,
+): string | null {
   if (!origin || !allowed) return null;
   for (const entry of allowed
     .split(",")
@@ -220,7 +238,11 @@ export function allowedOrigin(origin: string, allowed: string | undefined): stri
     if (entry === "*") return "*";
     if (entry === origin) return origin;
     const m = entry.match(/^(https?:\/\/)\*\.(.+)$/);
-    if (m && origin.startsWith(m[1]) && origin.slice(m[1].length).endsWith(`.${m[2]}`))
+    if (
+      m &&
+      origin.startsWith(m[1]) &&
+      origin.slice(m[1].length).endsWith(`.${m[2]}`)
+    )
       return origin;
   }
   return null;

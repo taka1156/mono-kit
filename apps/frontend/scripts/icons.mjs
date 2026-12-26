@@ -22,7 +22,9 @@ const join = 30; // where the arches meet the stems
 const base = 44;
 const bar = { x: 47, y: 38, w: 8, h: 6 };
 
-const svg = (radius) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+const svg = (
+  radius,
+) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <rect width="64" height="64" rx="${radius}" fill="${bg}"/>
 <path d="M${stems[0]} ${base}V${xHeight}M${stems[0]} ${join}a${r} ${r} 0 0 1 ${r * 2} 0v${base - join}M${stems[1]} ${join}a${r} ${r} 0 0 1 ${r * 2} 0v${base - join}" fill="none" stroke="${fg}" stroke-width="${stroke}"/>
 <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" fill="${accent}"/>
@@ -39,7 +41,8 @@ const inGlyph = (x, y) =>
     const d = Math.hypot(x - cx, y - join);
     return y <= join && d >= r - h && d <= r + h;
   });
-const inBar = (x, y) => inRect(x, y, bar.x, bar.y, bar.x + bar.w, bar.y + bar.h);
+const inBar = (x, y) =>
+  inRect(x, y, bar.x, bar.y, bar.x + bar.w, bar.y + bar.h);
 const inTile = (x, y, radius) => {
   const cx = Math.min(Math.max(x, radius), 64 - radius);
   const cy = Math.min(Math.max(y, radius), 64 - radius);
@@ -116,5 +119,8 @@ function ico(size, image) {
 
 writeFileSync("src/public/favicon.svg", svg(14));
 writeFileSync("src/public/favicon.ico", ico(32, render(32, { radius: 14 })));
-writeFileSync("src/public/apple-touch-icon.png", render(180, { radius: 0, scale: 0.8 }));
+writeFileSync(
+  "src/public/apple-touch-icon.png",
+  render(180, { radius: 0, scale: 0.8 }),
+);
 console.log("icons: src/public/favicon.svg, favicon.ico, apple-touch-icon.png");

@@ -6,7 +6,12 @@
 export const SPLASH_MS = 2900; // how long the picture plays before the splash closes
 
 export const SplashArt = () => (
-  <svg class="art" viewBox="0 0 1200 630" role="img" aria-label="mono-kit: Monochrome + one accent">
+  <svg
+    class="art"
+    viewBox="0 0 1200 630"
+    role="img"
+    aria-label="mono-kit: Monochrome + one accent"
+  >
     <rect class="frame" x="40.5" y="40.5" width="1119" height="549" rx="20" />
     <text class="tag" x="120" y="132" font-size="22" letter-spacing="4.4">
       UI COMPONENTS
@@ -27,7 +32,13 @@ export const SplashArt = () => (
     </text>
     <g class="press p1">
       <rect class="accent" x="121" y="461" width="146" height="55" rx="10" />
-      <text class="on-accent" x="194" y="496" font-size="24" text-anchor="middle">
+      <text
+        class="on-accent"
+        x="194"
+        y="496"
+        font-size="24"
+        text-anchor="middle"
+      >
         Button
       </text>
     </g>

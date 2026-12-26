@@ -2,8 +2,8 @@
 // preview built from the control values. The snapshot tests open a story with its controls set
 // from the URL (tests/visual/cases.ts), so control names and values are part of that contract.
 import type { Child } from "hono/jsx";
-import markdownSource from "./markdown.ts?raw";
 import { samples } from "./markdown-samples.ts";
+import markdownSource from "./markdown.ts?raw";
 
 export type Control =
   | [key: string, kind: "seg", options: string[]]
@@ -77,15 +77,26 @@ async function linkCard(href) {
 
 document.querySelector('#links').append(await linkCard('https://example.com/'));`;
 const FEED: [string, string, string, string[]][] = [
-  ["Workers の新しい料金プランが発表された", "cloudflare-blog", "2026-12-20", ["workers"]],
+  [
+    "Workers の新しい料金プランが発表された",
+    "cloudflare-blog",
+    "2026-12-20",
+    ["workers"],
+  ],
   ["Hono 5 のリリースノート", "github", "2026-12-19", ["hono", "release"]],
-  ["D1 の読み取りレプリカが一般提供に", "cloudflare-blog", "2026-12-18", ["d1"]],
+  [
+    "D1 の読み取りレプリカが一般提供に",
+    "cloudflare-blog",
+    "2026-12-18",
+    ["d1"],
+  ],
   ["Go 1.27 の新機能まとめ", "zenn", "2026-12-17", ["go"]],
   ["Rust で書く小さな CLI", "qiita", "2026-12-15", ["rust", "cli"]],
 ];
 
 /** Puts a space between inline items, as markup written on one line would have. */
-const spaced = (items: Child[]): Child[] => items.flatMap((x, i) => (i ? [" ", x] : [x]));
+const spaced = (items: Child[]): Child[] =>
+  items.flatMap((x, i) => (i ? [" ", x] : [x]));
 /** Leaves an attribute out unless the condition holds. */
 const when = <T,>(cond: boolean, value: T) => (cond ? value : undefined);
 
@@ -132,7 +143,8 @@ const Empty = (p: Props) => (
         <path d="M3 13h5l1 3h6l1-3h5" />
       </svg>
     )}
-    <span slot="title">まだ項目がありません</span>最初の項目を追加すると、ここに一覧が出ます。
+    <span slot="title">まだ項目がありません</span>
+    最初の項目を追加すると、ここに一覧が出ます。
     {p.action === "on" && (
       <mk-button slot="action" size="sm">
         項目を追加
@@ -326,11 +338,16 @@ export const stories: Story[] = [
     ],
     r: (p) => (
       <mk-tabs variant={p.style}>
-        {["GitHub", "Cloudflare", "PR", "設定"].slice(0, +p.count).map((t, i, a) => (
-          <mk-tab selected={i === 0} disabled={p.disabled === "on" && i === a.length - 1}>
-            {t}
-          </mk-tab>
-        ))}
+        {["GitHub", "Cloudflare", "PR", "設定"]
+          .slice(0, +p.count)
+          .map((t, i, a) => (
+            <mk-tab
+              selected={i === 0}
+              disabled={p.disabled === "on" && i === a.length - 1}
+            >
+              {t}
+            </mk-tab>
+          ))}
       </mk-tabs>
     ),
   },
@@ -362,10 +379,18 @@ export const stories: Story[] = [
     ],
     r: (p) => {
       const card = (title: string) => (
-        <mk-link-card href="#" layout={p.layout} card-type={when(p.card !== "summary", p.card)}>
+        <mk-link-card
+          href="#"
+          layout={p.layout}
+          card-type={when(p.card !== "summary", p.card)}
+        >
           {p.image === "placeholder" && <span slot="image">OGP</span>}
           {(p.image === "wide" || p.image === "square") && (
-            <img slot="image" src={p.image === "wide" ? WIDE_IMG : SQUARE_IMG} alt="" />
+            <img
+              slot="image"
+              src={p.image === "wide" ? WIDE_IMG : SQUARE_IMG}
+              alt=""
+            />
           )}
           {title}
           <span slot="description">
@@ -395,10 +420,20 @@ export const stories: Story[] = [
     },
     // 2 枚や本文の中のときは、カタログの枠の gap ではなく部品の間隔で並ぶように 1 つの箱に入れる
     wrap: (p, view) =>
-      p.count === "2" || p.context === "prose" ? <div class="demo-wide">{view}</div> : view,
+      p.count === "2" || p.context === "prose" ? (
+        <div class="demo-wide">{view}</div>
+      ) : (
+        view
+      ),
     extra: () => [
-      { title: "ogp-origin で OGP 取得 API を読ませる", text: OGP_ORIGIN_EXAMPLE },
-      { title: "OGP 取得 API の結果を使う側で組み立てる", text: OGP_API_EXAMPLE },
+      {
+        title: "ogp-origin で OGP 取得 API を読ませる",
+        text: OGP_ORIGIN_EXAMPLE,
+      },
+      {
+        title: "OGP 取得 API の結果を使う側で組み立てる",
+        text: OGP_API_EXAMPLE,
+      },
     ],
   },
   {
@@ -416,11 +451,13 @@ export const stories: Story[] = [
             {f[0]}
             <span slot="source">{f[1]}</span>
             <span slot="date">{f[2]}</span>
-            {p.tags === "on" && f[3].map((t) => <mk-tag slot="tags">#{t}</mk-tag>)}
+            {p.tags === "on" &&
+              f[3].map((t) => <mk-tag slot="tags">#{t}</mk-tag>)}
           </mk-feed-item>
         ))}
         <mk-empty slot="empty">
-          <span slot="title">まだ記事がありません</span>新しい記事が届くと、ここに一覧が出ます。
+          <span slot="title">まだ記事がありません</span>
+          新しい記事が届くと、ここに一覧が出ます。
         </mk-empty>
       </mk-feed>
     ),
@@ -435,7 +472,10 @@ export const stories: Story[] = [
       ["current", "seg", ["一覧", "クイズ", "設定"]],
     ],
     r: (p) => (
-      <mk-nav direction={p.direction} variant={when(p.variant === "plain", "plain")}>
+      <mk-nav
+        direction={p.direction}
+        variant={when(p.variant === "plain", "plain")}
+      >
         {["一覧", "クイズ", "ロードマップ", "設定"].map((t) => (
           <a href="#" aria-current={when(t === p.current, "page")}>
             {t}
@@ -452,7 +492,12 @@ export const stories: Story[] = [
       ["expanded", "seg", ["off", "on"]],
       ["label", "text", "メニュー"],
     ],
-    r: (p) => <mk-menu-button label={p.label} expanded={p.expanded === "on"}></mk-menu-button>,
+    r: (p) => (
+      <mk-menu-button
+        label={p.label}
+        expanded={p.expanded === "on"}
+      ></mk-menu-button>
+    ),
   },
   {
     id: "appbar",
@@ -482,7 +527,9 @@ export const stories: Story[] = [
         <mk-menu-button slot="menu" label="メニュー"></mk-menu-button>
       </mk-app-bar>
     ),
-    wrap: (p, view) => <div class={p.width === "wide" ? "demo-wide" : "demo-narrow"}>{view}</div>,
+    wrap: (p, view) => (
+      <div class={p.width === "wide" ? "demo-wide" : "demo-narrow"}>{view}</div>
+    ),
   },
   {
     id: "toc",
@@ -546,7 +593,9 @@ export const stories: Story[] = [
       ["kind", "seg", ["spinner", "dots", "skeleton"]],
       ["size", "seg", ["24", "32", "48"]],
     ],
-    r: (p) => <mk-loading kind={p.kind} size={p.size} label="読み込み中"></mk-loading>,
+    r: (p) => (
+      <mk-loading kind={p.kind} size={p.size} label="読み込み中"></mk-loading>
+    ),
   },
   {
     id: "toggle",
@@ -604,7 +653,9 @@ export const stories: Story[] = [
       </mk-code>
     ),
     extra: (p) =>
-      p.highlight === "shiki" ? [{ title: "変換の実装（Shiki）", text: markdownSource }] : [],
+      p.highlight === "shiki"
+        ? [{ title: "変換の実装（Shiki）", text: markdownSource }]
+        : [],
   },
   {
     id: "table",
@@ -648,7 +699,9 @@ export const stories: Story[] = [
                   <td>{r[1]}</td>
                   {num && <td data-num>{r[3].toLocaleString("en-US")}</td>}
                   <td>
-                    <mk-pill level={r[2]}>{r[2] === "ok" ? "余裕" : "注意"}</mk-pill>
+                    <mk-pill level={r[2]}>
+                      {r[2] === "ok" ? "余裕" : "注意"}
+                    </mk-pill>
                   </td>
                   {act && (
                     <td data-actions>
@@ -786,7 +839,11 @@ export const stories: Story[] = [
     desc: "画面の隅に重ねて出す通知。読み上げ用の領域（mk-toast-region）に入れる。出す判断・表示時間・並べる数は使う側が持つ。閉じるボタンは mk-close を出すだけなので、使う側が取り除く。",
     c: [
       ["tone", "seg", ["info", "ok", "warn", "danger"]],
-      ["placement", "seg", ["bottom-end", "bottom-start", "top-end", "top-start"]],
+      [
+        "placement",
+        "seg",
+        ["bottom-end", "bottom-start", "top-end", "top-start"],
+      ],
       ["action", "seg", ["on", "off"]],
     ],
     r: (p) => (
@@ -853,8 +910,14 @@ export const stories: Story[] = [
     r: (p) => (
       <mk-accordion>
         {[
-          ["対応しているブラウザは", "最新の Chrome・Edge・Firefox・Safari です。"],
-          ["設定はどこに保存されますか", "このブラウザの中だけに保存されます。"],
+          [
+            "対応しているブラウザは",
+            "最新の Chrome・Edge・Firefox・Safari です。",
+          ],
+          [
+            "設定はどこに保存されますか",
+            "このブラウザの中だけに保存されます。",
+          ],
           ["データを消すには", "設定画面の「データを消す」から消せます。"],
         ].map((q, i) => (
           <details
@@ -914,7 +977,11 @@ export const stories: Story[] = [
       <>
         {(
           [
-            ["サンプルのタイトル", ["design", "web"], "カードの説明文が入ります。"],
+            [
+              "サンプルのタイトル",
+              ["design", "web"],
+              "カードの説明文が入ります。",
+            ],
             [
               "2 つ目のカード",
               ["release"],
@@ -926,7 +993,8 @@ export const stories: Story[] = [
           <mk-card>
             {p.image === "on" && <span slot="image">IMG</span>}
             <h3 slot="title">{c[0]}</h3>
-            {p.meta === "on" && c[1].map((t) => <mk-tag slot="meta">#{t}</mk-tag>)}
+            {p.meta === "on" &&
+              c[1].map((t) => <mk-tag slot="meta">#{t}</mk-tag>)}
             {c[2]}
             {p.actions === "on" && (
               <mk-button slot="actions" size="sm" variant="secondary">
@@ -947,7 +1015,10 @@ export const stories: Story[] = [
     r: (p) => <mk-prose data-markdown={p.sample}></mk-prose>,
     extra: (p) => [
       { title: "Markdown", text: samples[p.sample] },
-      { title: "変換の実装（marked・marked-alert・Shiki）", text: markdownSource },
+      {
+        title: "変換の実装（marked・marked-alert・Shiki）",
+        text: markdownSource,
+      },
     ],
   },
   {

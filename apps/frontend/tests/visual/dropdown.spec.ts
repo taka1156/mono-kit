@@ -4,22 +4,30 @@ import { test, expect, type Page } from "@playwright/test";
 // menu, and Esc, Tab and a click outside close it with focus back on the trigger.
 
 async function load(page: Page) {
-  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) =>
+    route.abort(),
+  );
   await page.goto("/catalog?component=dropdown&open=off&isolate=1");
-  await page.waitForFunction(() => customElements.get("mk-dropdown") !== undefined);
+  await page.waitForFunction(
+    () => customElements.get("mk-dropdown") !== undefined,
+  );
   await page.evaluate(() => {
     const w = window as unknown as { picks: string[] };
     w.picks = [];
-    document.addEventListener("mk-select", (e) => w.picks.push((e as CustomEvent).detail.value));
+    document.addEventListener("mk-select", (e) =>
+      w.picks.push((e as CustomEvent).detail.value),
+    );
   });
 }
 
 // Only the preview's dropdown: the catalog's header has its own (display mode and accent).
-const trigger = (page: Page) => page.locator("#canvas mk-dropdown mk-button button");
+const trigger = (page: Page) =>
+  page.locator("#canvas mk-dropdown mk-button button");
 const pop = (page: Page) => page.locator("#canvas mk-dropdown .pop");
 const item = (page: Page, value: string) =>
   page.locator(`#canvas mk-menu-item[value=${value}] button`);
-const picks = (page: Page) => page.evaluate(() => (window as unknown as { picks: string[] }).picks);
+const picks = (page: Page) =>
+  page.evaluate(() => (window as unknown as { picks: string[] }).picks);
 
 test("mk-dropdown opens with ArrowDown on the first item and moves past disabled items", async ({
   page,
@@ -49,7 +57,9 @@ test("mk-dropdown opens with ArrowUp on the last item", async ({ page }) => {
   await expect(item(page, "delete")).toBeFocused();
 });
 
-test("mk-dropdown picks with Enter, fires mk-select and returns focus", async ({ page }) => {
+test("mk-dropdown picks with Enter, fires mk-select and returns focus", async ({
+  page,
+}) => {
   await load(page);
   await trigger(page).focus();
   await page.keyboard.press("Enter");
@@ -61,7 +71,9 @@ test("mk-dropdown picks with Enter, fires mk-select and returns focus", async ({
   await expect(trigger(page)).toBeFocused();
 });
 
-test("mk-dropdown picks with a click and ignores a disabled item", async ({ page }) => {
+test("mk-dropdown picks with a click and ignores a disabled item", async ({
+  page,
+}) => {
   await load(page);
   await trigger(page).click();
   await item(page, "archive").click({ force: true });

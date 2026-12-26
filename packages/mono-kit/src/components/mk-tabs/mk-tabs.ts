@@ -59,13 +59,16 @@ export class MkTabs extends LitElement {
   // The selected tab (or the first one that is not disabled) is the one in the Tab order.
   private roving(): void {
     const tabs = this.tabs();
-    const stop = tabs.find((t) => t.selected && !t.disabled) ?? tabs.find((t) => !t.disabled);
+    const stop =
+      tabs.find((t) => t.selected && !t.disabled) ??
+      tabs.find((t) => !t.disabled);
     for (const t of tabs) t.focusable = t === stop;
   }
 
   private onClick(e: MouseEvent): void {
     const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
-    if (!tab || tab.parentElement !== this || tab.selected || tab.disabled) return;
+    if (!tab || tab.parentElement !== this || tab.selected || tab.disabled)
+      return;
     this.select(tab);
   }
 
@@ -99,7 +102,10 @@ export class MkTabs extends LitElement {
 
 /** One tab inside mk-tabs. The selected attribute marks the current tab; disabled skips it. */
 export class MkTab extends LitElement {
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
   static properties = {
     selected: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },

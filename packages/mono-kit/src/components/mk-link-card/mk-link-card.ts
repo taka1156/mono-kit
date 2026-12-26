@@ -45,7 +45,12 @@ const isLarge = (cardType: string | undefined, w: number, h: number): boolean =>
 // endpoint and URL for the whole page, so the same link shown twice is read once (the API's
 // Cache-Control also lets the browser keep the answer). A failed read is not kept, so a
 // later card can try again.
-type Ogp = { title: string; description: string; image: string; cardType: string };
+type Ogp = {
+  title: string;
+  description: string;
+  image: string;
+  cardType: string;
+};
 const OGP_PATH = "/api/ogp";
 const ogpCache = new Map<string, Promise<Ogp | null>>();
 
@@ -309,7 +314,8 @@ export class MkLinkCard extends LitElement {
     if (this._endpoint !== endpoint) return;
     this._loading = false;
     if (ogp) this.fill(ogp);
-    else if (!this.textContent?.trim() && !this.children.length) this.fill(null);
+    else if (!this.textContent?.trim() && !this.children.length)
+      this.fill(null);
   }
 
   // Replaces the light DOM with the read values (text goes in as text, never as HTML). With no
@@ -349,7 +355,8 @@ export class MkLinkCard extends LitElement {
     const el = (e.target as HTMLSlotElement).assignedElements()[0];
     // With nothing in the image slot the image box is left out, so no empty band shows.
     this._image = !!el;
-    const img = el && (el instanceof HTMLImageElement ? el : el.querySelector("img"));
+    const img =
+      el && (el instanceof HTMLImageElement ? el : el.querySelector("img"));
     this._pic = !!img;
     this.watch(img ?? undefined);
   };
@@ -377,7 +384,14 @@ export class MkLinkCard extends LitElement {
   };
 
   render() {
-    const size = this.layout === "auto" ? (this._large ? "large" : this._pic ? "small" : "") : "";
+    const size =
+      this.layout === "auto"
+        ? this._large
+          ? "large"
+          : this._pic
+            ? "small"
+            : ""
+        : "";
     return html`<a
       part="card"
       class=${size}

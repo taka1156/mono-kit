@@ -9,7 +9,10 @@ import { base } from "../_shared/base";
  * label is the accessible name (default "Menu").
  */
 export class MkMenuButton extends LitElement {
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
   static properties = {
     expanded: { type: Boolean, reflect: true },
     label: {},

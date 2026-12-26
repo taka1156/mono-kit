@@ -4,9 +4,13 @@ import { test, expect, type Page } from "@playwright/test";
 // back to the trigger when it was inside, and aria-expanded follows.
 
 async function load(page: Page) {
-  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) =>
+    route.abort(),
+  );
   await page.goto("/catalog?component=popover&open=off&isolate=1");
-  await page.waitForFunction(() => customElements.get("mk-popover") !== undefined);
+  await page.waitForFunction(
+    () => customElements.get("mk-popover") !== undefined,
+  );
 }
 
 const trigger = (page: Page) => page.locator("mk-popover mk-button button");
@@ -39,7 +43,9 @@ test("mk-popover closes on a click outside", async ({ page }) => {
   await expect(page.locator("mk-popover")).not.toHaveAttribute("open");
 });
 
-test("mk-popover closes on Esc and returns focus to the trigger", async ({ page }) => {
+test("mk-popover closes on Esc and returns focus to the trigger", async ({
+  page,
+}) => {
   await load(page);
   await trigger(page).click();
   await page.evaluate(() => {

@@ -9,7 +9,10 @@ import { base } from "./base";
 // is watched the same way.
 const watched = ["checked", "indeterminate"] as const;
 const native = Object.fromEntries(
-  watched.map((k) => [k, Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k)!]),
+  watched.map((k) => [
+    k,
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k)!,
+  ]),
 ) as Record<(typeof watched)[number], PropertyDescriptor>;
 const live = new Set<MkChoice>();
 
@@ -154,19 +157,26 @@ export abstract class MkChoice extends LitElement {
     if (!input) return;
     const path = e.composedPath();
     if (path.includes(input)) return;
-    if (path.some((n) => n instanceof HTMLLabelElement && n.control === input)) return;
+    if (path.some((n) => n instanceof HTMLLabelElement && n.control === input))
+      return;
     input.click();
   }
 
   private onFocus(e: FocusEvent): void {
-    this._focus = e.type === "focusin" && !!this.input?.matches(":focus-visible");
+    this._focus =
+      e.type === "focusin" && !!this.input?.matches(":focus-visible");
   }
 
   protected abstract box(): TemplateResult;
 
   // The box's classes: its own name plus the copied state (mixed is the checkbox's indeterminate).
   protected state(name: string): string {
-    return [name, this._checked ? "on" : "", this._mixed ? "mixed" : "", this._focus ? "focus" : ""]
+    return [
+      name,
+      this._checked ? "on" : "",
+      this._mixed ? "mixed" : "",
+      this._focus ? "focus" : "",
+    ]
       .filter(Boolean)
       .join(" ");
   }

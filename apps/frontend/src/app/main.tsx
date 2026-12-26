@@ -5,11 +5,19 @@
 import { render } from "hono/jsx/dom";
 import "mono-kit";
 import "./catalog.css";
+import { TokenList } from "../tokens/token-list.tsx";
 import { codeSnippet, samples } from "./markdown-samples.ts";
 import { children as markup } from "./markup.ts";
-import { ACCENTS, Bar, Nav, loadState, saveState, setupShell, type Theme } from "./shell.tsx";
+import {
+  ACCENTS,
+  Bar,
+  Nav,
+  loadState,
+  saveState,
+  setupShell,
+  type Theme,
+} from "./shell.tsx";
 import { stories, type Props, type Story } from "./stories.tsx";
-import { TokenList } from "../tokens/token-list.tsx";
 
 const TOKENS = [
   "--accent",
@@ -52,8 +60,9 @@ const Frame = () => (
           <h2 class="sub tokens-head">今のトークン</h2>
           <div class="tokens" id="tokens"></div>
           <p class="note">
-            部品はこの変数だけを参照します。色を固定したい側は <code>:root</code> か{" "}
-            <code>data-accent</code> で値を置くだけです。ページの内容はサンプルです。
+            部品はこの変数だけを参照します。色を固定したい側は{" "}
+            <code>:root</code> か <code>data-accent</code>{" "}
+            で値を置くだけです。ページの内容はサンプルです。
           </p>
         </section>
       </main>
@@ -67,7 +76,8 @@ const Frame = () => (
 render(<Frame />, document.body);
 
 const root = document.documentElement;
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
 type MkEl = HTMLElement & {
   selected?: boolean;
   indeterminate?: boolean;
@@ -100,7 +110,8 @@ if (q.get("isolate") === "1") root.dataset.isolate = "";
 
 const save = () => saveState(st);
 const isDark = () =>
-  st.mode === "dark" || (!st.mode && matchMedia("(prefers-color-scheme: dark)").matches);
+  st.mode === "dark" ||
+  (!st.mode && matchMedia("(prefers-color-scheme: dark)").matches);
 const defaults = (s: Story): Props =>
   Object.fromEntries(s.c.map(([k, t, o]) => [k, t === "seg" ? o[0] : o]));
 const story = () => stories.find((s) => s.id === st.story) || stories[0];
@@ -146,7 +157,9 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
               id={`c-${k}`}
               type={t}
               value={p[k]}
-              onInput={(e: Event) => setProp(k, (e.target as HTMLInputElement).value)}
+              onInput={(e: Event) =>
+                setProp(k, (e.target as HTMLInputElement).value)
+              }
             />
           </div>
         ),
@@ -261,7 +274,8 @@ $("mode").addEventListener("mk-select", () => {
   if (st.story === "toggle") renderStage();
 });
 $("canvas").addEventListener("click", (e) => {
-  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement)) e.preventDefault();
+  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement))
+    e.preventDefault();
   const t = e.target as Element;
   if (t.closest("#demo-open")) $<MkEl>("demo-dialog").show();
   if (t.closest("#demo-dialog [data-close]")) $<MkEl>("demo-dialog").close();
@@ -278,7 +292,8 @@ $("canvas").addEventListener("mk-change", (e) => {
   renderStage();
 });
 $("canvas").addEventListener("mk-close", (e) => {
-  if ((e.target as Element).localName === "mk-toast") (e.target as Element).remove();
+  if ((e.target as Element).localName === "mk-toast")
+    (e.target as Element).remove();
 });
 $("copy").addEventListener("click", async () => {
   try {

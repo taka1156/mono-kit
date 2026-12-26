@@ -201,7 +201,8 @@ function toast(tone, title, text) {
   {
     id: "list",
     name: "一覧画面",
-    purpose: "データを取得して表で見せる画面。読み込み中・0 件・失敗の 3 つの状態を持つ。",
+    purpose:
+      "データを取得して表で見せる画面。読み込み中・0 件・失敗の 3 つの状態を持つ。",
     howToChoose: [
       "列を持つデータは mk-table、タイトルと日付の一覧なら mk-feed",
       "読み込み中は mk-loading（skeleton で表の形の仮表示）",

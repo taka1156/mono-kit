@@ -16,6 +16,8 @@ export default defineConfig({
     ignorePatterns: ["**/*.md", "packages/mono-kit/src/tokens.css"],
     // Whitespace in html`` templates is significant; css`` and html`` stay as written.
     embeddedLanguageFormatting: "off",
+    printWidth: 80,
+    sortImports: { newlinesBetween: false },
   },
   lint: {
     // Setting plugins replaces the default list, so the defaults (the first four) are named too.

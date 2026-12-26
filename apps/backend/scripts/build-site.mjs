@@ -15,14 +15,20 @@ import { headersFile } from "mono-kit/kit/docs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist-site");
-const site = (process.env.SITE_URL || "https://mono-kit.taka1156.site/").replace(/\/?$/, "/");
+const site = (
+  process.env.SITE_URL || "https://mono-kit.taka1156.site/"
+).replace(/\/?$/, "/");
 const require = createRequire(import.meta.url);
 const dir = (pkg) => dirname(require.resolve(`${pkg}/package.json`));
 
-execFileSync("vp", ["run", "--filter", "mono-kit", "--filter", "@mono-kit/frontend", "build"], {
-  stdio: "inherit",
-  env: { ...process.env, SITE_URL: site },
-});
+execFileSync(
+  "vp",
+  ["run", "--filter", "mono-kit", "--filter", "@mono-kit/frontend", "build"],
+  {
+    stdio: "inherit",
+    env: { ...process.env, SITE_URL: site },
+  },
+);
 
 rmSync(out, { recursive: true, force: true });
 cpSync(join(dir("@mono-kit/frontend"), "dist"), out, { recursive: true });

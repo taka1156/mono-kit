@@ -11,7 +11,10 @@ import { base } from "../_shared/base";
  * element are passed to the button, so it can be the trigger of mk-popover or mk-dropdown.
  */
 export class MkButton extends LitElement {
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
   static properties = {
     variant: { reflect: true },
     size: { reflect: true },
@@ -152,7 +155,9 @@ export class MkButton extends LitElement {
   private onText(e: Event): void {
     this.text = (e.target as HTMLSlotElement)
       .assignedNodes()
-      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "");
+      .some(
+        (n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "",
+      );
     this._iconOnly = this.icon && !this.text;
   }
 

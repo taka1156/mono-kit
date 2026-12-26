@@ -29,7 +29,10 @@ const pictureStyles = css`
 export class MkSplash extends LitElement {
   static events = ["mk-close"] as const;
 
-  static properties = { open: { type: Boolean, reflect: true }, _closing: { state: true } };
+  static properties = {
+    open: { type: Boolean, reflect: true },
+    _closing: { state: true },
+  };
 
   static styles = [
     base,
