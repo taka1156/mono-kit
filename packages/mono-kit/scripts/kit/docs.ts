@@ -1,16 +1,13 @@
 // Generates the distribution docs (Japanese) and data files from the kit model.
 import type { ComponentApi } from './api.ts';
 import type { KitComponent, KitData, KitPattern } from './kit.ts';
-import { agentsSnippet, skill, tokenGroups } from './text.ts';
+import { tokenGroups } from './text.ts';
 
 const cell = (s: string) => s.replace(/\|/g, '\\|');
 const code = (s: string) => `\`${s}\``;
 const fence = (lang: string, body: string) => `\`\`\`${lang}\n${body.trimEnd()}\n\`\`\``;
 const bullets = (xs: string[]) => xs.map((x) => `- ${x}`).join('\n');
 const h = (level: number, text: string) => `${'#'.repeat(level)} ${text}`;
-
-export const referencePath = (tag: string) => `references/${tag}.md`;
-export const patternPath = (id: string) => `references/pattern-${id}.md`;
 
 /** The API of one tag, generated from the code. */
 export function apiMarkdown(api: ComponentApi, level: number): string {
@@ -81,8 +78,7 @@ function commonMarkdown(d: KitData, level: number): string {
   ].join('\n\n');
 }
 
-const indexLine = (c: KitComponent, link: boolean) =>
-  `- ${tagsOf(c).map(code).join(' + ')}（${c.name}、${c.categoryLabel}）: ${c.purpose}${link ? ` → [${referencePath(c.tag)}](${referencePath(c.tag)})` : ''}`;
+const indexLine = (c: KitComponent) => `- ${tagsOf(c).map(code).join(' + ')}（${c.name}、${c.categoryLabel}）: ${c.purpose}`;
 
 export function catalogMarkdown(d: KitData): string {
   return [
@@ -90,7 +86,7 @@ export function catalogMarkdown(d: KitData): string {
     'モノクロ＋アクセント 1 色の Web Components（タグは `mk-*`）。属性・イベント・slot・CSS part は部品のコードから生成している。',
     commonMarkdown(d, 2),
     h(2, '部品の一覧'),
-    d.components.map((c) => indexLine(c, false)).join('\n'),
+    d.components.map(indexLine).join('\n'),
     ...d.components.map((c) => componentMarkdown(c, 2)),
   ].join('\n\n') + '\n';
 }
@@ -105,40 +101,6 @@ export function examplesMarkdown(d: KitData): string {
     h(2, '部品ごとの最小の作例'),
     ...d.components.map((c) => [h(3, title(c)), fence('html', c.example)].join('\n\n')),
   ].join('\n\n') + '\n';
-}
-
-export function skillMarkdown(d: KitData): string {
-  return [
-    `---\nname: ${skill.name}\ndescription: ${skill.description}\n---`,
-    '# mono-kit で UI を作る',
-    h(2, '手順'),
-    skill.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
-    h(2, '導入'),
-    fence('html', d.install.html),
-    h(2, '全体ルール'),
-    bullets(d.rules),
-    h(2, '禁止事項'),
-    bullets(d.prohibitions),
-    h(2, '部品の索引'),
-    '各部品の詳細（API・作例・注意）は references/ のファイルにある。',
-    d.components.map((c) => indexLine(c, true)).join('\n'),
-    h(2, '画面パターン'),
-    d.patterns.map((p) => `- ${p.name}（${p.id}）: ${p.purpose} → [${patternPath(p.id)}](${patternPath(p.id)})`).join('\n'),
-    h(2, 'まとめて読むとき'),
-    bullets([
-      `部品の全 API と作例: ${d.baseUrl}/catalog.md`,
-      `画面パターンの完成形: ${d.baseUrl}/examples.md`,
-      'このファイルと同じ場所の references/ も同じ内容',
-    ]),
-  ].join('\n\n') + '\n';
-}
-
-export function referenceMarkdown(d: KitData, c: KitComponent): string {
-  return [componentMarkdown(c, 1), h(2, '導入'), fence('html', d.install.html)].join('\n\n') + '\n';
-}
-
-export function patternReferenceMarkdown(p: KitPattern): string {
-  return patternMarkdown(p, 1) + '\n';
 }
 
 /** Custom Elements Manifest (schema 2.1.0). Descriptions come from the metadata. */
@@ -190,17 +152,12 @@ export function customElementsManifest(d: KitData): object {
 
 /** Every distribution file below cp/ (path → text), except components.js and tokens.css. */
 export function kitFiles(d: KitData): Record<string, string> {
-  const files: Record<string, string> = {
-    'SKILL.md': skillMarkdown(d),
+  return {
     'catalog.md': catalogMarkdown(d),
     'examples.md': examplesMarkdown(d),
-    'agents-snippet.md': `${agentsSnippet(d.baseUrl)}\n`,
     'custom-elements.json': `${JSON.stringify(customElementsManifest(d), null, 2)}\n`,
     'data.json': `${JSON.stringify(d, null, 2)}\n`,
   };
-  for (const c of d.components) files[referencePath(c.tag)] = referenceMarkdown(d, c);
-  for (const p of d.patterns) files[patternPath(p.id)] = patternReferenceMarkdown(p);
-  return files;
 }
 
 /** Workers Assets headers: CORS and no-cache on the distribution files only. */

@@ -155,10 +155,8 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 | `/` | The catalog (same as `pnpm build:frontend`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
-| `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/agents-snippet.md` | A line for a consuming project's `CLAUDE.md` / `AGENTS.md` that points the agent at `SKILL.md` |
 | `/cp/data.json` | The docs data the files above are made from (also read by the catalog's tests) |
 | `/_headers` | CORS and `no-cache` on `/cp/*` |
 

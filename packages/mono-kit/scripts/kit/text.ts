@@ -1,4 +1,4 @@
-// Fixed Japanese text for the distribution docs and the UI-generation skill.
+// Fixed Japanese text for the distribution docs.
 
 export type Install = { css: string; js: string; html: string };
 
@@ -25,7 +25,7 @@ export const rules = [
 ];
 
 export const prohibitions = [
-  '部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら references/ の部品のファイルで確かめる',
+  '部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら catalog.md の部品の API で確かめる',
   'Shadow DOM の内側を外部 CSS で触らない（mk-button button { … } のようなセレクタは効かず、効いても壊れる）。調整は CSS 変数と公開された ::part() だけ',
   '部品がある UI を素の button・input・table・dialog などで作り直さない。ただしフォーム部品や mk-table・mk-accordion・mk-nav が求めるネイティブ要素を子要素に置くのは正しい使い方',
   '部品に色や大きさを直書きしない。色を変えたいときはトークン（--accent など）を :root で上書きする',
@@ -46,21 +46,3 @@ export const tokenGroups: { label: string; match: RegExp }[] = [
   { label: '文字の大きさ', match: /^--text-/ },
   { label: '書体', match: /^--(font|mono)$/ },
 ];
-
-export const skill = {
-  name: 'mono-kit',
-  description:
-    '個人用Webアプリ、ツール、ダッシュボード、フォーム、一覧、設定画面のUIを作成・修正するときに使う。mono-kitのWeb Componentsを一覧から選び、正しいAPIと作例を取得して組み立てる。既存のデザインシステムが指定されている場合や、Canvas・ゲームなど通常のUI部品を使わない場合は使わない。',
-  steps: [
-    'UI を書き始める前に、このファイルの下の「部品の索引」で部品の一覧を見る（画面の種類が分かれば「画面パターン」の参照ファイルも読む）',
-    '画面に合う部品を自分で選ぶ',
-    '選んだ部品の参照ファイル（`references/<タグ名>.md`）を読む。全部をまとめて読むなら配布 URL の catalog.md と examples.md',
-    '参照ファイルの導入タグ・API・作例・注意と、このファイルの全体ルール・禁止事項に従って生成する',
-    '存在しないタグ・属性・属性値・イベントを発明しない',
-    '素の button・input などで既存の部品を作り直さない。ただしフォーム部品が求めるネイティブ要素を light DOM（部品の子要素）に置くのは現行の正しい使い方',
-  ],
-};
-
-/** For a consumer project's CLAUDE.md / AGENTS.md. */
-export const agentsSnippet = (base: string) =>
-  `個人用Web UIを作成・修正するときは、まずmono-kitの ${base}/SKILL.md を読んで部品の索引を確認し、画面に合う部品を選んでから実装する。既存のデザインシステムが指定されている場合はそちらを優先する。`;

@@ -155,10 +155,8 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `/` | カタログ（`SITE_URL` を付けた `pnpm build:frontend` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
-| `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
-| `/cp/agents-snippet.md` | 使う側の `CLAUDE.md`・`AGENTS.md` に書く 1 行（エージェントに `SKILL.md` を読ませる） |
 | `/cp/data.json` | 上のファイルの元になる文書のデータ（カタログのテストも読む） |
 | `/_headers` | `/cp/*` に CORS と `no-cache` を付ける |
 
