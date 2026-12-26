@@ -21,7 +21,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 const escText = (s: string) =>
   s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-const escAttr = (s: string) => s.replace(/[&"]/g, (c) => ({ "&": "&amp;", '"': "&quot;" })[c]!);
+const escAttr = (s: string) =>
+  s.replace(/[&"]/g, (c) => ({ "&": "&amp;", '"': "&quot;" })[c]!);
 
 function node(n: Node): string {
   if (n.nodeType === Node.TEXT_NODE) return escText(n.textContent ?? "");
@@ -29,10 +30,13 @@ function node(n: Node): string {
   const tag = n.localName;
   // Empty attributes are boolean attributes, written bare as in hand-written markup.
   const attrs = [...n.attributes]
-    .map((a) => (a.value === "" ? ` ${a.name}` : ` ${a.name}="${escAttr(a.value)}"`))
+    .map((a) =>
+      a.value === "" ? ` ${a.name}` : ` ${a.name}="${escAttr(a.value)}"`,
+    )
     .join("");
   if (VOID.has(tag)) return `<${tag}${attrs}>`;
-  if (n.namespaceURI === SVG_NS && !n.hasChildNodes()) return `<${tag}${attrs}/>`;
+  if (n.namespaceURI === SVG_NS && !n.hasChildNodes())
+    return `<${tag}${attrs}/>`;
   return `<${tag}${attrs}>${children(n)}</${tag}>`;
 }
 

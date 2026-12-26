@@ -24,10 +24,17 @@ function stub(pages) {
   return seen;
 }
 const html = (body) => () =>
-  new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-const redirect = (to) => () => new Response(null, { status: 302, headers: { Location: to } });
+  new Response(body, {
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+const redirect = (to) => () =>
+  new Response(null, { status: 302, headers: { Location: to } });
 const api = (target, headers = {}, bindings = env) =>
-  app.request(`${SELF}/api/ogp?url=${encodeURIComponent(target)}`, { headers }, bindings);
+  app.request(
+    `${SELF}/api/ogp?url=${encodeURIComponent(target)}`,
+    { headers },
+    bindings,
+  );
 
 const PAGE = `<!doctype html><html><head>
 <title>Fallback title</title>
@@ -122,9 +129,15 @@ test("checkTarget refuses localhost, intranet names and the Worker itself", () =
 
 test("allowedOrigin matches exact origins, subdomain wildcards and *", () => {
   const list = "https://example.com, https://*.example.net";
-  expect(allowedOrigin("https://example.com", list)).toBe("https://example.com");
-  expect(allowedOrigin("https://a.example.net", list)).toBe("https://a.example.net");
-  expect(allowedOrigin("https://a.b.example.net", list)).toBe("https://a.b.example.net");
+  expect(allowedOrigin("https://example.com", list)).toBe(
+    "https://example.com",
+  );
+  expect(allowedOrigin("https://a.example.net", list)).toBe(
+    "https://a.example.net",
+  );
+  expect(allowedOrigin("https://a.b.example.net", list)).toBe(
+    "https://a.b.example.net",
+  );
   expect(allowedOrigin("https://example.net", list)).toBeNull();
   expect(allowedOrigin("http://a.example.net", list)).toBeNull();
   expect(allowedOrigin("https://evilexample.net", list)).toBeNull();
@@ -192,18 +205,26 @@ test("GET /api/ogp refuses blocked targets without fetching", async () => {
   ]) {
     const res = await api(u);
     expect(res.status, u).toBe(400);
-    expect(await res.json()).toStrictEqual({ status: "error", message: "url not allowed" });
+    expect(await res.json()).toStrictEqual({
+      status: "error",
+      message: "url not allowed",
+    });
     expect(res.headers.get("cache-control")).toBe("no-store");
   }
   expect(seen.length).toBe(0);
 });
 
 test("GET /api/ogp follows public redirects and refuses one to a private address", async () => {
-  stub({ "https://example.com/a": redirect("/b"), "https://example.com/b": html(PAGE) });
+  stub({
+    "https://example.com/a": redirect("/b"),
+    "https://example.com/b": html(PAGE),
+  });
   const ok = await api("https://example.com/a");
   expect(ok.status).toBe(200);
 
-  const seen = stub({ "https://example.com/go": redirect("http://127.0.0.1/admin") });
+  const seen = stub({
+    "https://example.com/go": redirect("http://127.0.0.1/admin"),
+  });
   const bad = await api("https://example.com/go");
   expect(bad.status).toBe(400);
   expect(seen.map((s) => s.url)).toStrictEqual(["https://example.com/go"]);
@@ -211,7 +232,8 @@ test("GET /api/ogp follows public redirects and refuses one to a private address
 
 test("GET /api/ogp stops after too many redirects", async () => {
   const pages = {};
-  for (let i = 0; i < 10; i++) pages[`https://example.com/${i}`] = redirect(`/${i + 1}`);
+  for (let i = 0; i < 10; i++)
+    pages[`https://example.com/${i}`] = redirect(`/${i + 1}`);
   stub(pages);
   const res = await api("https://example.com/0");
   expect(res.status).toBe(502);
@@ -220,7 +242,10 @@ test("GET /api/ogp stops after too many redirects", async () => {
 test("GET /api/ogp: upstream errors, non-HTML and pages without a title are 502, not cached", async () => {
   stub({
     "https://example.com/404": () =>
-      new Response("no", { status: 404, headers: { "Content-Type": "text/html" } }),
+      new Response("no", {
+        status: 404,
+        headers: { "Content-Type": "text/html" },
+      }),
     "https://example.com/pdf": () =>
       new Response("%PDF", { headers: { "Content-Type": "application/pdf" } }),
     "https://example.com/empty": html("<html><head></head></html>"),
@@ -244,7 +269,9 @@ test("GET /api/ogp: CORS only for origins in OGP_ALLOWED_ORIGINS", async () => {
     { Origin: "https://blog.example.com" },
     withOrigins,
   );
-  expect(allowed.headers.get("access-control-allow-origin")).toBe("https://blog.example.com");
+  expect(allowed.headers.get("access-control-allow-origin")).toBe(
+    "https://blog.example.com",
+  );
   // Workers Caching keys variants on Vary, so a cached answer for one origin is not served to another.
   expect(allowed.headers.get("vary") ?? "").toMatch(/Origin/);
   stub({ "https://example.com/post": html(PAGE) });
@@ -255,7 +282,9 @@ test("GET /api/ogp: CORS only for origins in OGP_ALLOWED_ORIGINS", async () => {
   );
   expect(other.headers.get("access-control-allow-origin")).toBeNull();
   stub({ "https://example.com/post": html(PAGE) });
-  const unset = await api("https://example.com/post", { Origin: "https://blog.example.com" });
+  const unset = await api("https://example.com/post", {
+    Origin: "https://blog.example.com",
+  });
   expect(unset.headers.get("access-control-allow-origin")).toBeNull();
 });
 

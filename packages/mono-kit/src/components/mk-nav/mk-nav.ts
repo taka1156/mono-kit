@@ -9,7 +9,10 @@ import { base } from "../_shared/base";
  * <mk-nav direction="vertical"><a href="/" aria-current="page">Home</a><a href="/about">About</a></mk-nav>
  */
 export class MkNav extends LitElement {
-  static properties = { direction: { reflect: true }, variant: { reflect: true } };
+  static properties = {
+    direction: { reflect: true },
+    variant: { reflect: true },
+  };
 
   static styles = [
     base,

@@ -5,7 +5,10 @@ for (const theme of ["light", "dark"] as const) {
   for (const c of cases) {
     test(`${c.name} (${theme})`, async ({ page }) => {
       // Web fonts are blocked so rendering does not depend on Google Fonts timing.
-      await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+      await page.route(
+        /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
+        (route) => route.abort(),
+      );
       const q = new URLSearchParams({
         component: c.component,
         ...c.params,

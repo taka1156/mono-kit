@@ -2,7 +2,8 @@ import { LitElement, css, html, type TemplateResult } from "lit";
 import { base, emit } from "./base";
 import { activeElement, containsDeep } from "./focus";
 
-const anchorSupported = typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
+const anchorSupported =
+  typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
 let count = 0;
 
 // Shared by mk-popover and mk-dropdown. A trigger written by the consumer (slot="trigger")
@@ -110,7 +111,9 @@ export abstract class MkPopoverBase extends LitElement {
       pop.showPopover();
     }
     if (!anchorSupported) {
-      const r = (this.renderRoot.querySelector(".anchor") as HTMLElement).getBoundingClientRect();
+      const r = (
+        this.renderRoot.querySelector(".anchor") as HTMLElement
+      ).getBoundingClientRect();
       pop.style.top = `${r.bottom + 4}px`;
       pop.style.left = `${r.left}px`;
     }
@@ -152,7 +155,9 @@ export abstract class MkPopoverBase extends LitElement {
     if ((e as ToggleEvent).newState !== "closed") return;
     const a = activeElement();
     this.focusInside =
-      !!a && containsDeep(this, a) && !(this.trigger && containsDeep(this.trigger, a));
+      !!a &&
+      containsDeep(this, a) &&
+      !(this.trigger && containsDeep(this.trigger, a));
   }
 
   private onToggle(e: Event): void {

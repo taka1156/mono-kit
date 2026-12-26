@@ -47,7 +47,12 @@ const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
     {d}
   </svg>
 );
-export const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
+export const ACCENTS: [
+  id: string,
+  name: string,
+  dark: string,
+  light: string,
+][] = [
   ["teal", "ティール", "#4fd8d0", "#0e7470"],
   ["cyan", "シアン", "#00d4ff", "#006aa3"],
   ["sky", "スカイ", "#79c0ff", "#0969da"],
@@ -92,7 +97,12 @@ export const Bar = () => (
     <div class="tools">
       <div class="swatches" id="sw" aria-label="アクセント色"></div>
       <mk-dropdown id="mode">
-        <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
+        <mk-button
+          slot="trigger"
+          variant="secondary"
+          size="sm"
+          id="mode-now"
+        ></mk-button>
         {MODES.map(([id, name, icon]) => (
           <mk-menu-item value={id}>
             <Icon d={icon} />
@@ -137,15 +147,16 @@ type Options = {
 /** Wires the header and the side panel rendered by Bar and Nav. Returns the functions the page needs. */
 export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   const root = document.documentElement;
-  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
   // A preset kept from an older version of the catalog may be gone: fall back to the default.
   if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = "cyan";
   // サイドパネルはヘッダー（.bar）の下に出す（shell.css の .nav）。その高さを --bar-h に入れておく
   {
     const bar = document.querySelector<HTMLElement>("body > .bar")!;
-    new ResizeObserver(() => root.style.setProperty("--bar-h", `${bar.offsetHeight}px`)).observe(
-      bar,
-    );
+    new ResizeObserver(() =>
+      root.style.setProperty("--bar-h", `${bar.offsetHeight}px`),
+    ).observe(bar);
   }
 
   function applyTheme() {
@@ -158,7 +169,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     $("mode-now").setAttribute("label", `表示モード：${mode[1]}`);
     $("sw")
       .querySelectorAll("button")
-      .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.a === st.accent)));
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.a === st.accent)),
+      );
     onTheme?.();
   }
   function setAccent(id: string) {
@@ -215,7 +228,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   };
   // 読み込んだとき、広い幅で開いたままにしていたら開いておく（フォーカスは動かさない）
   if (wide.matches && st.nav) setNav(true, false);
-  $("menu").addEventListener("click", () => toggleNav(Boolean($("nav").hidden)));
+  $("menu").addEventListener("click", () =>
+    toggleNav(Boolean($("nav").hidden)),
+  );
   // Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("nav").hidden) return;
@@ -238,7 +253,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     onPick(item);
     if (!wide.matches) setNav(false);
   };
-  $("list").addEventListener("mk-change", (e) => pick({ story: (e as CustomEvent).detail.value }));
+  $("list").addEventListener("mk-change", (e) =>
+    pick({ story: (e as CustomEvent).detail.value }),
+  );
   $("tlist").addEventListener("mk-change", () => pick({ view: "tokens" }));
   $("mode").addEventListener("mk-select", (e) => {
     st.mode = (e as CustomEvent).detail.value as Theme;

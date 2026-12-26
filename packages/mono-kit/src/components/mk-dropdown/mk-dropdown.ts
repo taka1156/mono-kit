@@ -39,9 +39,9 @@ export class MkDropdown extends MkPopoverBase {
   protected haspopup = "menu";
 
   private items(): MkMenuItem[] {
-    return [...this.querySelectorAll<MkMenuItem>(":scope > mk-menu-item")].filter(
-      (i) => !i.disabled,
-    );
+    return [
+      ...this.querySelectorAll<MkMenuItem>(":scope > mk-menu-item"),
+    ].filter((i) => !i.disabled);
   }
 
   protected async openFromTrigger(which: "first" | "last"): Promise<void> {
@@ -60,8 +60,12 @@ export class MkDropdown extends MkPopoverBase {
   private current(): MkMenuItem | null {
     const a = activeElement();
     const host =
-      a?.getRootNode() instanceof ShadowRoot ? (a!.getRootNode() as ShadowRoot).host : null;
-    return host instanceof MkMenuItem && host.parentElement === this ? host : null;
+      a?.getRootNode() instanceof ShadowRoot
+        ? (a!.getRootNode() as ShadowRoot).host
+        : null;
+    return host instanceof MkMenuItem && host.parentElement === this
+      ? host
+      : null;
   }
 
   private onMenuKey(e: KeyboardEvent): void {
@@ -85,7 +89,9 @@ export class MkDropdown extends MkPopoverBase {
   }
 
   private onMenuClick(e: MouseEvent): void {
-    const item = e.composedPath().find((n): n is MkMenuItem => n instanceof MkMenuItem);
+    const item = e
+      .composedPath()
+      .find((n): n is MkMenuItem => n instanceof MkMenuItem);
     if (!item || item.parentElement !== this || item.disabled) return;
     emit(this, MkDropdown, "mk-select", { value: item.value, item });
     this.hide();
@@ -99,7 +105,10 @@ export class MkDropdown extends MkPopoverBase {
 
 /** One item of mk-dropdown. disabled greys it out and skips it; danger uses the ng color. */
 export class MkMenuItem extends LitElement {
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
   static properties = {
     value: {},
     disabled: { type: Boolean, reflect: true },

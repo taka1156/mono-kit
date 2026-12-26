@@ -10,10 +10,25 @@ import {
   type Pattern,
   type PatternId,
 } from "../../src/catalog/patterns.ts";
-import { accentsOf, readApi, tokenNamesOf, type ApiGap, type ComponentApi } from "./api.ts";
-import { install, prohibitions, rules, themeText, type Install } from "./text.ts";
+import {
+  accentsOf,
+  readApi,
+  tokenNamesOf,
+  type ApiGap,
+  type ComponentApi,
+} from "./api.ts";
+import {
+  install,
+  prohibitions,
+  rules,
+  themeText,
+  type Install,
+} from "./text.ts";
 
-export type KitComponent = ComponentMeta & { categoryLabel: string; api: ComponentApi[] };
+export type KitComponent = ComponentMeta & {
+  categoryLabel: string;
+  api: ComponentApi[];
+};
 export type KitPattern = Pattern & { tags: string[]; page: string };
 export type KitData = {
   baseUrl: string;
@@ -38,7 +53,13 @@ const pageStyle =
   "body { margin: 0; background: var(--bg); color: var(--fg); font: var(--text-md)/1.7 var(--font); }";
 
 /** A whole page around a body fragment, with the install tags. */
-export function page(inst: Install, title: string, body: string, style = "", script = ""): string {
+export function page(
+  inst: Install,
+  title: string,
+  body: string,
+  style = "",
+  script = "",
+): string {
   const css = [pageStyle, style].filter(Boolean).join("\n");
   return `<!DOCTYPE html>
 <html lang="ja" data-accent="cyan">
@@ -66,15 +87,19 @@ export const tagsIn = (html: string) => [
 export function mkStartTags(
   html: string,
 ): { tag: string; attrs: { name: string; value?: string }[] }[] {
-  return [...html.matchAll(/<(mk-[a-z-]+)((?:\s+[^\s=>/]+(?:="[^"]*"|='[^']*')?)*)\s*\/?>/g)].map(
-    (m) => ({
-      tag: m[1],
-      attrs: [...m[2].matchAll(/([^\s=]+)(?:="([^"]*)"|='([^']*)')?/g)].map((a) => ({
+  return [
+    ...html.matchAll(
+      /<(mk-[a-z-]+)((?:\s+[^\s=>/]+(?:="[^"]*"|='[^']*')?)*)\s*\/?>/g,
+    ),
+  ].map((m) => ({
+    tag: m[1],
+    attrs: [...m[2].matchAll(/([^\s=]+)(?:="([^"]*)"|='([^']*)')?/g)].map(
+      (a) => ({
         name: a[1],
         value: a[2] ?? a[3],
-      })),
-    }),
-  );
+      }),
+    ),
+  }));
 }
 
 export function buildKit(
@@ -89,14 +114,21 @@ export function buildKit(
   const inst = install(baseUrl);
 
   // Every registered tag has metadata (as a component or a child), and every tag in the metadata exists.
-  const metaTags: string[] = metas.flatMap((m) => [m.tag, ...(m.children ?? []).map((c) => c.tag)]);
-  for (const t of metaTags) if (!byTag.has(t)) errors.push(`メタデータの ${t} は登録されていない`);
+  const metaTags: string[] = metas.flatMap((m) => [
+    m.tag,
+    ...(m.children ?? []).map((c) => c.tag),
+  ]);
+  for (const t of metaTags)
+    if (!byTag.has(t)) errors.push(`メタデータの ${t} は登録されていない`);
   for (const t of byTag.keys())
-    if (!metaTags.includes(t)) errors.push(`${t} は登録されているがメタデータがない`);
+    if (!metaTags.includes(t))
+      errors.push(`${t} は登録されているがメタデータがない`);
   for (const t of metaTags.filter((t, i) => metaTags.indexOf(t) !== i))
     errors.push(`${t} がメタデータに 2 回ある`);
   const registered = [
-    ...(sources["src/components/index.ts"] ?? "").matchAll(/import ['"]\.\/(mk-[a-z-]+)\//g),
+    ...(sources["src/components/index.ts"] ?? "").matchAll(
+      /import ['"]\.\/(mk-[a-z-]+)\//g,
+    ),
   ].map((m) => m[1]);
   for (const dir of new Set(apis.map((a) => a.path.split("/")[2])))
     if (!registered.includes(dir))
@@ -119,7 +151,10 @@ export function buildKit(
   const events = new Set(apis.flatMap((a) => a.events.map((e) => e.name)));
   const examples = [
     ...components.map((c) => ({ where: `${c.tag} の作例`, text: c.example })),
-    ...patterns.map((p) => ({ where: `画面パターン ${p.id}`, text: p.body + p.script })),
+    ...patterns.map((p) => ({
+      where: `画面パターン ${p.id}`,
+      text: p.body + p.script,
+    })),
   ];
   for (const ex of examples) {
     for (const { tag, attrs } of mkStartTags(ex.text)) {
@@ -160,7 +195,8 @@ export function buildKit(
   }
   const ids: PatternId[] = ["dashboard", "form", "list", "settings"];
   for (const id of ids)
-    if (!patterns.some((p) => p.id === id)) errors.push(`画面パターン ${id} がない`);
+    if (!patterns.some((p) => p.id === id))
+      errors.push(`画面パターン ${id} がない`);
 
   return {
     data: {

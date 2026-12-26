@@ -9,7 +9,13 @@ import { base } from "../_shared/base";
  * accessible name, also shown as a tooltip).
  */
 export class MkLink extends LitElement {
-  static properties = { href: {}, target: {}, rel: {}, label: {}, _iconOnly: { state: true } };
+  static properties = {
+    href: {},
+    target: {},
+    rel: {},
+    label: {},
+    _iconOnly: { state: true },
+  };
   static styles = [
     base,
     css`
@@ -74,7 +80,9 @@ export class MkLink extends LitElement {
   private onText(e: Event): void {
     this.text = (e.target as HTMLSlotElement)
       .assignedNodes()
-      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "");
+      .some(
+        (n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "",
+      );
     this._iconOnly = this.icon && !this.text;
   }
 

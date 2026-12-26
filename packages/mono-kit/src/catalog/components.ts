@@ -102,7 +102,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-heading",
     name: "Heading",
     category: "content",
-    purpose: "light DOM に書いた見出し要素（h1〜h6）に、アクセントの装飾を付ける。",
+    purpose:
+      "light DOM に書いた見出し要素（h1〜h6）に、アクセントの装飾を付ける。",
     useWhen: ["ページや区画の見出し"],
     avoidWhen: ['mk-panel の見出し（slot="header" に書く）'],
     example: `<mk-heading variant="bar"><h2>月ごとの利用状況</h2></mk-heading>`,
@@ -127,7 +128,10 @@ export const components: ComponentMeta[] = [
     category: "feedback",
     purpose: "状態を色付きの小さなラベルで示す（正常・注意・異常など）。",
     useWhen: ["表の行やパネルの見出しで状態を示すとき"],
-    avoidWhen: ["絞り込み用の分類（mk-tag を使う）", "文章で説明が要る注意（mk-callout を使う）"],
+    avoidWhen: [
+      "絞り込み用の分類（mk-tag を使う）",
+      "文章で説明が要る注意（mk-callout を使う）",
+    ],
     alternatives: ["mk-tag: 記事やデータの分類ラベル"],
     example: `<mk-pill level="ok">正常</mk-pill> <mk-pill level="warn">注意</mk-pill> <mk-pill level="danger">停止</mk-pill>`,
     notes: [
@@ -145,7 +149,10 @@ export const components: ComponentMeta[] = [
       'フィード項目の分類（mk-feed-item の slot="tags"）',
       "押すとその分類の一覧へ移動するタグ（中に a を書く）",
     ],
-    avoidWhen: ["状態を示すとき（mk-pill を使う）", "文章の中のリンク（mk-link を使う）"],
+    avoidWhen: [
+      "状態を示すとき（mk-pill を使う）",
+      "文章の中のリンク（mk-link を使う）",
+    ],
     alternatives: ["mk-link: 文字やアイコンのリンク", "mk-pill: 状態のラベル"],
     example: `<mk-tag selected>#design</mk-tag> <mk-tag>#release</mk-tag>
 <mk-tag><a href="https://example.com/tags/design/">design</a></mk-tag> <mk-tag><a href="https://example.com/tags/web/" aria-current="page">web</a></mk-tag>
@@ -164,18 +171,32 @@ export const components: ComponentMeta[] = [
     name: "Callout",
     category: "feedback",
     purpose: "本文から区別した注意書き・補足の枠。",
-    useWhen: ["読み飛ばされると困る注意", "フォームや一覧の上に出すエラーの説明"],
-    avoidWhen: ["一時的な通知（mk-toast を使う）", "状態の一語表示（mk-pill を使う）"],
-    alternatives: ["mk-toast: 操作の結果を一時的に知らせる", "mk-empty: 中身がまだないことを示す"],
+    useWhen: [
+      "読み飛ばされると困る注意",
+      "フォームや一覧の上に出すエラーの説明",
+    ],
+    avoidWhen: [
+      "一時的な通知（mk-toast を使う）",
+      "状態の一語表示（mk-pill を使う）",
+    ],
+    alternatives: [
+      "mk-toast: 操作の結果を一時的に知らせる",
+      "mk-empty: 中身がまだないことを示す",
+    ],
     example: `<mk-callout kind="warn"><span slot="title">保存されていません</span>ページを離れると、入力した内容は消えます。</mk-callout>`,
-    notes: ["kind は point（既定、アクセント）・info・warn・danger。info 以外の 3 つは状態色"],
+    notes: [
+      "kind は point（既定、アクセント）・info・warn・danger。info 以外の 3 つは状態色",
+    ],
   },
   {
     tag: "mk-panel",
     name: "Panel",
     category: "layout",
     purpose: "見出し付きの枠。ダッシュボードの区画や設定のまとまりに使う。",
-    useWhen: ["関係する内容を見出し付きでまとめるとき", "ダッシュボードのカード"],
+    useWhen: [
+      "関係する内容を見出し付きでまとめるとき",
+      "ダッシュボードのカード",
+    ],
     avoidWhen: ["開け閉めしたいまとまり（mk-accordion を使う）"],
     example: `<mk-panel>
   <span slot="header">ストレージ</span>
@@ -198,7 +219,12 @@ export const components: ComponentMeta[] = [
       "2 択の設定値（mk-radio-group や mk-switch を使う）",
     ],
     alternatives: ["mk-nav: ページ間の移動"],
-    children: [{ tag: "mk-tab", purpose: "タブ 1 つ。selected で選択中、disabled で無効" }],
+    children: [
+      {
+        tag: "mk-tab",
+        purpose: "タブ 1 つ。selected で選択中、disabled で無効",
+      },
+    ],
     example: `<mk-tabs label="表示する期間">
   <mk-tab selected>今日</mk-tab>
   <mk-tab>今週</mk-tab>
@@ -229,7 +255,10 @@ export const components: ComponentMeta[] = [
     category: "content",
     purpose: "リンク先のタイトル・説明・ドメインを OGP 風のカードで見せる。",
     useWhen: ["外部ページや記事への誘導を目立たせたいとき"],
-    avoidWhen: ["文章の中のリンク（mk-link を使う）", "多数の記事の一覧（mk-feed を使う）"],
+    avoidWhen: [
+      "文章の中のリンク（mk-link を使う）",
+      "多数の記事の一覧（mk-feed を使う）",
+    ],
     example: `<mk-link-card href="https://example.com/">
   <img slot="image" src="https://example.com/ogp.png" alt="">
   サンプル記事のタイトル
@@ -262,7 +291,8 @@ export const components: ComponentMeta[] = [
     children: [
       {
         tag: "mk-feed-item",
-        purpose: '一覧の 1 項目。href でリンク、slot="source" / "date" / "tags"',
+        purpose:
+          '一覧の 1 項目。href でリンク、slot="source" / "date" / "tags"',
       },
     ],
     example: `<mk-feed>
@@ -270,7 +300,9 @@ export const components: ComponentMeta[] = [
   <mk-feed-item href="https://example.com/b">メンテナンスの予定<span slot="source">お知らせ</span><time slot="date">2026-01-05</time></mk-feed-item>
   <mk-empty slot="empty"><span slot="title">まだお知らせがありません</span></mk-empty>
 </mk-feed>`,
-    notes: ['slot="empty" の中身（mk-empty など）は mk-feed-item が 1 つもないときだけ出る'],
+    notes: [
+      'slot="empty" の中身（mk-empty など）は mk-feed-item が 1 つもないときだけ出る',
+    ],
   },
   {
     tag: "mk-nav",
@@ -295,7 +327,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-menu-button",
     name: "Menu button",
     category: "navigation",
-    purpose: "三本線（ハンバーガー）のアイコンのボタン。メニューやサイドのドロワーを開くトリガー。",
+    purpose:
+      "三本線（ハンバーガー）のアイコンのボタン。メニューやサイドのドロワーを開くトリガー。",
     useWhen: [
       '狭い画面や、いつも出しておかなくてよいナビゲーションを、ドロワー（mk-dialog の placement="start" / "end"）やメニューにしまうとき',
     ],
@@ -335,7 +368,9 @@ export const components: ComponentMeta[] = [
     category: "navigation",
     purpose:
       "サイトの一番上のヘッダー。サイト名・ナビ・操作を 1 行に並べ、狭いとナビをメニューのボタンにしまう。",
-    useWhen: ["サイトやアプリの全ページの上に、サイト名とナビゲーションを出すとき"],
+    useWhen: [
+      "サイトやアプリの全ページの上に、サイト名とナビゲーションを出すとき",
+    ],
     avoidWhen: [
       "ページの中の区画の見出し（mk-heading や mk-panel を使う）",
       "同じページ内の表示切り替え（mk-tabs を使う）",
@@ -363,13 +398,19 @@ export const components: ComponentMeta[] = [
     tag: "mk-toc",
     name: "Table of contents",
     category: "navigation",
-    purpose: "記事の見出しへ飛ぶ目次。今読んでいる見出しのリンクをアクセントで示す。",
-    useWhen: ["長い記事や説明のページで、見出しの一覧から読みたい所へ飛ばすとき"],
+    purpose:
+      "記事の見出しへ飛ぶ目次。今読んでいる見出しのリンクをアクセントで示す。",
+    useWhen: [
+      "長い記事や説明のページで、見出しの一覧から読みたい所へ飛ばすとき",
+    ],
     avoidWhen: [
       "ページ間の移動（mk-nav を使う）",
       "同じ場所に出す内容の切り替え（mk-tabs を使う）",
     ],
-    alternatives: ["mk-nav: サイト内のページ間の移動", "mk-list: 同じページの中で表示を切り替える"],
+    alternatives: [
+      "mk-nav: サイト内のページ間の移動",
+      "mk-list: 同じページの中で表示を切り替える",
+    ],
     example: `<mk-toc label="目次" offset="72">
   <a href="#intro">はじめに</a>
   <a href="#setup" data-level="3">準備</a>
@@ -385,7 +426,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-list",
     name: "List",
     category: "navigation",
-    purpose: "縦に並んだ項目から 1 つを選ぶリスト。選んだ項目をアクセントにする。",
+    purpose:
+      "縦に並んだ項目から 1 つを選ぶリスト。選んだ項目をアクセントにする。",
     useWhen: [
       "ドロワーやサイドの列で、同じページの中の表示や対象を切り替えるとき（項目が多くて mk-tabs に並ばないとき）",
     ],
@@ -439,7 +481,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-theme-toggle",
     name: "Theme toggle",
     category: "action",
-    purpose: "ダーク/ライトを切り替えるボタン。theme の値に合わせて太陽か月のアイコンを出す。",
+    purpose:
+      "ダーク/ライトを切り替えるボタン。theme の値に合わせて太陽か月のアイコンを出す。",
     useWhen: ["利用者が表示モードを切り替えられるようにするとき"],
     avoidWhen: ["その他の切り替え（mk-switch を使う）"],
     example: `<mk-theme-toggle theme="light" label="表示モードを切り替える"></mk-theme-toggle>
@@ -474,9 +517,12 @@ export const components: ComponentMeta[] = [
     tag: "mk-field",
     name: "Field",
     category: "form",
-    purpose: "フォームの 1 項目の並び（ラベル・入力欄・補足・エラー）を整える。",
+    purpose:
+      "フォームの 1 項目の並び（ラベル・入力欄・補足・エラー）を整える。",
     useWhen: ["mk-input・mk-textarea・mk-select にラベルや補足を付けるとき"],
-    avoidWhen: ["チェックボックス・ラジオ・スイッチ（それぞれの部品の中に label を書く）"],
+    avoidWhen: [
+      "チェックボックス・ラジオ・スイッチ（それぞれの部品の中に label を書く）",
+    ],
     example: `<mk-field required>
   <label for="email">メールアドレス</label>
   <mk-input><input id="email" type="email" name="email" required></mk-input>
@@ -492,7 +538,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-input",
     name: "Input",
     category: "form",
-    purpose: "light DOM に書いたネイティブの input（1 行の入力欄）に見た目を付ける。",
+    purpose:
+      "light DOM に書いたネイティブの input（1 行の入力欄）に見た目を付ける。",
     useWhen: ["1 行のテキスト・数値・メールなどの入力"],
     avoidWhen: [
       "複数行（mk-textarea）",
@@ -512,7 +559,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-textarea",
     name: "Textarea",
     category: "form",
-    purpose: "light DOM に書いたネイティブの textarea（複数行の入力欄）に見た目を付ける。",
+    purpose:
+      "light DOM に書いたネイティブの textarea（複数行の入力欄）に見た目を付ける。",
     useWhen: ["メモ・説明など複数行の入力"],
     avoidWhen: ["1 行の入力（mk-input）"],
     example: `<mk-field>
@@ -526,7 +574,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-select",
     name: "Select",
     category: "form",
-    purpose: "light DOM に書いたネイティブの select（選択肢から 1 つ選ぶ欄）に見た目を付ける。",
+    purpose:
+      "light DOM に書いたネイティブの select（選択肢から 1 つ選ぶ欄）に見た目を付ける。",
     useWhen: ["選択肢が多い（5 つ以上など）か、画面の場所を取りたくないとき"],
     avoidWhen: [
       "選択肢が少なく全部見せたいとき（mk-radio-group）",
@@ -546,10 +595,20 @@ export const components: ComponentMeta[] = [
     tag: "mk-checkbox",
     name: "Checkbox",
     category: "form",
-    purpose: "ネイティブの checkbox に見た目を付ける。オンの状態をアクセントの塗りで示す。",
-    useWhen: ["送信時にまとめて反映するオン/オフ", "複数の項目から当てはまるものを選ぶとき"],
-    avoidWhen: ["押した瞬間に反映される設定（mk-switch）", "1 つだけ選ぶ（mk-radio-group）"],
-    alternatives: ["mk-switch: すぐ反映される設定", "mk-radio-group: 1 つだけ選ぶ"],
+    purpose:
+      "ネイティブの checkbox に見た目を付ける。オンの状態をアクセントの塗りで示す。",
+    useWhen: [
+      "送信時にまとめて反映するオン/オフ",
+      "複数の項目から当てはまるものを選ぶとき",
+    ],
+    avoidWhen: [
+      "押した瞬間に反映される設定（mk-switch）",
+      "1 つだけ選ぶ（mk-radio-group）",
+    ],
+    alternatives: [
+      "mk-switch: すぐ反映される設定",
+      "mk-radio-group: 1 つだけ選ぶ",
+    ],
     example: `<mk-checkbox><input type="checkbox" id="notify" name="notify"><label for="notify">通知を受け取る</label></mk-checkbox>`,
     notes: [
       "input と label は使う側が light DOM に書く。checked・disabled は input に付ける",
@@ -563,8 +622,16 @@ export const components: ComponentMeta[] = [
     category: "form",
     purpose: "複数の選択肢から 1 つを選ぶラジオボタンの組。",
     useWhen: ["2〜5 個程度の選択肢を全部見せて 1 つ選ばせるとき"],
-    avoidWhen: ["選択肢が多いとき（mk-select）", "複数選べるとき（mk-checkbox）"],
-    children: [{ tag: "mk-radio", purpose: "選択肢 1 つ。中にネイティブの radio と label を書く" }],
+    avoidWhen: [
+      "選択肢が多いとき（mk-select）",
+      "複数選べるとき（mk-checkbox）",
+    ],
+    children: [
+      {
+        tag: "mk-radio",
+        purpose: "選択肢 1 つ。中にネイティブの radio と label を書く",
+      },
+    ],
     example: `<mk-radio-group>
   <span slot="legend">表示する件数</span>
   <mk-radio><input type="radio" name="size" id="size-10" value="10" checked><label for="size-10">10 件</label></mk-radio>
@@ -622,8 +689,14 @@ export const components: ComponentMeta[] = [
       "確認・編集など、他の操作を止めて答えてもらうとき",
       "start / end でサイドのドロワー、bottom で下からのシート",
     ],
-    avoidWhen: ["操作の結果を知らせるだけ（mk-toast）", "ボタンの横の短い説明（mk-popover）"],
-    alternatives: ["mk-popover: 操作を止めない小さな枠", "mk-toast: 一時的な通知"],
+    avoidWhen: [
+      "操作の結果を知らせるだけ（mk-toast）",
+      "ボタンの横の短い説明（mk-popover）",
+    ],
+    alternatives: [
+      "mk-popover: 操作を止めない小さな枠",
+      "mk-toast: 一時的な通知",
+    ],
     example: `<mk-button id="open-dialog" variant="secondary">設定を変える</mk-button>
 <mk-dialog id="edit-dialog" close-label="閉じる">
   <span slot="header">変更を保存しますか</span>
@@ -649,7 +722,10 @@ export const components: ComponentMeta[] = [
     category: "overlay",
     purpose: "トリガーのボタンの横に出す小さな枠（ネイティブの popover）。",
     useWhen: ["項目の補足説明や、ちょっとした設定をボタンの横に出すとき"],
-    avoidWhen: ["操作の一覧（mk-dropdown）", "他の操作を止めて答えてもらうとき（mk-dialog）"],
+    avoidWhen: [
+      "操作の一覧（mk-dropdown）",
+      "他の操作を止めて答えてもらうとき（mk-dialog）",
+    ],
     alternatives: ["mk-dropdown: メニュー", "mk-dialog: モーダル"],
     example: `<mk-popover placement="bottom">
   <mk-button slot="trigger" variant="secondary">詳しく</mk-button>
@@ -666,13 +742,22 @@ export const components: ComponentMeta[] = [
     name: "Dropdown menu",
     category: "overlay",
     purpose: "ボタンから開く操作のメニュー。",
-    useWhen: ["行やカードに対する複数の操作（編集・複製・削除など）を 1 つのボタンにまとめるとき"],
-    avoidWhen: ["フォームの値を選ぶ（mk-select）", "操作が 1〜2 個だけ（mk-button を並べる）"],
-    alternatives: ["mk-select: フォームの値を選ぶ", "mk-popover: メニューではない内容を出す"],
+    useWhen: [
+      "行やカードに対する複数の操作（編集・複製・削除など）を 1 つのボタンにまとめるとき",
+    ],
+    avoidWhen: [
+      "フォームの値を選ぶ（mk-select）",
+      "操作が 1〜2 個だけ（mk-button を並べる）",
+    ],
+    alternatives: [
+      "mk-select: フォームの値を選ぶ",
+      "mk-popover: メニューではない内容を出す",
+    ],
     children: [
       {
         tag: "mk-menu-item",
-        purpose: "メニューの 1 項目。value で識別、disabled で無効、danger で ng 色",
+        purpose:
+          "メニューの 1 項目。value で識別、disabled で無効、danger で ng 色",
       },
     ],
     example: `<mk-dropdown>
@@ -695,12 +780,16 @@ export const components: ComponentMeta[] = [
     purpose:
       "画面の隅に重ねて出す通知。mk-toast-region が置き場所（読み上げ領域）で、その中に mk-toast を足し引きする。",
     useWhen: ["保存の完了やエラーなど、操作の結果を一時的に知らせるとき"],
-    avoidWhen: ["読み飛ばされると困る注意（mk-callout）", "答えを求める確認（mk-dialog）"],
+    avoidWhen: [
+      "読み飛ばされると困る注意（mk-callout）",
+      "答えを求める確認（mk-dialog）",
+    ],
     alternatives: ["mk-callout: 画面に残る注意書き"],
     children: [
       {
         tag: "mk-toast",
-        purpose: '通知 1 つ。tone で色、slot="title" / "action"、閉じるボタンで mk-close',
+        purpose:
+          '通知 1 つ。tone で色、slot="title" / "action"、閉じるボタンで mk-close',
       },
     ],
     example: `<mk-toast-region placement="bottom-end">
@@ -721,12 +810,17 @@ export const components: ComponentMeta[] = [
     category: "overlay",
     purpose:
       "画面全体を背景色で覆い、中に入れたロゴなどの画像を中央に、画面に収めて出すスプラッシュ。close() で退場の動きの後に閉じる。",
-    useWhen: ["ページを開いたときに、ロゴのアニメーションなどを画面いっぱいに一度だけ見せるとき"],
+    useWhen: [
+      "ページを開いたときに、ロゴのアニメーションなどを画面いっぱいに一度だけ見せるとき",
+    ],
     avoidWhen: [
       "操作を止めて答えてもらうとき（mk-dialog）",
       "一部分の読み込み中の表示（mk-loading）",
     ],
-    alternatives: ["mk-dialog: 答えてもらうモーダル", "mk-loading: 読み込み中の表示"],
+    alternatives: [
+      "mk-dialog: 答えてもらうモーダル",
+      "mk-loading: 読み込み中の表示",
+    ],
     example: `<mk-splash id="splash" open>
   <img src="https://example.com/logo.svg" alt="サンプルのロゴ">
 </mk-splash>
@@ -746,7 +840,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-accordion",
     name: "Accordion",
     category: "layout",
-    purpose: "light DOM に書いたネイティブの details を、開け閉めできる項目の並びとして整える。",
+    purpose:
+      "light DOM に書いたネイティブの details を、開け閉めできる項目の並びとして整える。",
     useWhen: ["よくある質問、詳細設定など、普段は閉じておく内容"],
     avoidWhen: ["常に見せておく区画（mk-panel）", "表示の切り替え（mk-tabs）"],
     example: `<mk-accordion>
@@ -762,9 +857,13 @@ export const components: ComponentMeta[] = [
     tag: "mk-empty",
     name: "Empty state",
     category: "feedback",
-    purpose: "一覧や画面に中身がまだないときの表示（アイコン・見出し・説明・ボタン）。",
+    purpose:
+      "一覧や画面に中身がまだないときの表示（アイコン・見出し・説明・ボタン）。",
     useWhen: ["一覧が 0 件のとき", "検索結果が 0 件のとき"],
-    avoidWhen: ["読み込み中（mk-loading）", "取得に失敗したとき（mk-callout の danger）"],
+    avoidWhen: [
+      "読み込み中（mk-loading）",
+      "取得に失敗したとき（mk-callout の danger）",
+    ],
     example: `<mk-empty>
   <span slot="title">まだ項目がありません</span>
   最初の項目を追加すると、ここに一覧が出ます。
@@ -790,7 +889,10 @@ export const components: ComponentMeta[] = [
       "カード全体を押してリンク先へ移動させたいとき（mk-link-card を使う）",
       "見出し付きの区画（mk-panel を使う）",
     ],
-    alternatives: ["mk-link-card: カード全体がリンク", "mk-panel: 見出し付きの枠"],
+    alternatives: [
+      "mk-link-card: カード全体がリンク",
+      "mk-panel: 見出し付きの枠",
+    ],
     example: `<mk-card>
   <img slot="image" src="https://example.com/thumbnail.png" alt="">
   <h3 slot="title">サンプルのタイトル</h3>
@@ -821,7 +923,11 @@ export const components: ComponentMeta[] = [
       "コードだけを見せる枠（mk-code を使う）",
       "比べるための表（mk-table を使う）",
     ],
-    alternatives: ["mk-text: 1 段落の本文", "mk-code: コードブロック", "mk-table: データの表"],
+    alternatives: [
+      "mk-text: 1 段落の本文",
+      "mk-code: コードブロック",
+      "mk-table: データの表",
+    ],
     example: `<mk-prose>
   <h2>はじめに</h2>
   <p>この文章は <a href="https://example.com/">サンプルのリンク</a> を含む本文です。<code>npm install</code> のような短いコードも書けます。</p>
@@ -843,7 +949,8 @@ export const components: ComponentMeta[] = [
     tag: "mk-avatar",
     name: "Avatar",
     category: "content",
-    purpose: "light DOM に書いた img を丸く切り抜いて見せる（プロフィール画像など）。",
+    purpose:
+      "light DOM に書いた img を丸く切り抜いて見せる（プロフィール画像など）。",
     useWhen: ["人やアカウントの顔写真・アイコンを見せるとき"],
     avoidWhen: ['記事やカードのサムネイル（mk-card の slot="image" を使う）'],
     example: `<mk-avatar size="lg"><img src="https://example.com/avatar.png" alt="サンプルの利用者"></mk-avatar>`,

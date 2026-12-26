@@ -26,7 +26,13 @@ const WIDTHS: [label: string, px: number][] = [
   ["スマホ", 375],
 ];
 
-type Ogp = { title: string; description: string; image: string; url: string; cardType: string };
+type Ogp = {
+  title: string;
+  description: string;
+  image: string;
+  url: string;
+  cardType: string;
+};
 type Result = { ok: true; ogp: Ogp } | { ok: false; message: string };
 type Item = { href: string; result?: Result };
 
@@ -34,7 +40,11 @@ async function fetchOgp(href: string): Promise<Result> {
   try {
     const res = await fetch(`${API}?url=${encodeURIComponent(href)}`);
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, message: body.message ?? body.error ?? String(res.status) };
+    if (!res.ok)
+      return {
+        ok: false,
+        message: body.message ?? body.error ?? String(res.status),
+      };
     return { ok: true, ogp: body as Ogp };
   } catch {
     return { ok: false, message: "network error" };
@@ -73,13 +83,20 @@ const Frame = () => (
       </mk-heading>
       <mk-text>
         <code>{API}?url=…</code> で取った OGP の値を mk-link-card
-        で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
+        で表示します。部品は取得をせず、取得とカードの組み立てはこのページの
+        script が行います。
       </mk-text>
       <form id="form">
         <mk-field>
           <label for="url">表示する URL</label>
           <mk-input>
-            <input id="url" name="url" type="url" required placeholder="https://example.com/" />
+            <input
+              id="url"
+              name="url"
+              type="url"
+              required
+              placeholder="https://example.com/"
+            />
           </mk-input>
         </mk-field>
         <mk-button id="add" variant="primary">
@@ -102,7 +119,8 @@ const Frame = () => (
 render(<Frame />, document.body);
 setupShell(loadState());
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
 const cards = $("cards");
 const items: Item[] = [];
 const draw = () =>

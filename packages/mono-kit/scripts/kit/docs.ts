@@ -5,7 +5,8 @@ import { tokenGroups } from "./text.ts";
 
 const cell = (s: string) => s.replace(/\|/g, "\\|");
 const code = (s: string) => `\`${s}\``;
-const fence = (lang: string, body: string) => `\`\`\`${lang}\n${body.trimEnd()}\n\`\`\``;
+const fence = (lang: string, body: string) =>
+  `\`\`\`${lang}\n${body.trimEnd()}\n\`\`\``;
 const bullets = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
 const h = (level: number, text: string) => `${"#".repeat(level)} ${text}`;
 
@@ -35,9 +36,13 @@ export function apiMarkdown(api: ComponentApi, level: number): string {
   out.push(
     `slot: ${api.slots.length ? api.slots.map((s) => (s ? code(s) : "既定（名前なし）")).join("、") : "なし"}`,
   );
-  out.push(`CSS part: ${api.parts.length ? api.parts.map(code).join("、") : "なし"}`);
+  out.push(
+    `CSS part: ${api.parts.length ? api.parts.map(code).join("、") : "なし"}`,
+  );
   if (api.methods.length)
-    out.push(`メソッド: ${api.methods.map((m) => code(m.signature)).join("、")}`);
+    out.push(
+      `メソッド: ${api.methods.map((m) => code(m.signature)).join("、")}`,
+    );
   if (api.lightDom.length)
     out.push(
       `light DOM に置く要素（部品の CSS が対象にするもの）: ${api.lightDom.map(code).join("、")}`,
@@ -45,16 +50,21 @@ export function apiMarkdown(api: ComponentApi, level: number): string {
   return out.join("\n\n");
 }
 
-const tagsOf = (c: KitComponent) => [c.tag, ...(c.children ?? []).map((x) => x.tag)];
+const tagsOf = (c: KitComponent) => [
+  c.tag,
+  ...(c.children ?? []).map((x) => x.tag),
+];
 const title = (c: KitComponent) => `${c.name}（${tagsOf(c).join("、")}）`;
 
 /** Everything about one component: judgment info, example, notes and the API from the code. */
 export function componentMarkdown(c: KitComponent, level: number): string {
   const out = [h(level, title(c)), `分類: ${c.categoryLabel}`, c.purpose];
-  if (c.children?.length) out.push(bullets(c.children.map((x) => `${code(x.tag)}: ${x.purpose}`)));
+  if (c.children?.length)
+    out.push(bullets(c.children.map((x) => `${code(x.tag)}: ${x.purpose}`)));
   out.push(h(level + 1, "使う場面"), bullets(c.useWhen));
   out.push(h(level + 1, "使わない場面"), bullets(c.avoidWhen));
-  if (c.alternatives?.length) out.push(h(level + 1, "似た部品との違い"), bullets(c.alternatives));
+  if (c.alternatives?.length)
+    out.push(h(level + 1, "似た部品との違い"), bullets(c.alternatives));
   out.push(h(level + 1, "作例"), fence("html", c.example));
   if (c.notes?.length) out.push(h(level + 1, "注意"), bullets(c.notes));
   out.push(...c.api.map((a) => apiMarkdown(a, level + 1)));
@@ -120,7 +130,9 @@ export function examplesMarkdown(d: KitData): string {
       h(2, "画面パターン"),
       ...d.patterns.map((p) => patternMarkdown(p, 3)),
       h(2, "部品ごとの最小の作例"),
-      ...d.components.map((c) => [h(3, title(c)), fence("html", c.example)].join("\n\n")),
+      ...d.components.map((c) =>
+        [h(3, title(c)), fence("html", c.example)].join("\n\n"),
+      ),
     ].join("\n\n") + "\n"
   );
 }
@@ -151,7 +163,9 @@ export function customElementsManifest(d: KitData): object {
         attributes: a.attributes.map((x) => ({
           name: x.name,
           type: { text: x.type },
-          ...(x.default !== undefined ? { default: JSON.stringify(x.default) } : {}),
+          ...(x.default !== undefined
+            ? { default: JSON.stringify(x.default) }
+            : {}),
           ...(x.field ? { fieldName: x.field } : {}),
         })),
         members: [
@@ -161,7 +175,9 @@ export function customElementsManifest(d: KitData): object {
               kind: "field",
               name: p.name,
               type: { text: attr?.type ?? p.type },
-              ...(p.default !== undefined ? { default: JSON.stringify(p.default) } : {}),
+              ...(p.default !== undefined
+                ? { default: JSON.stringify(p.default) }
+                : {}),
               ...(p.attribute ? { attribute: p.attribute } : {}),
               ...(attr?.reflects ? { reflects: true } : {}),
             };
@@ -172,7 +188,10 @@ export function customElementsManifest(d: KitData): object {
           name: e.name,
           type: { text: `CustomEvent<{ ${e.detail.join(", ")} }>` },
         })),
-        slots: a.slots.map((s) => ({ name: s, ...(s ? {} : { description: "既定の slot" }) })),
+        slots: a.slots.map((s) => ({
+          name: s,
+          ...(s ? {} : { description: "既定の slot" }),
+        })),
         cssParts: a.parts.map((p) => ({ name: p })),
         cssProperties: a.tokens.map((t) => ({ name: t })),
       })),

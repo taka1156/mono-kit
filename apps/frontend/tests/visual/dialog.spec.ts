@@ -4,13 +4,19 @@ import { test, expect, type Page } from "@playwright/test";
 // to the element that opened it, and mk-close tells why it closed.
 
 async function open(page: Page) {
-  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) =>
+    route.abort(),
+  );
   await page.goto("/catalog?component=dialog&open=off&isolate=1");
-  await page.waitForFunction(() => customElements.get("mk-dialog") !== undefined);
+  await page.waitForFunction(
+    () => customElements.get("mk-dialog") !== undefined,
+  );
   await page.evaluate(() => {
     (window as unknown as { closes: string[] }).closes = [];
     document.addEventListener("mk-close", (e) =>
-      (window as unknown as { closes: string[] }).closes.push((e as CustomEvent).detail.reason),
+      (window as unknown as { closes: string[] }).closes.push(
+        (e as CustomEvent).detail.reason,
+      ),
     );
   });
   // Open it from the keyboard so focus starts on the trigger.
@@ -33,7 +39,9 @@ const focusedIsTrigger = (page: Page) =>
 
 test("mk-dialog moves focus inside when it opens", async ({ page }) => {
   await open(page);
-  const inside = await page.evaluate(() => document.activeElement?.closest("mk-dialog") !== null);
+  const inside = await page.evaluate(
+    () => document.activeElement?.closest("mk-dialog") !== null,
+  );
   expect(inside).toBe(true);
 });
 
@@ -45,7 +53,9 @@ test("mk-dialog closes on Esc and returns focus", async ({ page }) => {
   expect(await focusedIsTrigger(page)).toBe(true);
 });
 
-test("mk-dialog closes from its close button and returns focus", async ({ page }) => {
+test("mk-dialog closes from its close button and returns focus", async ({
+  page,
+}) => {
   await open(page);
   await page.locator("#canvas mk-dialog").locator("button.close").click();
   await expect(page.locator("#canvas mk-dialog")).not.toHaveAttribute("open");

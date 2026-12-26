@@ -146,7 +146,10 @@ export class MkTag extends LitElement {
     this._linked = links.length > 0;
     this.watch.disconnect();
     for (const a of links)
-      this.watch.observe(a, { attributes: true, attributeFilter: ["aria-current"] });
+      this.watch.observe(a, {
+        attributes: true,
+        attributeFilter: ["aria-current"],
+      });
     this.readCurrent();
   }
 

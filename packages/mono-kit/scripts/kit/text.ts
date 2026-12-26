@@ -42,7 +42,8 @@ export const themeText = (accents: string[]) => [
 export const tokenGroups: { label: string; match: RegExp }[] = [
   {
     label: "色",
-    match: /^--(bg|surface|fg|fg-2|line|chip|ok|warn|ng|accent|on-accent|accent-soft|on-ng)$/,
+    match:
+      /^--(bg|surface|fg|fg-2|line|chip|ok|warn|ng|accent|on-accent|accent-soft|on-ng)$/,
   },
   { label: "余白", match: /^--space-/ },
   { label: "角丸", match: /^--radius/ },

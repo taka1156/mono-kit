@@ -9,16 +9,25 @@ type Token = { name: string; value: string };
 type Kind = "color" | "space" | "radius" | "text" | "font";
 
 const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
-  sel: sel.trim(),
-  props: [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)].map(([, name, value]) => ({
-    name,
-    value: value.trim(),
-  })),
-}));
-const tokens: Token[] = blocks.filter((b) => b.sel === ":root").flatMap((b) => b.props);
+const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+  ([, sel, body]) => ({
+    sel: sel.trim(),
+    props: [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)].map(
+      ([, name, value]) => ({
+        name,
+        value: value.trim(),
+      }),
+    ),
+  }),
+);
+const tokens: Token[] = blocks
+  .filter((b) => b.sel === ":root")
+  .flatMap((b) => b.props);
 const presets = blocks
-  .map((b) => ({ id: /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1], props: b.props }))
+  .map((b) => ({
+    id: /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1],
+    props: b.props,
+  }))
   .filter((p): p is { id: string; props: Token[] } => !!p.id);
 
 const kindOf = (name: string): Kind =>
@@ -42,16 +51,20 @@ const TEXT = "あいうえお Aa 123";
 
 const Sample = ({ kind, name }: { kind: Kind; name: string }) => {
   const v = `var(${name})`;
-  if (kind === "color") return <i class="tl-swatch" style={`background:${v}`}></i>;
+  if (kind === "color")
+    return <i class="tl-swatch" style={`background:${v}`}></i>;
   if (kind === "space") return <i class="tl-space" style={`width:${v}`}></i>;
-  if (kind === "radius") return <i class="tl-radius" style={`border-radius:${v}`}></i>;
+  if (kind === "radius")
+    return <i class="tl-radius" style={`border-radius:${v}`}></i>;
   if (kind === "text") return <span style={`font-size:${v}`}>{TEXT}</span>;
   return <span style={`font-family:${v}`}>{TEXT}</span>;
 };
 
 // A value written as in the file, with a line-break opportunity after each comma and '('.
 const Value = ({ v }: { v: string }) => (
-  <code>{v.split(/(?<=[,(])/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))}</code>
+  <code>
+    {v.split(/(?<=[,(])/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))}
+  </code>
 );
 
 const Table = ({ head, rows }: { head: string[]; rows: unknown[][] }) => (

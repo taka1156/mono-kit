@@ -39,20 +39,30 @@ export class MkList extends LitElement {
     const items = this.items();
     for (const i of items) i.selected = i === item;
     this.roving();
-    emit(this, MkList, "mk-change", { index: items.indexOf(item), value: item.value, item });
+    emit(this, MkList, "mk-change", {
+      index: items.indexOf(item),
+      value: item.value,
+      item,
+    });
   }
 
   // The selected item (or the first one that is not disabled) is the one in the Tab order.
   private roving(focused?: MkListItem): void {
     const items = this.items();
     const stop =
-      focused ?? items.find((i) => i.selected && !i.disabled) ?? items.find((i) => !i.disabled);
+      focused ??
+      items.find((i) => i.selected && !i.disabled) ??
+      items.find((i) => !i.disabled);
     for (const i of items) i.focusable = i === stop;
   }
 
   private itemOf(e: Event): MkListItem | undefined {
-    const item = e.composedPath().find((n): n is MkListItem => n instanceof MkListItem);
-    return item && item.parentElement === this && !item.disabled ? item : undefined;
+    const item = e
+      .composedPath()
+      .find((n): n is MkListItem => n instanceof MkListItem);
+    return item && item.parentElement === this && !item.disabled
+      ? item
+      : undefined;
   }
 
   private onClick(e: MouseEvent): void {
@@ -100,7 +110,10 @@ export class MkList extends LitElement {
 
 /** One item inside mk-list. value identifies it; selected marks the current item; disabled skips it. */
 export class MkListItem extends LitElement {
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
   static properties = {
     value: {},
     selected: { type: Boolean, reflect: true },

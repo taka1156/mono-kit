@@ -30,11 +30,11 @@ export const base = css`
 // crossing shadow roots, with the details in `detail`. A component declares the events it
 // fires on its class (`static events = ['mk-change'] as const`) and passes that class here,
 // so only a declared name type-checks; the distribution build reads the same list.
-export function emit<C extends { readonly events: readonly `mk-${string}`[] }, T>(
-  el: HTMLElement,
-  owner: C,
-  name: C["events"][number],
-  detail: T,
-): void {
-  el.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+export function emit<
+  C extends { readonly events: readonly `mk-${string}`[] },
+  T,
+>(el: HTMLElement, owner: C, name: C["events"][number], detail: T): void {
+  el.dispatchEvent(
+    new CustomEvent(name, { detail, bubbles: true, composed: true }),
+  );
 }

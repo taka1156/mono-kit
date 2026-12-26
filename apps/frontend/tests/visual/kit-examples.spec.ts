@@ -8,16 +8,25 @@ import { test, expect, type Page } from "@playwright/test";
 // checks that it uses only existing tags, attributes, values and slots and logs no errors. No
 // screenshots. The distribution is packages/mono-kit/dist/ (the webServer command builds it).
 
-type Api = { tag: string; attributes: { name: string; values?: string[] }[]; slots: string[] };
+type Api = {
+  tag: string;
+  attributes: { name: string; values?: string[] }[];
+  slots: string[];
+};
 type Data = {
   baseUrl: string;
   install: { html: string };
   components: { tag: string; example: string; api: Api[] }[];
   patterns: { id: string; page: string }[];
 };
-const kit = join(dirname(createRequire(import.meta.url).resolve("mono-kit/package.json")), "dist");
+const kit = join(
+  dirname(createRequire(import.meta.url).resolve("mono-kit/package.json")),
+  "dist",
+);
 const data: Data = JSON.parse(readFileSync(join(kit, "data.json"), "utf8"));
-const apis = Object.fromEntries(data.components.flatMap((c) => c.api).map((a) => [a.tag, a]));
+const apis = Object.fromEntries(
+  data.components.flatMap((c) => c.api).map((a) => [a.tag, a]),
+);
 const origin = new URL(data.baseUrl).origin;
 
 const componentPage = (example: string) =>
@@ -31,7 +40,8 @@ async function render(page: Page, html: string): Promise<string[]> {
   await page.route("**/*", (route) => route.fulfill({ status: 204 }));
   await page.route(`${origin}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === "/example.html") return route.fulfill({ contentType: "text/html", body: html });
+    if (path === "/example.html")
+      return route.fulfill({ contentType: "text/html", body: html });
     if (path.startsWith("/cp/"))
       return route.fulfill({ path: join(kit, path.slice("/cp/".length)) });
     return route.fulfill({ status: 404 });
@@ -58,7 +68,11 @@ function problems(page: Page): Promise<string[]> {
         const tag = el.localName;
         const parent = el.parentElement?.localName;
         const slot = el.getAttribute("slot");
-        if (slot !== null && parent?.startsWith("mk-") && !apis[parent]?.slots.includes(slot))
+        if (
+          slot !== null &&
+          parent?.startsWith("mk-") &&
+          !apis[parent]?.slots.includes(slot)
+        )
           out.push(`${parent} に slot="${slot}" はない`);
         if (!tag.startsWith("mk-")) continue;
         const api = apis[tag];
@@ -77,7 +91,11 @@ function problems(page: Page): Promise<string[]> {
         }
       }
     }
-    if (!getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())
+    if (
+      !getComputedStyle(document.documentElement)
+        .getPropertyValue("--accent")
+        .trim()
+    )
       out.push("--accent が決まっていない");
     return out;
   }, apis);

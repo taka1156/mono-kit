@@ -82,21 +82,31 @@ export class MkToc extends LitElement {
   }
 
   private links(): HTMLAnchorElement[] {
-    return [...this.querySelectorAll<HTMLAnchorElement>(':scope > a[href^="#"]')];
+    return [
+      ...this.querySelectorAll<HTMLAnchorElement>(':scope > a[href^="#"]'),
+    ];
   }
 
   private track(): void {
     const links = this.links();
     const pairs = links
-      .map((a) => ({ a, el: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
-      .filter((p): p is { a: HTMLAnchorElement; el: HTMLElement } => p.el !== null);
+      .map((a) => ({
+        a,
+        el: document.getElementById(decodeURIComponent(a.hash.slice(1))),
+      }))
+      .filter(
+        (p): p is { a: HTMLAnchorElement; el: HTMLElement } => p.el !== null,
+      );
     if (pairs.length === 0) return;
     const line = (this.offset || 0) + 1;
-    const passed = pairs.filter((p) => p.el.getBoundingClientRect().top <= line);
+    const passed = pairs.filter(
+      (p) => p.el.getBoundingClientRect().top <= line,
+    );
     const cur = (passed[passed.length - 1] ?? pairs[0]).a;
     for (const a of links) {
       if (a === cur) a.setAttribute("aria-current", "location");
-      else if (a.getAttribute("aria-current") === "location") a.removeAttribute("aria-current");
+      else if (a.getAttribute("aria-current") === "location")
+        a.removeAttribute("aria-current");
     }
     const href = cur.getAttribute("href") ?? "";
     if (href !== this.current) {

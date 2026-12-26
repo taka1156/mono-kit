@@ -18,10 +18,17 @@ let highlighter: Promise<HighlighterCore> | undefined;
 /** Loads Shiki once, the first time a code block needs it. */
 function loadHighlighter(): Promise<HighlighterCore> {
   highlighter ??= (async () => {
-    const [{ createHighlighterCore, createCssVariablesTheme }, { createJavaScriptRegexEngine }] =
-      await Promise.all([import("shiki/core"), import("shiki/engine/javascript")]);
+    const [
+      { createHighlighterCore, createCssVariablesTheme },
+      { createJavaScriptRegexEngine },
+    ] = await Promise.all([
+      import("shiki/core"),
+      import("shiki/engine/javascript"),
+    ]);
     return createHighlighterCore({
-      themes: [createCssVariablesTheme({ name: THEME, variablePrefix: "--code-" })],
+      themes: [
+        createCssVariablesTheme({ name: THEME, variablePrefix: "--code-" }),
+      ],
       langs: [
         import("shiki/langs/html.mjs"),
         import("shiki/langs/css.mjs"),
@@ -48,7 +55,8 @@ export async function renderMarkdown(md: string): Promise<string> {
   const marked = new Marked(markedAlert(), {
     renderer: {
       code({ text, lang }) {
-        if (!shiki || !lang || !shiki.getLoadedLanguages().includes(lang)) return false;
+        if (!shiki || !lang || !shiki.getLoadedLanguages().includes(lang))
+          return false;
         return shiki.codeToHtml(text, { lang, theme: THEME });
       },
     },
@@ -57,6 +65,13 @@ export async function renderMarkdown(md: string): Promise<string> {
 }
 
 /** One snippet for <mk-code>: Shiki's inline structure is the colored spans without a <pre>. */
-export async function highlightInline(code: string, lang: string): Promise<string> {
-  return (await loadHighlighter()).codeToHtml(code, { lang, theme: THEME, structure: "inline" });
+export async function highlightInline(
+  code: string,
+  lang: string,
+): Promise<string> {
+  return (await loadHighlighter()).codeToHtml(code, {
+    lang,
+    theme: THEME,
+    structure: "inline",
+  });
 }
