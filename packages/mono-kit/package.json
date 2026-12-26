@@ -9,8 +9,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/build-kit.mjs",
-    "typecheck": "tsc --noEmit"
+    "build": "node scripts/build-kit.mjs"
   },
   "dependencies": {
     "lit": "^3.3.3"

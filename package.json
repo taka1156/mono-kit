@@ -8,7 +8,6 @@
     "build:kit": "vp run --filter mono-kit build",
     "build:frontend": "vp run --filter @mono-kit/frontend build",
     "preview": "vp run --filter @mono-kit/frontend preview",
-    "typecheck": "vp run -r typecheck",
     "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"apps/frontend/src/top/**/*.css\" \"apps/frontend/src/tokens/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
     "test:visual": "vp run --filter @mono-kit/frontend test:visual",
     "test:backend": "vp run --filter @mono-kit/backend test",

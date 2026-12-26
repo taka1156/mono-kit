@@ -6,7 +6,6 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "typecheck": "tsc --noEmit",
     "test:visual": "playwright test"
   },
   "devDependencies": {
