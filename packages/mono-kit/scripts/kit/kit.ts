@@ -3,44 +3,31 @@
 import {
   categories,
   components as metas,
-  type ComponentMeta,
 } from "../../src/catalog/components.ts";
-import {
-  patterns as patternList,
-  type Pattern,
-  type PatternId,
-} from "../../src/catalog/patterns.ts";
-import {
-  accentsOf,
-  readApi,
-  tokenNamesOf,
-  type ApiGap,
-  type ComponentApi,
-} from "./api.ts";
-import {
-  install,
-  prohibitions,
-  rules,
-  themeText,
-  type Install,
-} from "./text.ts";
+import type { ComponentMeta } from "../../src/catalog/components.ts";
+import { patterns as patternList } from "../../src/catalog/patterns.ts";
+import type { Pattern, PatternId } from "../../src/catalog/patterns.ts";
+import { accentsOf, readApi, tokenNamesOf } from "./api.ts";
+import type { ApiGap, ComponentApi } from "./api.ts";
+import { install, prohibitions, rules, themeText } from "./text.ts";
+import type { Install } from "./text.ts";
 
 export type KitComponent = ComponentMeta & {
   categoryLabel: string;
-  api: ComponentApi[];
+  api: Array<ComponentApi>;
 };
-export type KitPattern = Pattern & { tags: string[]; page: string };
+export type KitPattern = Pattern & { tags: Array<string>; page: string };
 export type KitData = {
   baseUrl: string;
   install: Install;
-  rules: string[];
-  prohibitions: string[];
-  theme: string[];
-  tokens: string[];
-  accents: string[];
+  rules: Array<string>;
+  prohibitions: Array<string>;
+  theme: Array<string>;
+  tokens: Array<string>;
+  accents: Array<string>;
   categories: Record<string, string>;
-  components: KitComponent[];
-  patterns: KitPattern[];
+  components: Array<KitComponent>;
+  patterns: Array<KitPattern>;
 };
 
 // Attributes any element may carry; the examples are checked against these plus each tag's own.
@@ -86,7 +73,7 @@ export const tagsIn = (html: string) => [
 /** Start tags of mk-* elements with their attributes, from markup or script text. */
 export function mkStartTags(
   html: string,
-): { tag: string; attrs: { name: string; value?: string }[] }[] {
+): Array<{ tag: string; attrs: Array<{ name: string; value?: string }> }> {
   return [
     ...html.matchAll(
       /<(mk-[a-z-]+)((?:\s+[^\s=>/]+(?:="[^"]*"|='[^']*')?)*)\s*\/?>/g,
@@ -106,42 +93,52 @@ export function buildKit(
   sources: Record<string, string>,
   tokensCss: string,
   baseUrl: string,
-): { data: KitData; gaps: ApiGap[]; errors: string[] } {
+): { data: KitData; gaps: Array<ApiGap>; errors: Array<string> } {
   const tokens = tokenNamesOf(tokensCss);
   const { components: apis, gaps } = readApi(sources, tokens);
   const byTag = new Map(apis.map((a) => [a.tag, a]));
-  const errors: string[] = [];
+  const errors: Array<string> = [];
   const inst = install(baseUrl);
 
   // Every registered tag has metadata (as a component or a child), and every tag in the metadata exists.
-  const metaTags: string[] = metas.flatMap((m) => [
+  const metaTags: Array<string> = metas.flatMap((m) => [
     m.tag,
     ...(m.children ?? []).map((c) => c.tag),
   ]);
-  for (const t of metaTags)
-    if (!byTag.has(t)) errors.push(`メタデータの ${t} は登録されていない`);
-  for (const t of byTag.keys())
-    if (!metaTags.includes(t))
+  for (const t of metaTags) {
+    if (!byTag.has(t)) {
+      errors.push(`メタデータの ${t} は登録されていない`);
+    }
+  }
+  for (const t of byTag.keys()) {
+    if (!metaTags.includes(t)) {
       errors.push(`${t} は登録されているがメタデータがない`);
-  for (const t of metaTags.filter((t, i) => metaTags.indexOf(t) !== i))
+    }
+  }
+  for (const t of metaTags.filter((t, i) => metaTags.indexOf(t) !== i)) {
     errors.push(`${t} がメタデータに 2 回ある`);
-  const registered = [
-    ...(sources["src/components/index.ts"] ?? "").matchAll(
-      /import ['"]\.\/(mk-[a-z-]+)\//g,
-    ),
-  ].map((m) => m[1]);
-  for (const dir of new Set(apis.map((a) => a.path.split("/")[2])))
-    if (!registered.includes(dir))
+  }
+  const registered = new Set(
+    [
+      ...(sources["src/components/index.ts"] ?? "").matchAll(
+        /import ['"]\.\/(mk-[a-z-]+)\//g,
+      ),
+    ].map((m) => m[1]),
+  );
+  for (const dir of new Set(apis.map((a) => a.path.split("/")[2]))) {
+    if (!registered.has(dir)) {
       errors.push(`${dir} は src/components/index.ts で読み込まれていない`);
+    }
+  }
 
-  const components: KitComponent[] = metas.map((m) => ({
+  const components: Array<KitComponent> = metas.map((m) => ({
     ...m,
     categoryLabel: categories[m.category],
-    api: [m.tag, ...(m.children ?? []).map((c) => c.tag)]
-      .map((t) => byTag.get(t))
-      .filter((a): a is ComponentApi => !!a),
+    api: [m.tag, ...(m.children ?? []).map((c) => c.tag)].flatMap(
+      (t) => byTag.get(t) ?? [],
+    ),
   }));
-  const patterns: KitPattern[] = patternList.map((p) => ({
+  const patterns: Array<KitPattern> = patternList.map((p) => ({
     ...p,
     tags: tagsIn(p.body + p.script),
     page: page(inst, p.name, p.body, p.style, p.script),
@@ -164,10 +161,13 @@ export function buildKit(
         continue;
       }
       for (const a of attrs) {
-        if (globalAttribute(a.name)) continue;
+        if (globalAttribute(a.name)) {
+          continue;
+        }
         const def = api.attributes.find((x) => x.name === a.name);
-        if (!def) errors.push(`${ex.where}: ${tag} に ${a.name} 属性はない`);
-        else if (
+        if (!def) {
+          errors.push(`${ex.where}: ${tag} に ${a.name} 属性はない`);
+        } else if (
           def.values &&
           a.value !== undefined &&
           !a.value.includes("${") &&
@@ -180,8 +180,9 @@ export function buildKit(
       }
     }
     for (const m of ex.text.matchAll(/'(mk-[a-z-]+)'/g)) {
-      if (!byTag.has(m[1]) && !events.has(m[1]))
+      if (!byTag.has(m[1]) && !events.has(m[1])) {
         errors.push(`${ex.where}: ${m[1]} というイベントはない`);
+      }
     }
   }
   // Every ::part() named in the docs is one the component exposes.
@@ -189,14 +190,17 @@ export function buildKit(
     for (const m of [c.example, ...(c.notes ?? [])]
       .join("\n")
       .matchAll(/(mk-[a-z-]+)::part\(([a-z-]+)\)/g)) {
-      if (!byTag.get(m[1])?.parts.includes(m[2]))
+      if (!byTag.get(m[1])?.parts.includes(m[2])) {
         errors.push(`${c.tag}: ${m[1]}::part(${m[2]}) はない`);
+      }
     }
   }
-  const ids: PatternId[] = ["dashboard", "form", "list", "settings"];
-  for (const id of ids)
-    if (!patterns.some((p) => p.id === id))
+  const ids: Array<PatternId> = ["dashboard", "form", "list", "settings"];
+  for (const id of ids) {
+    if (!patterns.some((p) => p.id === id)) {
       errors.push(`画面パターン ${id} がない`);
+    }
+  }
 
   return {
     data: {

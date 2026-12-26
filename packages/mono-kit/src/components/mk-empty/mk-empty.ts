@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * Shown where a list or a view has nothing yet. An icon (slot="icon"), a title (slot="title"),
@@ -58,7 +59,7 @@ export class MkEmpty extends LitElement {
   }
 
   private filled(e: Event): boolean {
-    return (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    return slotNodes(e).length > 0;
   }
 
   render() {

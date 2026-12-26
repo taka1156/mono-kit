@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-splash: close() plays the exit and then closes it, fires mk-close once even when called
 // twice, does nothing when not open, and closes at once under prefers-reduced-motion.
@@ -14,21 +15,28 @@ async function load(page: Page, open: "on" | "off") {
     () => customElements.get("mk-splash") !== undefined,
   );
   await page.evaluate(() => {
-    (window as unknown as { closes: string[] }).closes = [];
-    document.addEventListener("mk-close", (e) =>
-      (window as unknown as { closes: string[] }).closes.push(
-        (e as CustomEvent).detail.reason,
-      ),
-    );
+    window.closes = [];
+    document.addEventListener("mk-close", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "reason" in d &&
+        typeof d.reason === "string"
+      ) {
+        window.closes.push(d.reason);
+      }
+    });
   });
 }
 
-const closes = (page: Page) =>
-  page.evaluate(() => (window as unknown as { closes: string[] }).closes);
+const closes = (page: Page) => page.evaluate(() => window.closes);
 const callClose = (page: Page, times: number) =>
   page.evaluate((times) => {
-    const s = document.querySelector("#canvas mk-splash") as Splash;
-    for (let i = 0; i < times; i++) s.close();
+    const s = document.querySelector<Splash>("#canvas mk-splash")!;
+    for (let i = 0; i < times; i++) {
+      s.close();
+    }
     return s.open;
   }, times);
 

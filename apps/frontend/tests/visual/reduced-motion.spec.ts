@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // Under prefers-reduced-motion: reduce, the transitions of mk-button, mk-link-card and
 // mk-meter are switched off (screenshots cannot show this, so the computed style is checked).
@@ -37,9 +38,11 @@ for (const [component, tag, inner] of parts) {
         tag,
       );
       const d = await duration(page, tag, inner);
-      if (motion === "reduce")
+      if (motion === "reduce") {
         expect(d.split(", ").every((v) => v === "0s")).toBe(true);
-      else expect(d.split(", ").some((v) => v !== "0s")).toBe(true);
+      } else {
+        expect(d.split(", ").some((v) => v !== "0s")).toBe(true);
+      }
     });
   }
 }

@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { slotElements } from "../_shared/guards";
 
 /**
  * A list of articles or notices.
@@ -37,7 +38,7 @@ export class MkFeed extends LitElement {
 
   // Whitespace between tags does not count as an item.
   private onItems(e: Event): void {
-    this._items = (e.target as HTMLSlotElement).assignedElements().length > 0;
+    this._items = slotElements(e).length > 0;
   }
 
   render() {

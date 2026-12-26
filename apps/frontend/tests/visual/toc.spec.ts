@@ -17,14 +17,18 @@ test("mk-toc marks the heading being read and fires mk-change", async ({
     document.body.innerHTML = `<mk-toc label="目次" offset="10" style="position:fixed;top:0;right:0">
       <a href="#a">A</a><a href="#b" data-level="3">B</a><a href="#c">C</a></mk-toc>
       <h2 id="a" style="margin:0 0 1200px">A</h2><h3 id="b" style="margin:0 0 1200px">B</h3><h2 id="c" style="margin:0 0 1200px">C</h2>`;
-    (window as unknown as { changes: string[] }).changes = [];
-    document
-      .querySelector("mk-toc")!
-      .addEventListener("mk-change", (e) =>
-        (window as unknown as { changes: string[] }).changes.push(
-          (e as CustomEvent).detail.href,
-        ),
-      );
+    window.changes = [];
+    document.querySelector("mk-toc")!.addEventListener("mk-change", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "href" in d &&
+        typeof d.href === "string"
+      ) {
+        window.changes.push(d.href);
+      }
+    });
   });
   const current = () => page.locator('mk-toc a[aria-current="location"]');
   await expect(current()).toHaveText("A");
@@ -37,11 +41,7 @@ test("mk-toc marks the heading being read and fires mk-change", async ({
   );
   await expect(current()).toHaveText("C");
   await expect(page.locator("mk-toc a[aria-current]")).toHaveCount(1);
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { changes: string[] }).changes,
-    ),
-  ).toEqual(["#a", "#b", "#c"]);
+  expect(await page.evaluate(() => window.changes)).toEqual(["#a", "#b", "#c"]);
 });
 
 test("mk-app-bar hides the nav and shows the menu slot when narrower than collapse", async ({

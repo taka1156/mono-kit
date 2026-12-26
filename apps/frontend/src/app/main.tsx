@@ -6,6 +6,7 @@ import { render } from "hono/jsx/dom";
 import "mono-kit";
 import "./catalog.css";
 import { TokenList } from "../tokens/token-list.tsx";
+import { byId, detailString, isElement, isTag } from "./dom.ts";
 import { codeSnippet, samples } from "./markdown-samples.ts";
 import { children as markup } from "./markup.ts";
 import {
@@ -15,9 +16,9 @@ import {
   loadState,
   saveState,
   setupShell,
-  type Theme,
 } from "./shell.tsx";
-import { stories, type Props, type Story } from "./stories.tsx";
+import { stories } from "./stories.tsx";
+import type { Props, Story } from "./stories.tsx";
 
 const TOKENS = [
   "--accent",
@@ -76,8 +77,7 @@ const Frame = () => (
 render(<Frame />, document.body);
 
 const root = document.documentElement;
-const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
+const $ = byId;
 type MkEl = HTMLElement & {
   selected?: boolean;
   indeterminate?: boolean;
@@ -96,17 +96,28 @@ const q = new URLSearchParams(location.search);
     delete st.view;
     const p: Props = {};
     s.c.forEach(([k, t, o]) => {
-      if (!q.has(k)) return;
-      const v = q.get(k)!;
-      if (t !== "seg" || o.includes(v)) p[k] = v;
+      const v = q.get(k);
+      if (v === null) {
+        return;
+      }
+      if (t !== "seg" || o.includes(v)) {
+        p[k] = v;
+      }
     });
     st.props = { ...st.props, [s.id]: p };
   }
 }
-if (["auto", "light", "dark"].includes(q.get("theme") ?? ""))
-  st.mode = q.get("theme") === "auto" ? "" : (q.get("theme") as Theme);
-if (ACCENTS.some((a) => a[0] === q.get("accent"))) st.accent = q.get("accent")!;
-if (q.get("isolate") === "1") root.dataset.isolate = "";
+const theme = q.get("theme");
+if (theme === "auto" || theme === "light" || theme === "dark") {
+  st.mode = theme === "auto" ? "" : theme;
+}
+const accent = q.get("accent");
+if (accent !== null && ACCENTS.some((a) => a[0] === accent)) {
+  st.accent = accent;
+}
+if (q.get("isolate") === "1") {
+  root.dataset.isolate = "";
+}
 
 const save = () => saveState(st);
 const isDark = () =>
@@ -157,9 +168,11 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
               id={`c-${k}`}
               type={t}
               value={p[k]}
-              onInput={(e: Event) =>
-                setProp(k, (e.target as HTMLInputElement).value)
-              }
+              onInput={(e: Event) => {
+                if (isTag(e.target, "input")) {
+                  setProp(k, e.target.value);
+                }
+              }}
             />
           </div>
         ),
@@ -190,14 +203,20 @@ async function fillAsync(canvas: HTMLElement) {
   const run = ++pass;
   const prose = [...canvas.querySelectorAll<HTMLElement>("[data-markdown]")];
   const code = [...canvas.querySelectorAll<HTMLElement>("[data-highlight]")];
-  if (!prose.length && !code.length) return;
+  if (!prose.length && !code.length) {
+    return;
+  }
   canvas.setAttribute("aria-busy", "true");
   const { renderMarkdown, highlightInline } = await import("./markdown.ts");
   const html = await Promise.all([
-    ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown!])),
-    ...code.map((el) => highlightInline(codeSnippet, el.dataset.highlight!)),
+    ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown ?? ""])),
+    ...code.map((el) =>
+      highlightInline(codeSnippet, el.dataset.highlight ?? ""),
+    ),
   ]);
-  if (run !== pass) return;
+  if (run !== pass) {
+    return;
+  }
   prose.forEach((el, i) => {
     el.innerHTML = html[i];
     el.removeAttribute("data-markdown");
@@ -207,7 +226,7 @@ async function fillAsync(canvas: HTMLElement) {
     el.removeAttribute("data-highlight");
   });
   canvas.removeAttribute("aria-busy");
-  $("code").textContent = markup(canvas).replace(/></g, ">\n<");
+  $("code").textContent = markup(canvas).replaceAll("><", ">\n<");
 }
 
 function renderCtls() {
@@ -247,7 +266,7 @@ function renderStage() {
   // The markup is taken from a copy that is never connected, so the components leave it as written.
   const copy = document.createElement("div");
   render(<>{view()}</>, copy);
-  $("code").textContent = markup(copy).replace(/></g, ">\n<");
+  $("code").textContent = markup(copy).replaceAll("><", ">\n<");
   render(<Extra s={s} p={p} />, $("extra"));
   void fillAsync($("canvas"));
   $("list")
@@ -271,31 +290,51 @@ const { applyTheme } = setupShell(st, {
 });
 // Theme toggle の作例は今の表示モードを映すので、モードが変わったら描き直す
 $("mode").addEventListener("mk-select", () => {
-  if (st.story === "toggle") renderStage();
+  if (st.story === "toggle") {
+    renderStage();
+  }
 });
 $("canvas").addEventListener("click", (e) => {
-  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement))
+  if (e.composedPath().some((n) => isTag(n, "a"))) {
     e.preventDefault();
-  const t = e.target as Element;
-  if (t.closest("#demo-open")) $<MkEl>("demo-dialog").show();
-  if (t.closest("#demo-dialog [data-close]")) $<MkEl>("demo-dialog").close();
-  if (t.closest("#demo-splash-open")) $<MkEl>("demo-splash").open = true;
-  if (t.closest("#demo-splash-close")) $<MkEl>("demo-splash").close();
+  }
+  const t = e.target;
+  if (!isElement(t)) {
+    return;
+  }
+  if (t.closest("#demo-open")) {
+    $<MkEl>("demo-dialog").show();
+  }
+  if (t.closest("#demo-dialog [data-close]")) {
+    $<MkEl>("demo-dialog").close();
+  }
+  if (t.closest("#demo-splash-open")) {
+    $<MkEl>("demo-splash").open = true;
+  }
+  if (t.closest("#demo-splash-close")) {
+    $<MkEl>("demo-splash").close();
+  }
 });
 // Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
 // Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
 $("canvas").addEventListener("mk-change", (e) => {
-  if ((e.target as Element).id !== "demo-toggle") return;
-  st.mode = (e as CustomEvent).detail.theme;
+  if (!isElement(e.target) || e.target.id !== "demo-toggle") {
+    return;
+  }
+  const theme = detailString(e, "theme");
+  if (theme === "light" || theme === "dark") {
+    st.mode = theme;
+  }
   save();
   applyTheme();
   renderStage();
 });
 $("canvas").addEventListener("mk-close", (e) => {
-  if ((e.target as Element).localName === "mk-toast")
-    (e.target as Element).remove();
+  if (isElement(e.target) && e.target.localName === "mk-toast") {
+    e.target.remove();
+  }
 });
-$("copy").addEventListener("click", async () => {
+const copyCode = async () => {
   try {
     await navigator.clipboard.writeText($("code").textContent ?? "");
     $("copy").textContent = "コピーしました";
@@ -303,9 +342,14 @@ $("copy").addEventListener("click", async () => {
     $("copy").textContent = "コピーできませんでした";
   }
   setTimeout(() => ($("copy").textContent = "コピー"), 1500);
+};
+$("copy").addEventListener("click", () => {
+  void copyCode();
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (st.story === "toggle") renderStage();
+  if (st.story === "toggle") {
+    renderStage();
+  }
 });
 renderCtls();
 renderStage();

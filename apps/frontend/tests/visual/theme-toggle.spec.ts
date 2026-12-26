@@ -14,15 +14,25 @@ test("mk-theme-toggle flips its theme and fires mk-change with it", async ({
     () => customElements.get("mk-theme-toggle") !== undefined,
   );
   const result = await page.evaluate(async () => {
-    const toggle = document.querySelector("mk-theme-toggle") as HTMLElement & {
-      theme: string;
-    };
-    const seen: string[] = [];
-    toggle.addEventListener("mk-change", (e) =>
-      seen.push((e as CustomEvent<{ theme: string }>).detail.theme),
-    );
+    const toggle = document.querySelector<HTMLElement & { theme: string }>(
+      "mk-theme-toggle",
+    )!;
+    const seen: Array<string> = [];
+    toggle.addEventListener("mk-change", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "theme" in d &&
+        typeof d.theme === "string"
+      ) {
+        seen.push(d.theme);
+      }
+    });
     toggle.shadowRoot!.querySelector("button")!.click();
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => {
+      setTimeout(r, 50);
+    });
     return {
       seen,
       theme: toggle.getAttribute("theme"),
@@ -41,11 +51,10 @@ test("look attributes can be set from script", async ({ page }) => {
   await page.goto("/catalog?component=pill&isolate=1");
   await page.waitForFunction(() => customElements.get("mk-pill") !== undefined);
   const result = await page.evaluate(async () => {
-    const pill = document.createElement("mk-pill") as HTMLElement & {
-      level: string;
-      updateComplete: Promise<boolean>;
-    };
-    document.body.append(pill);
+    document.body.append(document.createElement("mk-pill"));
+    const pill = document.querySelector<
+      HTMLElement & { level: string; updateComplete: Promise<boolean> }
+    >("body > mk-pill:last-child")!;
     await pill.updateComplete;
     const before = pill.getAttribute("level");
     pill.level = "danger";

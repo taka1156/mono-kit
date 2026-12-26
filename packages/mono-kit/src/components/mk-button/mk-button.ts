@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * A button for actions. <mk-button variant="primary" size="md">Label</mk-button>
@@ -148,22 +149,23 @@ export class MkButton extends LitElement {
   private text = false;
 
   private onIcon(e: Event): void {
-    this.icon = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this.icon = slotNodes(e).length > 0;
     this._iconOnly = this.icon && !this.text;
   }
 
   private onText(e: Event): void {
-    this.text = (e.target as HTMLSlotElement)
-      .assignedNodes()
-      .some(
-        (n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "",
-      );
+    this.text = slotNodes(e).some(
+      (n) =>
+        n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim() !== "",
+    );
     this._iconOnly = this.icon && !this.text;
   }
 
   // While loading, the click goes no further than the button.
   private onClick(e: Event): void {
-    if (this.loading) e.stopPropagation();
+    if (this.loading) {
+      e.stopPropagation();
+    }
   }
 
   render() {

@@ -8,7 +8,7 @@ import "./token-list.css";
 type Token = { name: string; value: string };
 type Kind = "color" | "space" | "radius" | "text" | "font";
 
-const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+const css = source.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
   ([, sel, body]) => ({
     sel: sel.trim(),
@@ -20,15 +20,13 @@ const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
     ),
   }),
 );
-const tokens: Token[] = blocks
+const tokens: Array<Token> = blocks
   .filter((b) => b.sel === ":root")
   .flatMap((b) => b.props);
-const presets = blocks
-  .map((b) => ({
-    id: /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1],
-    props: b.props,
-  }))
-  .filter((p): p is { id: string; props: Token[] } => !!p.id);
+const presets = blocks.flatMap((b) => {
+  const id = /^\[data-accent=([\w-]+)\]$/.exec(b.sel)?.[1];
+  return id ? [{ id, props: b.props }] : [];
+});
 
 const kindOf = (name: string): Kind =>
   name.startsWith("--space-")
@@ -40,7 +38,7 @@ const kindOf = (name: string): Kind =>
         : name === "--font" || name === "--mono"
           ? "font"
           : "color";
-const GROUPS: [Kind, string][] = [
+const GROUPS: Array<[Kind, string]> = [
   ["color", "色"],
   ["space", "余白"],
   ["radius", "角丸"],
@@ -51,12 +49,18 @@ const TEXT = "あいうえお Aa 123";
 
 const Sample = ({ kind, name }: { kind: Kind; name: string }) => {
   const v = `var(${name})`;
-  if (kind === "color")
+  if (kind === "color") {
     return <i class="tl-swatch" style={`background:${v}`}></i>;
-  if (kind === "space") return <i class="tl-space" style={`width:${v}`}></i>;
-  if (kind === "radius")
+  }
+  if (kind === "space") {
+    return <i class="tl-space" style={`width:${v}`}></i>;
+  }
+  if (kind === "radius") {
     return <i class="tl-radius" style={`border-radius:${v}`}></i>;
-  if (kind === "text") return <span style={`font-size:${v}`}>{TEXT}</span>;
+  }
+  if (kind === "text") {
+    return <span style={`font-size:${v}`}>{TEXT}</span>;
+  }
   return <span style={`font-family:${v}`}>{TEXT}</span>;
 };
 
@@ -67,7 +71,13 @@ const Value = ({ v }: { v: string }) => (
   </code>
 );
 
-const Table = ({ head, rows }: { head: string[]; rows: unknown[][] }) => (
+const Table = ({
+  head,
+  rows,
+}: {
+  head: Array<string>;
+  rows: Array<Array<unknown>>;
+}) => (
   <mk-table>
     <table>
       <thead>

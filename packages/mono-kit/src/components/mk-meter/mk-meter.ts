@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * A usage bar. tone="auto" turns warn at 80% and danger at 95%; tone="accent" stays accent.
@@ -97,7 +98,7 @@ export class MkMeter extends LitElement {
   }
 
   private onLegend(e: Event): void {
-    this._legend = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._legend = slotNodes(e).length > 0;
   }
 }
 

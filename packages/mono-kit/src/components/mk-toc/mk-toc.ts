@@ -81,7 +81,7 @@ export class MkToc extends LitElement {
     cancelAnimationFrame(this.frame);
   }
 
-  private links(): HTMLAnchorElement[] {
+  private links(): Array<HTMLAnchorElement> {
     return [
       ...this.querySelectorAll<HTMLAnchorElement>(':scope > a[href^="#"]'),
     ];
@@ -97,16 +97,20 @@ export class MkToc extends LitElement {
       .filter(
         (p): p is { a: HTMLAnchorElement; el: HTMLElement } => p.el !== null,
       );
-    if (pairs.length === 0) return;
+    if (pairs.length === 0) {
+      return;
+    }
     const line = (this.offset || 0) + 1;
     const passed = pairs.filter(
       (p) => p.el.getBoundingClientRect().top <= line,
     );
-    const cur = (passed[passed.length - 1] ?? pairs[0]).a;
+    const cur = (passed.at(-1) ?? pairs[0]).a;
     for (const a of links) {
-      if (a === cur) a.setAttribute("aria-current", "location");
-      else if (a.getAttribute("aria-current") === "location")
+      if (a === cur) {
+        a.setAttribute("aria-current", "location");
+      } else if (a.getAttribute("aria-current") === "location") {
         a.removeAttribute("aria-current");
+      }
     }
     const href = cur.getAttribute("href") ?? "";
     if (href !== this.current) {

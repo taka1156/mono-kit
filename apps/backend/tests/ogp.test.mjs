@@ -15,10 +15,13 @@ afterEach(() => {
 function stub(pages) {
   const seen = [];
   globalThis.fetch = async (input, init) => {
-    const url = String(input instanceof Request ? input.url : input);
+    const url =
+      typeof input === "object" && "url" in input ? input.url : String(input);
     seen.push({ url, init });
     const page = pages[url];
-    if (!page) throw new Error(`unexpected fetch ${url}`);
+    if (!page) {
+      throw new Error(`unexpected fetch ${url}`);
+    }
     return page();
   };
   return seen;
@@ -232,8 +235,9 @@ test("GET /api/ogp follows public redirects and refuses one to a private address
 
 test("GET /api/ogp stops after too many redirects", async () => {
   const pages = {};
-  for (let i = 0; i < 10; i++)
+  for (let i = 0; i < 10; i++) {
     pages[`https://example.com/${i}`] = redirect(`/${i + 1}`);
+  }
   stub(pages);
   const res = await api("https://example.com/0");
   expect(res.status).toBe(502);

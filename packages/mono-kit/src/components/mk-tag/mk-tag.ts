@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { slotElements, slotNodes } from "../_shared/guards";
 
 /**
  * A tag for articles or feeds. The selected attribute marks it with the accent.
@@ -136,20 +137,19 @@ export class MkTag extends LitElement {
   }
 
   private onIcon(e: Event): void {
-    this._icon = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._icon = slotNodes(e).length > 0;
   }
 
   private onSlot(e: Event): void {
-    const links = (e.target as HTMLSlotElement)
-      .assignedElements()
-      .filter((el) => el.localName === "a");
+    const links = slotElements(e).filter((el) => el.localName === "a");
     this._linked = links.length > 0;
     this.watch.disconnect();
-    for (const a of links)
+    for (const a of links) {
       this.watch.observe(a, {
         attributes: true,
         attributeFilter: ["aria-current"],
       });
+    }
     this.readCurrent();
   }
 

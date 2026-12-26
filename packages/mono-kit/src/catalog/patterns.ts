@@ -11,7 +11,7 @@ export type Pattern = {
   name: string;
   purpose: string;
   /** How to pick components for this kind of screen. */
-  howToChoose: string[];
+  howToChoose: Array<string>;
   /** The page's own layout CSS. */
   style: string;
   body: string;
@@ -19,7 +19,7 @@ export type Pattern = {
   script: string;
 };
 
-export const patterns: Pattern[] = [
+export const patterns: Array<Pattern> = [
   {
     id: "dashboard",
     name: "ダッシュボード",

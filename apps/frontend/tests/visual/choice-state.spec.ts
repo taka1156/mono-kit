@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-checkbox / mk-radio / mk-switch draw their box from the slotted native input. Setting
 // `checked` from script fires no event; the box must still follow it.
@@ -16,7 +17,9 @@ async function open(page: Page, component: string) {
 // Whether each component's drawn box (part box or track) is shown as checked.
 function drawn(page: Page, tag: string) {
   return page.evaluate(async (tag) => {
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    await new Promise((r) => {
+      requestAnimationFrame(() => r(null));
+    });
     return [...document.querySelectorAll(tag)].map(
       (el) =>
         !!el.shadowRoot
@@ -64,7 +67,9 @@ test("mk-checkbox follows indeterminate set from script and clears it on click",
   await open(page, "checkbox");
   const mixed = () =>
     page.evaluate(async () => {
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      await new Promise((r) => {
+        requestAnimationFrame(() => r(null));
+      });
       return !!document
         .querySelector("mk-checkbox")!
         .shadowRoot!.querySelector("[part=box]")!
@@ -90,13 +95,15 @@ test("the native checked property is restored when the input is taken out", asyn
     const input = document.querySelector<HTMLInputElement>(
       "mk-checkbox > input",
     )!;
-    const watched = Object.prototype.hasOwnProperty.call(input, "checked");
+    const watched = Object.hasOwn(input, "checked");
     input.remove();
     // slotchange fires after the current task's microtasks.
-    await new Promise((r) => setTimeout(r));
+    await new Promise((r) => {
+      setTimeout(r);
+    });
     const restored =
-      !Object.prototype.hasOwnProperty.call(input, "checked") &&
-      !Object.prototype.hasOwnProperty.call(input, "indeterminate");
+      !Object.hasOwn(input, "checked") &&
+      !Object.hasOwn(input, "indeterminate");
     input.checked = true;
     return { watched, restored, checked: input.checked };
   });

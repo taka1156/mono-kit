@@ -32,14 +32,14 @@ export const prohibitions = [
   "アプリ側の処理を部品に期待しない（mk-table は並べ替えない、mk-toast は自分では消えない、mk-theme-toggle は自分の表示だけを切り替え、ページの data-theme は変えない）",
 ];
 
-export const themeText = (accents: string[]) => [
+export const themeText = (accents: Array<string>) => [
   `アクセント色のプリセット（data-accent の値）: ${accents.join("・")}`,
   'ライト/ダークの色はトークンの中で light-dark() により切り替わる。html に data-theme="light" か "dark" を付けると固定、付けなければ OS の設定に従う',
   "ページ側の CSS でもトークンを使う: 余白は --space-1〜--space-6、角丸は --radius-sm / --radius-md / --radius-full、文字の大きさは --text-xs〜--text-lg、書体は --font / --mono",
   "色を固定したいときは :root（または data-accent を付けた要素）でトークンの値を上書きする。部品はトークンだけを読む",
 ];
 
-export const tokenGroups: { label: string; match: RegExp }[] = [
+export const tokenGroups: Array<{ label: string; match: RegExp }> = [
   {
     label: "色",
     match:

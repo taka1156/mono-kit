@@ -1,4 +1,5 @@
 import type { CSSResult } from "lit";
+import { isDocument, isShadowRoot } from "./guards";
 
 // Some components style elements that the consumer writes in the light DOM below them
 // (a table's cells, a details' summary). Shadow styles cannot reach those, so the sheet is
@@ -8,13 +9,16 @@ const sheets = new WeakMap<CSSResult, CSSStyleSheet>();
 
 export function adoptLightSheet(host: Element, styles: CSSResult): void {
   const root = host.getRootNode();
-  if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+  if (!(isDocument(root) || isShadowRoot(root))) {
+    return;
+  }
   let sheet = sheets.get(styles);
   if (!sheet) {
     sheet = new CSSStyleSheet();
     sheet.replaceSync(styles.cssText);
     sheets.set(styles, sheet);
   }
-  if (!root.adoptedStyleSheets.includes(sheet))
+  if (!root.adoptedStyleSheets.includes(sheet)) {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  }
 }

@@ -1,6 +1,13 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { isHTMLElement } from "../_shared/guards";
+
+// mk-tabs and mk-tab are told by their tag names (instanceof is not used).
+const isTabs = (n: unknown): n is MkTabs =>
+  isHTMLElement(n) && n.localName === "mk-tabs";
+const isTab = (n: unknown): n is MkTab =>
+  isHTMLElement(n) && n.localName === "mk-tab";
 
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
@@ -45,13 +52,15 @@ export class MkTabs extends LitElement {
     queueMicrotask(() => this.roving());
   }
 
-  private tabs(): MkTab[] {
+  private tabs(): Array<MkTab> {
     return [...this.querySelectorAll<MkTab>(":scope > mk-tab")];
   }
 
   private select(tab: MkTab): void {
     const tabs = this.tabs();
-    for (const t of tabs) t.selected = t === tab;
+    for (const t of tabs) {
+      t.selected = t === tab;
+    }
     this.roving();
     emit(this, MkTabs, "mk-change", { index: tabs.indexOf(tab), tab });
   }
@@ -62,30 +71,44 @@ export class MkTabs extends LitElement {
     const stop =
       tabs.find((t) => t.selected && !t.disabled) ??
       tabs.find((t) => !t.disabled);
-    for (const t of tabs) t.focusable = t === stop;
+    for (const t of tabs) {
+      t.focusable = t === stop;
+    }
   }
 
   private onClick(e: MouseEvent): void {
-    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
-    if (!tab || tab.parentElement !== this || tab.selected || tab.disabled)
+    const tab = e.composedPath().find(isTab);
+    if (!tab || tab.parentElement !== this || tab.selected || tab.disabled) {
       return;
+    }
     this.select(tab);
   }
 
   private onKey(e: KeyboardEvent): void {
-    const tab = e.composedPath().find((n): n is MkTab => n instanceof MkTab);
-    if (!tab || tab.parentElement !== this) return;
+    const tab = e.composedPath().find(isTab);
+    if (!tab || tab.parentElement !== this) {
+      return;
+    }
     const tabs = this.tabs().filter((t) => !t.disabled);
     const i = tabs.indexOf(tab);
     let next = -1;
-    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
-    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = tabs.length - 1;
-    if (next < 0 || !tabs.length) return;
+    if (e.key === "ArrowRight") {
+      next = (i + 1) % tabs.length;
+    } else if (e.key === "ArrowLeft") {
+      next = (i - 1 + tabs.length) % tabs.length;
+    } else if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = tabs.length - 1;
+    }
+    if (next < 0 || !tabs.length) {
+      return;
+    }
     e.preventDefault();
     const to = tabs[next];
-    if (!to.selected) this.select(to);
+    if (!to.selected) {
+      this.select(to);
+    }
     to.focus();
   }
 
@@ -155,7 +178,9 @@ export class MkTab extends LitElement {
     // A selected or disabled tab set from outside moves the Tab stop.
     if (changed.has("selected") || changed.has("disabled")) {
       const tabs = this.parentElement;
-      if (tabs instanceof MkTabs) tabs._requestRoving();
+      if (isTabs(tabs)) {
+        tabs._requestRoving();
+      }
     }
   }
 

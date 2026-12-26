@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
 import { activeElement } from "../_shared/focus";
+import { slotNodes } from "../_shared/guards";
 import { closeIcon } from "../_shared/icons";
 
 type CloseReason = "escape" | "button" | "method";
@@ -155,7 +156,9 @@ export class MkDialog extends LitElement {
 
   protected updated(): void {
     const dialog = this.dialog;
-    if (!dialog) return;
+    if (!dialog) {
+      return;
+    }
     if (this.open && !dialog.open) {
       this.returnTo = activeElement();
       dialog.showModal();
@@ -185,12 +188,14 @@ export class MkDialog extends LitElement {
     this.open = false;
     const to = this.returnTo;
     this.returnTo = null;
-    if (to?.isConnected) to.focus();
+    if (to?.isConnected) {
+      to.focus();
+    }
     emit(this, MkDialog, "mk-close", { reason });
   }
 
   private onFooter(e: Event): void {
-    this._footer = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._footer = slotNodes(e).length > 0;
   }
 
   render() {

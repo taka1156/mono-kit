@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
 import { codeColors } from "../_shared/code-colors";
+import { slotNodes } from "../_shared/guards";
 
 /**
  * A code block. The code goes inside as text; wrap tokens in <span class="k"> (keyword,
@@ -68,7 +69,7 @@ export class MkCode extends LitElement {
   }
 
   private onHeader(e: Event): void {
-    this._header = (e.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._header = slotNodes(e).length > 0;
   }
 }
 

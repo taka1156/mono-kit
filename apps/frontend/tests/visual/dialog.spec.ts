@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-dialog: Esc and the close button close it, a backdrop click does not, focus goes back
 // to the element that opened it, and mk-close tells why it closed.
@@ -12,12 +13,18 @@ async function open(page: Page) {
     () => customElements.get("mk-dialog") !== undefined,
   );
   await page.evaluate(() => {
-    (window as unknown as { closes: string[] }).closes = [];
-    document.addEventListener("mk-close", (e) =>
-      (window as unknown as { closes: string[] }).closes.push(
-        (e as CustomEvent).detail.reason,
-      ),
-    );
+    window.closes = [];
+    document.addEventListener("mk-close", (e) => {
+      const d: unknown = "detail" in e ? e.detail : undefined;
+      if (
+        typeof d === "object" &&
+        d !== null &&
+        "reason" in d &&
+        typeof d.reason === "string"
+      ) {
+        window.closes.push(d.reason);
+      }
+    });
   });
   // Open it from the keyboard so focus starts on the trigger.
   await page.locator("#demo-open button").focus();
@@ -25,12 +32,13 @@ async function open(page: Page) {
   await expect(page.locator("#canvas mk-dialog")).toHaveAttribute("open", "");
 }
 
-const closes = (page: Page) =>
-  page.evaluate(() => (window as unknown as { closes: string[] }).closes);
+const closes = (page: Page) => page.evaluate(() => window.closes);
 const focusedIsTrigger = (page: Page) =>
   page.evaluate(() => {
     let el = document.activeElement;
-    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    while (el?.shadowRoot?.activeElement) {
+      el = el.shadowRoot.activeElement;
+    }
     return (
       !!el?.closest("#demo-open") ||
       el?.getRootNode() === document.querySelector("#demo-open")?.shadowRoot

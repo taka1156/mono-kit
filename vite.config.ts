@@ -1,3 +1,4 @@
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -20,19 +21,43 @@ export default defineConfig({
     sortImports: { newlinesBetween: false },
   },
   lint: {
-    // Setting plugins replaces the default list, so the defaults (the first four) are named too.
-    plugins: ["eslint", "typescript", "unicorn", "oxc", "jsx-a11y", "vitest"],
-    rules: {
-      "vite-plus/prefer-vite-plus-imports": "error",
-      "vite-plus/vitest-matcher-types": "error",
-      // Vitest takes a message as the second argument.
-      "vitest/valid-expect": ["warn", { maxArgs: 2 }],
-    },
+    // Cloudflare preset: strict JS / TS / React rules (unrelated to Workers).
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: cloudflare.ignorePatterns,
+    // The preset turns the correctness category off, so it is turned back on.
+    categories: { correctness: "error" },
+    // The preset has almost no jsx-a11y or vitest rules.
+    plugins: ["jsx-a11y", "vitest"],
+    options: { typeAware: true, typeCheck: true, denyWarnings: true },
+    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     // hono/jsx uses the HTML attribute name.
     settings: { "jsx-a11y": { attributes: { for: ["for"] } } },
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    options: { typeAware: true, typeCheck: true, denyWarnings: true },
+    rules: {
+      // Mock types are checked by typeCheck.
+      "vitest/require-mock-type-parameters": "off",
+      // Vitest takes a message as the second argument.
+      "vitest/valid-expect": ["error", { maxArgs: 2 }],
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "vite-plus/vitest-matcher-types": "error",
+    },
     overrides: [
+      {
+        // Workers write logs only through console, so the Worker's error log stays.
+        files: ["apps/backend/src/index.ts"],
+        rules: { "no-console": "off" },
+      },
+      {
+        // The preset's React rules don't fit hono/jsx (class, for, and so on).
+        files: ["**/*.tsx"],
+        rules: {
+          "react/checked-requires-onchange-or-readonly": "off",
+          "react/jsx-key": "off",
+          "react/jsx-no-comment-textnodes": "off",
+          "react/no-unescaped-entities": "off",
+          "react/no-unknown-property": "off",
+        },
+      },
       {
         // Lit calls the handlers in its templates (@click=${this.onClick}) with the component as `this`.
         files: ["packages/mono-kit/src/components/**"],

@@ -1,6 +1,13 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { isHTMLElement, isNode } from "../_shared/guards";
+
+// mk-list and mk-list-item are told by their tag names (instanceof is not used).
+const isList = (n: unknown): n is MkList =>
+  isHTMLElement(n) && n.localName === "mk-list";
+const isListItem = (n: unknown): n is MkListItem =>
+  isHTMLElement(n) && n.localName === "mk-list-item";
 
 /**
  * A vertical list to pick one item from, e.g. the views of a page in a side drawer.
@@ -31,13 +38,15 @@ export class MkList extends LitElement {
     queueMicrotask(() => this.roving());
   }
 
-  private items(): MkListItem[] {
+  private items(): Array<MkListItem> {
     return [...this.querySelectorAll<MkListItem>(":scope > mk-list-item")];
   }
 
   private select(item: MkListItem): void {
     const items = this.items();
-    for (const i of items) i.selected = i === item;
+    for (const i of items) {
+      i.selected = i === item;
+    }
     this.roving();
     emit(this, MkList, "mk-change", {
       index: items.indexOf(item),
@@ -53,13 +62,13 @@ export class MkList extends LitElement {
       focused ??
       items.find((i) => i.selected && !i.disabled) ??
       items.find((i) => !i.disabled);
-    for (const i of items) i.focusable = i === stop;
+    for (const i of items) {
+      i.focusable = i === stop;
+    }
   }
 
   private itemOf(e: Event): MkListItem | undefined {
-    const item = e
-      .composedPath()
-      .find((n): n is MkListItem => n instanceof MkListItem);
+    const item = e.composedPath().find(isListItem);
     return item && item.parentElement === this && !item.disabled
       ? item
       : undefined;
@@ -67,25 +76,38 @@ export class MkList extends LitElement {
 
   private onClick(e: MouseEvent): void {
     const item = this.itemOf(e);
-    if (item && !item.selected) this.select(item);
+    if (item && !item.selected) {
+      this.select(item);
+    }
   }
 
   private onKey(e: KeyboardEvent): void {
     const item = this.itemOf(e);
-    if (!item) return;
+    if (!item) {
+      return;
+    }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      if (!item.selected) this.select(item);
+      if (!item.selected) {
+        this.select(item);
+      }
       return;
     }
     const items = this.items().filter((i) => !i.disabled);
     const i = items.indexOf(item);
     let next = -1;
-    if (e.key === "ArrowDown") next = Math.min(i + 1, items.length - 1);
-    else if (e.key === "ArrowUp") next = Math.max(i - 1, 0);
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = items.length - 1;
-    if (next < 0) return;
+    if (e.key === "ArrowDown") {
+      next = Math.min(i + 1, items.length - 1);
+    } else if (e.key === "ArrowUp") {
+      next = Math.max(i - 1, 0);
+    } else if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = items.length - 1;
+    }
+    if (next < 0) {
+      return;
+    }
     e.preventDefault();
     this.roving(items[next]);
     items[next].focus();
@@ -93,7 +115,9 @@ export class MkList extends LitElement {
 
   private onFocusOut(e: FocusEvent): void {
     // Leaving the list puts the Tab stop back on the selected item.
-    if (!this.contains(e.relatedTarget as Node | null)) this.roving();
+    if (!this.contains(isNode(e.relatedTarget) ? e.relatedTarget : null)) {
+      this.roving();
+    }
   }
 
   render() {
@@ -167,7 +191,9 @@ export class MkListItem extends LitElement {
     // A selected or disabled item set from outside moves the Tab stop.
     if (changed.has("selected") || changed.has("disabled")) {
       const list = this.parentElement;
-      if (list instanceof MkList) list._requestRoving();
+      if (isList(list)) {
+        list._requestRoving();
+      }
     }
   }
 

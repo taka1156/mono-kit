@@ -1,5 +1,7 @@
-import { LitElement, css, html, type TemplateResult } from "lit";
+import { LitElement, css, html } from "lit";
+import type { TemplateResult } from "lit";
 import { base } from "./base";
+import { isTag } from "./guards";
 
 // The native `checked` property of <input>. Setting it from script fires no event, so each
 // slotted input gets an own `checked` property that calls the native one and then tells every
@@ -8,12 +10,16 @@ import { base } from "./base";
 // `indeterminate` (a checkbox's mixed state) has no attribute and fires no event either, so it
 // is watched the same way.
 const watched = ["checked", "indeterminate"] as const;
-const native = Object.fromEntries(
-  watched.map((k) => [
-    k,
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k)!,
-  ]),
-) as Record<(typeof watched)[number], PropertyDescriptor>;
+const native: Record<(typeof watched)[number], PropertyDescriptor> = {
+  checked:
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked") ??
+    {},
+  indeterminate:
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "indeterminate",
+    ) ?? {},
+};
 const live = new Set<MkChoice>();
 
 function watchChecked(input: HTMLInputElement): void {
@@ -21,12 +27,14 @@ function watchChecked(input: HTMLInputElement): void {
     Object.defineProperty(input, k, {
       configurable: true,
       enumerable: native[k].enumerable,
-      get() {
-        return native[k].get!.call(this);
+      get(): boolean {
+        return Boolean(native[k].get?.call(this));
       },
       set(value: boolean) {
-        native[k].set!.call(this, value);
-        for (const el of live) el._sync();
+        native[k].set?.call(this, value);
+        for (const el of live) {
+          el._sync();
+        }
       },
     });
   }
@@ -34,8 +42,9 @@ function watchChecked(input: HTMLInputElement): void {
 
 function unwatchChecked(input: HTMLInputElement): void {
   for (const k of watched) {
-    if (Object.prototype.hasOwnProperty.call(input, k))
+    if (Object.hasOwn(input, k)) {
       delete (input as { checked?: boolean; indeterminate?: boolean })[k];
+    }
   }
 }
 
@@ -119,7 +128,9 @@ export abstract class MkChoice extends LitElement {
     this.root?.removeEventListener("reset", this.onReset, true);
     live.delete(this);
     this.observer.disconnect();
-    if (this.input) unwatchChecked(this.input);
+    if (this.input) {
+      unwatchChecked(this.input);
+    }
     this.input = null;
   }
 
@@ -127,7 +138,9 @@ export abstract class MkChoice extends LitElement {
     const input = this.querySelector<HTMLInputElement>(":scope > input");
     if (input !== this.input) {
       this.observer.disconnect();
-      if (this.input) unwatchChecked(this.input);
+      if (this.input) {
+        unwatchChecked(this.input);
+      }
       this.input = input;
       if (input) {
         watchChecked(input);
@@ -154,11 +167,16 @@ export abstract class MkChoice extends LitElement {
   // A click on the drawn box (outside the light-DOM label) toggles the input too.
   private onClick(e: MouseEvent): void {
     const input = this.input;
-    if (!input) return;
-    const path = e.composedPath();
-    if (path.includes(input)) return;
-    if (path.some((n) => n instanceof HTMLLabelElement && n.control === input))
+    if (!input) {
       return;
+    }
+    const path = e.composedPath();
+    if (path.includes(input)) {
+      return;
+    }
+    if (path.some((n) => isTag(n, "label") && n.control === input)) {
+      return;
+    }
     input.click();
   }
 

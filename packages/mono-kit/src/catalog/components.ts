@@ -31,17 +31,17 @@ export type ComponentMeta = {
   name: string;
   category: Category;
   purpose: string;
-  useWhen: string[];
-  avoidWhen: string[];
-  alternatives?: string[];
+  useWhen: Array<string>;
+  avoidWhen: Array<string>;
+  alternatives?: Array<string>;
   /** Tags that only work inside this component (mk-tab inside mk-tabs). */
-  children?: { tag: `mk-${string}`; purpose: string }[];
+  children?: Array<{ tag: `mk-${string}`; purpose: string }>;
   /** The smallest correct markup (an HTML fragment for the page body). */
   example: string;
-  notes?: string[];
+  notes?: Array<string>;
 };
 
-export const components: ComponentMeta[] = [
+export const components: Array<ComponentMeta> = [
   {
     tag: "mk-button",
     name: "Button",

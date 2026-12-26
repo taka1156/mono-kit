@@ -1,6 +1,8 @@
-import { LitElement, css, html, type TemplateResult } from "lit";
+import { LitElement, css, html } from "lit";
+import type { TemplateResult } from "lit";
 import { base, emit } from "./base";
 import { activeElement, containsDeep } from "./focus";
+import { isHTMLElement, slotElements } from "./guards";
 
 const anchorSupported =
   typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
@@ -13,7 +15,7 @@ let count = 0;
 // Collisions with the viewport edge are not handled.
 export abstract class MkPopoverBase extends LitElement {
   // Widened so a subclass can add its own (mk-dropdown adds mk-select).
-  static events: readonly `mk-${string}`[] = ["mk-toggle"];
+  static events: ReadonlyArray<`mk-${string}`> = ["mk-toggle"];
 
   static properties = {
     open: { type: Boolean, reflect: true },
@@ -94,42 +96,55 @@ export abstract class MkPopoverBase extends LitElement {
 
   protected updated(): void {
     const pop = this.pop;
-    if (!pop) return;
+    if (!pop) {
+      return;
+    }
     const shown = pop.matches(":popover-open");
-    if (this.open && !shown) this.showPop(pop);
-    else if (!this.open && shown) pop.hidePopover();
+    if (this.open && !shown) {
+      this.showPop(pop);
+    } else if (!this.open && shown) {
+      pop.hidePopover();
+    }
   }
 
   private showPop(pop: HTMLElement): void {
-    if (!pop.isConnected) return;
+    if (!pop.isConnected) {
+      return;
+    }
     try {
       // With the trigger as its source, a click on the trigger does not light-dismiss it.
-      (pop.showPopover as (o?: { source?: HTMLElement }) => void)({
+      pop.showPopover({
         source: this.trigger ?? undefined,
       });
     } catch {
       pop.showPopover();
     }
     if (!anchorSupported) {
-      const r = (
-        this.renderRoot.querySelector(".anchor") as HTMLElement
-      ).getBoundingClientRect();
-      pop.style.top = `${r.bottom + 4}px`;
-      pop.style.left = `${r.left}px`;
+      const r = this.renderRoot
+        .querySelector<HTMLElement>(".anchor")
+        ?.getBoundingClientRect();
+      if (r) {
+        pop.style.top = `${r.bottom + 4}px`;
+        pop.style.left = `${r.left}px`;
+      }
     }
   }
 
   private attachTrigger(e: Event): void {
-    const el = (e.target as HTMLSlotElement).assignedElements()[0];
-    this.trigger = el instanceof HTMLElement ? el : null;
+    const el = slotElements(e)[0];
+    this.trigger = isHTMLElement(el) ? el : null;
     this.syncTrigger();
   }
 
   private syncTrigger(): void {
     const t = this.trigger;
-    if (!t) return;
+    if (!t) {
+      return;
+    }
     t.setAttribute("aria-expanded", String(this.open));
-    if (this.haspopup) t.setAttribute("aria-haspopup", this.haspopup);
+    if (this.haspopup) {
+      t.setAttribute("aria-haspopup", this.haspopup);
+    }
   }
 
   private onDown(): void {
@@ -141,9 +156,14 @@ export abstract class MkPopoverBase extends LitElement {
   private onTriggerClick(): void {
     const justClosed = this.downOpen && !this.open;
     this.downOpen = false;
-    if (justClosed) return;
-    if (this.open) this.hide();
-    else this.openFromTrigger("first");
+    if (justClosed) {
+      return;
+    }
+    if (this.open) {
+      this.hide();
+    } else {
+      this.openFromTrigger("first");
+    }
   }
 
   /** Opens from the trigger (click or key); `which` is the item to focus, for menus. */
@@ -152,7 +172,9 @@ export abstract class MkPopoverBase extends LitElement {
   }
 
   private onBeforeToggle(e: Event): void {
-    if ((e as ToggleEvent).newState !== "closed") return;
+    if (!("newState" in e) || e.newState !== "closed") {
+      return;
+    }
     const a = activeElement();
     this.focusInside =
       !!a &&
@@ -161,10 +183,12 @@ export abstract class MkPopoverBase extends LitElement {
   }
 
   private onToggle(e: Event): void {
-    const open = (e as ToggleEvent).newState === "open";
+    const open = "newState" in e && e.newState === "open";
     this.open = open;
     this.syncTrigger();
-    if (!open && this.focusInside) this.trigger?.focus();
+    if (!open && this.focusInside) {
+      this.trigger?.focus();
+    }
     this.focusInside = false;
     emit(this, MkPopoverBase, "mk-toggle", { open });
   }

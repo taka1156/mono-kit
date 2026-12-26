@@ -8,11 +8,14 @@ const allTags = (d: KitData) =>
 export function checkFiles(
   d: KitData,
   files: Record<string, string>,
-): string[] {
-  const errors: string[] = [];
+): Array<string> {
+  const errors: Array<string> = [];
   for (const f of ["catalog.md", "examples.md", "custom-elements.json"]) {
-    for (const t of allTags(d))
-      if (!files[f]?.includes(t)) errors.push(`${f} に ${t} がない`);
+    for (const t of allTags(d)) {
+      if (!files[f]?.includes(t)) {
+        errors.push(`${f} に ${t} がない`);
+      }
+    }
   }
   return errors;
 }

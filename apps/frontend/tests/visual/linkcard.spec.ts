@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-link-card layout="auto": large (column, image on top) when card-type is
 // summary_large_image or the image is at least 300px wide and landscape (width >= 1.2 x height),
@@ -29,11 +30,12 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+const card = (id: string, img: string, attrs = "") =>
+  `<mk-link-card id="${id}" href="#" layout="auto" ${attrs}>${img}Title<span slot="url">example.com</span></mk-link-card>`;
+
 test('mk-link-card layout="auto" picks large or small from card-type and the image size', async ({
   page,
 }) => {
-  const card = (id: string, img: string, attrs = "") =>
-    `<mk-link-card id="${id}" href="#" layout="auto" ${attrs}>${img}Title<span slot="url">example.com</span></mk-link-card>`;
   await page.evaluate(
     (html) => (document.body.innerHTML = html),
     [
@@ -79,19 +81,17 @@ test('mk-link-card layout="auto" follows a replaced image and a changed card-typ
   await expect.poll(() => direction(page, "c")).toBe("row");
   await page.evaluate(
     (src) =>
-      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
-        "src",
-        src,
-      ),
+      document
+        .querySelector<HTMLImageElement>("#c img")!
+        .setAttribute("src", src),
     svg(1200, 630),
   );
   await expect.poll(() => direction(page, "c")).toBe("column");
   await page.evaluate(
     (src) =>
-      (document.querySelector("#c img") as HTMLImageElement).setAttribute(
-        "src",
-        src,
-      ),
+      document
+        .querySelector<HTMLImageElement>("#c img")!
+        .setAttribute("src", src),
     svg(400, 400),
   );
   await expect.poll(() => direction(page, "c")).toBe("row");
@@ -154,9 +154,10 @@ test("mk-link-card puts a gap between cards that follow each other, and takes mk
     () => customElements.get("mk-prose") !== undefined,
   );
   await page.evaluate(() => {
-    const card = (id: string) =>
-      `<mk-link-card id="${id}" href="#">Title</mk-link-card>`;
-    document.body.innerHTML = `<div>${card("a")}${card("b")}</div><mk-prose><p id="p">Text</p>${card("c")}${card("d")}</mk-prose>`;
+    const [a, b, c, d] = ["a", "b", "c", "d"].map(
+      (id) => `<mk-link-card id="${id}" href="#">Title</mk-link-card>`,
+    );
+    document.body.innerHTML = `<div>${a}${b}</div><mk-prose><p id="p">Text</p>${c}${d}</mk-prose>`;
   });
   const gap = (upper: string, lower: string) =>
     page.evaluate(
@@ -168,7 +169,7 @@ test("mk-link-card puts a gap between cards that follow each other, and takes mk
   const space = (name: string) =>
     page.evaluate(
       (n) =>
-        parseFloat(
+        Number.parseFloat(
           getComputedStyle(document.documentElement).getPropertyValue(n),
         ),
       name,
@@ -212,7 +213,7 @@ test("mk-link-card keeps the image square-cornered and filling its box inside mk
 test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", async ({
   page,
 }) => {
-  const asked: string[] = [];
+  const asked: Array<string> = [];
   await page.route("https://img.example/wide.svg", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -236,9 +237,12 @@ test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", asy
     });
   });
   await page.evaluate(() => {
-    const card = (id: string) =>
-      `<mk-link-card id="${id}" href="https://example.com/a" layout="auto" ogp-origin="https://ogp.example">https://example.com/a</mk-link-card>`;
-    document.body.innerHTML = card("a") + card("b");
+    document.body.innerHTML = ["a", "b"]
+      .map(
+        (id) =>
+          `<mk-link-card id="${id}" href="https://example.com/a" layout="auto" ogp-origin="https://ogp.example">https://example.com/a</mk-link-card>`,
+      )
+      .join("");
   });
   await expect
     .poll(() =>
@@ -282,8 +286,10 @@ test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", asy
 test("mk-link-card with ogp-origin shows skeleton bars while reading and keeps its content when the read fails", async ({
   page,
 }) => {
-  let release: () => void = () => {};
-  const held = new Promise<void>((resolve) => (release = resolve));
+  let release: (() => void) | undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   await page.route("https://ogp.example/api/ogp?*", async (route) => {
     await held;
     await route.fulfill({
@@ -309,7 +315,7 @@ test("mk-link-card with ogp-origin shows skeleton bars while reading and keeps i
   await expect
     .poll(() => state("kept"))
     .toEqual({ busy: "true", skeleton: 2, titleShown: false });
-  release();
+  release?.();
   await expect
     .poll(() => state("kept"))
     .toEqual({ busy: null, skeleton: 0, titleShown: true });
