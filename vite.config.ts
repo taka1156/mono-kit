@@ -43,6 +43,17 @@ export default defineConfig({
     },
     overrides: [
       {
+        // The preset's React rules don't fit hono/jsx (class, for, and so on).
+        files: ["**/*.tsx"],
+        rules: {
+          "react/checked-requires-onchange-or-readonly": "off",
+          "react/jsx-key": "off",
+          "react/jsx-no-comment-textnodes": "off",
+          "react/no-unescaped-entities": "off",
+          "react/no-unknown-property": "off",
+        },
+      },
+      {
         // Lit calls the handlers in its templates (@click=${this.onClick}) with the component as `this`.
         files: ["packages/mono-kit/src/components/**"],
         rules: { "typescript/unbound-method": "off" },
