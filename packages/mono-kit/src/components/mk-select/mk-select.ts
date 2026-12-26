@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Styles a native select written in the light DOM: <mk-select><select id="a">…</select></mk-select>.
@@ -46,4 +46,4 @@ export class MkSelect extends LitElement {
   }
 }
 
-customElements.define('mk-select', MkSelect);
+customElements.define("mk-select", MkSelect);

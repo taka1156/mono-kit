@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
-import { adoptLightSheet } from '../_shared/light-sheet';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
+import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Styles for the consumer's own <table>. Styles in a shadow root cannot reach the rows and
 // cells of a slotted table, so this sheet is added to the document (see adoptLightSheet).
@@ -73,11 +73,11 @@ export class MkTable extends LitElement {
 
   static styles = base;
 
-  declare variant: 'plain' | 'striped';
+  declare variant: "plain" | "striped";
 
   constructor() {
     super();
-    this.variant = 'plain';
+    this.variant = "plain";
   }
 
   connectedCallback(): void {
@@ -90,4 +90,4 @@ export class MkTable extends LitElement {
   }
 }
 
-customElements.define('mk-table', MkTable);
+customElements.define("mk-table", MkTable);

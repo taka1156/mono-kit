@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { base, emit } from '../_shared/base';
-import { adoptLightSheet } from '../_shared/light-sheet';
+import { LitElement, css, html } from "lit";
+import { base, emit } from "../_shared/base";
+import { adoptLightSheet } from "../_shared/light-sheet";
 
 // A <picture> puts its <img> one level down, out of reach of ::slotted(), so this sheet is
 // added to the document (see adoptLightSheet): the picture takes no box and its img is
@@ -27,7 +27,7 @@ const pictureStyles = css`
  * the first visit, the page having loaded) is the consumer's job.
  */
 export class MkSplash extends LitElement {
-  static events = ['mk-close'] as const;
+  static events = ["mk-close"] as const;
 
   static properties = { open: { type: Boolean, reflect: true }, _closing: { state: true } };
 
@@ -86,19 +86,19 @@ export class MkSplash extends LitElement {
   /** Plays the exit, then closes the splash and fires mk-close. Does nothing when not open. */
   close(): void {
     if (!this.open || this._closing) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.done();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) this.done();
     else this._closing = true;
   }
 
   protected willUpdate(changed: Map<string, unknown>): void {
     // Closed from outside (open removed) while the exit was playing: drop the exit, no event.
-    if (changed.has('open') && !this.open) this._closing = false;
+    if (changed.has("open") && !this.open) this._closing = false;
   }
 
   private done(): void {
     this._closing = false;
     this.open = false;
-    emit(this, MkSplash, 'mk-close', { reason: 'method' });
+    emit(this, MkSplash, "mk-close", { reason: "method" });
   }
 
   // The exit has ended (or was cut short, e.g. by display: none). Ignores the animations of
@@ -108,9 +108,9 @@ export class MkSplash extends LitElement {
   }
 
   render() {
-    return html`<div part="splash" class=${this._closing ? 'splash out' : 'splash'} ?hidden=${!this.open}
+    return html`<div part="splash" class=${this._closing ? "splash out" : "splash"} ?hidden=${!this.open}
       @animationend=${this.onEnd} @animationcancel=${this.onEnd}><slot></slot></div>`;
   }
 }
 
-customElements.define('mk-splash', MkSplash);
+customElements.define("mk-splash", MkSplash);

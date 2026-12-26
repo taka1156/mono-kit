@@ -3,63 +3,270 @@
 /* The scale rule is for the components. This page's frame keeps a few sizes off the token scale
    (such as 10px or .72rem); values that sit on the scale use the tokens. The color rules apply. */
 /* stylelint-disable declaration-property-value-disallowed-list */
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font);overflow-x:clip}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.7 var(--font);
+  overflow-x: clip;
+}
+pre,
+.scroll {
+  overflow-x: auto;
+}
+code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
 /* 部品が中で使うネイティブの入力欄は部品側で整えるので、ここではカタログの枠の入力欄だけにかける */
-button,.ctl select,.ctl input{font:inherit;color:inherit}
-:focus-visible:not(#canvas :is(input,select,textarea)){outline:2px solid var(--accent);outline-offset:2px}
+button,
+.ctl select,
+.ctl input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible:not(#canvas :is(input, select, textarea)) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ===== カタログの枠（ヘッダーとサイドパネルは shell.css） ===== */
-.shell{display:grid;grid-template-columns:minmax(0,1fr) 280px;min-height:calc(100vh - 56px)}
-.panel h2{font:700 .72rem var(--mono);color:var(--fg-2);margin:var(--space-4) var(--space-3) 6px;letter-spacing:.04em}
-.stage{padding:var(--space-6) clamp(16px,3vw,40px)}
-.stage>header h2{margin:0;font-size:1.6rem;line-height:1.15}
-.stage>header p{margin:var(--space-2) 0 var(--space-5);color:var(--fg-2)}
-.canvas{background:var(--bg);border:1px dashed var(--line);border-radius:var(--radius);padding:32px;min-height:220px;
- display:flex;flex-wrap:wrap;gap:var(--space-5);align-items:flex-start;
- background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
-.canvas>*{flex:0 1 auto}
-.canvas.wide>*{flex:1 1 100%}
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  min-height: calc(100vh - 56px);
+}
+.panel h2 {
+  font: 700 0.72rem var(--mono);
+  color: var(--fg-2);
+  margin: var(--space-4) var(--space-3) 6px;
+  letter-spacing: 0.04em;
+}
+.stage {
+  padding: var(--space-6) clamp(16px, 3vw, 40px);
+}
+.stage > header h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.stage > header p {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--fg-2);
+}
+.canvas {
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+  min-height: 220px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.canvas > * {
+  flex: 0 1 auto;
+}
+.canvas.wide > * {
+  flex: 1 1 100%;
+}
 /* 横に出す部品の置き場所を空ける */
-.canvas.roomy{justify-content:center;align-items:center;min-height:440px}
-.panel{border-left:1px solid var(--line);padding:var(--space-4) var(--space-5);background:var(--surface)}
-.ctl{display:grid;gap:var(--space-2);margin:0 0 14px}
-.ctl label{font-size:.8rem;color:var(--fg-2)}
-.ctl select,.ctl input[type=text],.ctl input[type=number]{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);font-size:16px}
-.ctl .seg{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.ctl .seg button{flex:1 1 auto;min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-sm);cursor:pointer;padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
-.ctl .seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.code{margin-top:18px}
-.code-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
-.sub{margin:0;font-size:.95rem}.sub.tokens-head{margin:var(--space-6) 0 0}
-.code pre{background:var(--chip);border-radius:var(--radius-sm);padding:var(--space-4);font-size:.8rem;line-height:1.5;margin:6px 0 0;white-space:pre}
-.copy{min-height:36px;padding:var(--space-2) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);cursor:pointer;font-size:.8rem}
-.tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--space-3);margin-top:var(--space-6)}
-.tk{border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);font-size:var(--text-xs)}
-.tk i{display:block;height:36px;background:var(--c)}
-.tk span{display:block;padding:6px var(--space-3);font-family:var(--mono)}
-.note{font-size:.8rem;color:var(--fg-2);margin-top:var(--space-5)}
-@media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;border-top:1px solid var(--line)}}
-@media(max-width:600px){.canvas{padding:var(--space-5)}}
+.canvas.roomy {
+  justify-content: center;
+  align-items: center;
+  min-height: 440px;
+}
+.panel {
+  border-left: 1px solid var(--line);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+}
+.ctl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 14px;
+}
+.ctl label {
+  font-size: 0.8rem;
+  color: var(--fg-2);
+}
+.ctl select,
+.ctl input[type="text"],
+.ctl input[type="number"] {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 16px;
+}
+.ctl .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ctl .seg button {
+  flex: 1 1 auto;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+.ctl .seg button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.code {
+  margin-top: 18px;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sub {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.sub.tokens-head {
+  margin: var(--space-6) 0 0;
+}
+.code pre {
+  background: var(--chip);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 6px 0 0;
+  white-space: pre;
+}
+.copy {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.tk {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  font-size: var(--text-xs);
+}
+.tk i {
+  display: block;
+  height: 36px;
+  background: var(--c);
+}
+.tk span {
+  display: block;
+  padding: 6px var(--space-3);
+  font-family: var(--mono);
+}
+.note {
+  font-size: 0.8rem;
+  color: var(--fg-2);
+  margin-top: var(--space-5);
+}
+@media (max-width: 980px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 600px) {
+  .canvas {
+    padding: var(--space-5);
+  }
+}
 /* サイドパネル（shell.css）が開いている間、広い画面ではページを右へ押す */
-@media(min-width:761px){[data-nav-open] .shell{margin-left:var(--nav-w)}}
+@media (min-width: 761px) {
+  [data-nav-open] .shell {
+    margin-left: var(--nav-w);
+  }
+}
 /* トークン一覧（data-view-tokens）：プレビュー・マークアップ・今のトークン・操作の代わりに一覧だけを出す */
-[data-view-tokens] .canvas,[data-view-tokens] .code,[data-view-tokens] #extra,[data-view-tokens] .stage>section,[data-view-tokens] .panel{display:none}
-[data-view-tokens] .shell{grid-template-columns:minmax(0,1fr)}
+[data-view-tokens] .canvas,
+[data-view-tokens] .code,
+[data-view-tokens] #extra,
+[data-view-tokens] .stage > section,
+[data-view-tokens] .panel {
+  display: none;
+}
+[data-view-tokens] .shell {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* isolate=1：プレビューだけを表示する（見た目の差分テスト用） */
-[data-isolate] body>.bar,[data-isolate] .panel,[data-isolate] .stage>header,[data-isolate] .code,[data-isolate] .stage>section{display:none}
-[data-isolate] .shell{display:block;min-height:0}
-[data-isolate] .stage{padding:var(--space-5)}
-
+[data-isolate] body > .bar,
+[data-isolate] .panel,
+[data-isolate] .stage > header,
+[data-isolate] .code,
+[data-isolate] .stage > section {
+  display: none;
+}
+[data-isolate] .shell {
+  display: block;
+  min-height: 0;
+}
+[data-isolate] .stage {
+  padding: var(--space-5);
+}
 
 /* Layout that only the preview uses; the markup shown under it leaves these out. The heading
    sizes stand for the page's own CSS, which sets them in a real page. */
-#canvas mk-heading>h1{font-size:2rem}
-#canvas mk-heading>h2{font-size:1.5rem}
-#canvas mk-heading>h3{font-size:1.15rem}
-.demo-wide{width:100%}
-.demo-narrow{width:min(100%,420px)}
-.demo-splash-close{position:fixed;z-index:1001;inset:auto 0 24px;display:flex;justify-content:center}
-#demo-splash:not([open])~.demo-splash-close{display:none}
-.demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--space-5);width:100%}
+#canvas mk-heading > h1 {
+  font-size: 2rem;
+}
+#canvas mk-heading > h2 {
+  font-size: 1.5rem;
+}
+#canvas mk-heading > h3 {
+  font-size: 1.15rem;
+}
+.demo-wide {
+  width: 100%;
+}
+.demo-narrow {
+  width: min(100%, 420px);
+}
+.demo-splash-close {
+  position: fixed;
+  z-index: 1001;
+  inset: auto 0 24px;
+  display: flex;
+  justify-content: center;
+}
+#demo-splash:not([open]) ~ .demo-splash-close {
+  display: none;
+}
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-5);
+  width: 100%;
+}

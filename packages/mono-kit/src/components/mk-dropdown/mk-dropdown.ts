@@ -1,7 +1,7 @@
-import { LitElement, css, html } from 'lit';
-import { base, emit } from '../_shared/base';
-import { activeElement } from '../_shared/focus';
-import { MkPopoverBase } from '../_shared/popover';
+import { LitElement, css, html } from "lit";
+import { base, emit } from "../_shared/base";
+import { activeElement } from "../_shared/focus";
+import { MkPopoverBase } from "../_shared/popover";
 
 /**
  * A menu opened from a trigger, built on the same popover as mk-popover. The trigger goes in
@@ -14,7 +14,7 @@ import { MkPopoverBase } from '../_shared/popover';
  * close it. What happens after a pick is the consumer's job.
  */
 export class MkDropdown extends MkPopoverBase {
-  static events = [...MkPopoverBase.events, 'mk-select'] as const;
+  static events = [...MkPopoverBase.events, "mk-select"] as const;
 
   static styles = [
     ...MkPopoverBase.styles,
@@ -36,28 +36,31 @@ export class MkDropdown extends MkPopoverBase {
     `,
   ];
 
-  protected haspopup = 'menu';
+  protected haspopup = "menu";
 
   private items(): MkMenuItem[] {
-    return [...this.querySelectorAll<MkMenuItem>(':scope > mk-menu-item')].filter((i) => !i.disabled);
+    return [...this.querySelectorAll<MkMenuItem>(":scope > mk-menu-item")].filter(
+      (i) => !i.disabled,
+    );
   }
 
-  protected async openFromTrigger(which: 'first' | 'last'): Promise<void> {
+  protected async openFromTrigger(which: "first" | "last"): Promise<void> {
     this.show();
     await this.updateComplete;
     const items = this.items();
-    (which === 'first' ? items[0] : items[items.length - 1])?.focus();
+    (which === "first" ? items[0] : items[items.length - 1])?.focus();
   }
 
   protected onTriggerKey(e: KeyboardEvent): void {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    void this.openFromTrigger(e.key === 'ArrowDown' ? 'first' : 'last');
+    void this.openFromTrigger(e.key === "ArrowDown" ? "first" : "last");
   }
 
   private current(): MkMenuItem | null {
     const a = activeElement();
-    const host = a?.getRootNode() instanceof ShadowRoot ? (a!.getRootNode() as ShadowRoot).host : null;
+    const host =
+      a?.getRootNode() instanceof ShadowRoot ? (a!.getRootNode() as ShadowRoot).host : null;
     return host instanceof MkMenuItem && host.parentElement === this ? host : null;
   }
 
@@ -66,11 +69,11 @@ export class MkDropdown extends MkPopoverBase {
     if (!items.length) return;
     const i = items.indexOf(this.current() as MkMenuItem);
     let next = -1;
-    if (e.key === 'ArrowDown') next = (i + 1) % items.length;
-    else if (e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = items.length - 1;
-    else if (e.key === 'Tab') {
+    if (e.key === "ArrowDown") next = (i + 1) % items.length;
+    else if (e.key === "ArrowUp") next = (i - 1 + items.length) % items.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    else if (e.key === "Tab") {
       // Close and let Tab move on from the trigger.
       this.trigger?.focus();
       this.hide();
@@ -84,7 +87,7 @@ export class MkDropdown extends MkPopoverBase {
   private onMenuClick(e: MouseEvent): void {
     const item = e.composedPath().find((n): n is MkMenuItem => n instanceof MkMenuItem);
     if (!item || item.parentElement !== this || item.disabled) return;
-    emit(this, MkDropdown, 'mk-select', { value: item.value, item });
+    emit(this, MkDropdown, "mk-select", { value: item.value, item });
     this.hide();
   }
 
@@ -157,5 +160,5 @@ export class MkMenuItem extends LitElement {
   }
 }
 
-customElements.define('mk-dropdown', MkDropdown);
-customElements.define('mk-menu-item', MkMenuItem);
+customElements.define("mk-dropdown", MkDropdown);
+customElements.define("mk-menu-item", MkMenuItem);

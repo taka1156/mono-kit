@@ -4,7 +4,7 @@
 // Playwright tests to check that it uses only existing tags, attributes and slots.
 // The page layout CSS below is the consumer's own CSS, so it may use the tokens freely.
 
-export type PatternId = 'dashboard' | 'form' | 'list' | 'settings';
+export type PatternId = "dashboard" | "form" | "list" | "settings";
 
 export type Pattern = {
   id: PatternId;
@@ -21,15 +21,15 @@ export type Pattern = {
 
 export const patterns: Pattern[] = [
   {
-    id: 'dashboard',
-    name: 'ダッシュボード',
-    purpose: '使用量や状態を一目で見せ、気になる項目へ進ませる画面。',
+    id: "dashboard",
+    name: "ダッシュボード",
+    purpose: "使用量や状態を一目で見せ、気になる項目へ進ませる画面。",
     howToChoose: [
-      '区画は mk-panel。見出しの横に状態の mk-pill を置く',
-      '上限のある数値は mk-meter（80% 以上で自動で warn 色）。数値だけなら mk-text の strong',
-      '期間や種類の切り替えは mk-tabs、ページ間の移動は mk-nav',
-      '注意が要るものは mk-callout、最近の出来事は mk-table か mk-feed',
-      '表示モードの切り替えは mk-theme-toggle（mk-change を受けて data-theme を付けるのは使う側）',
+      "区画は mk-panel。見出しの横に状態の mk-pill を置く",
+      "上限のある数値は mk-meter（80% 以上で自動で warn 色）。数値だけなら mk-text の strong",
+      "期間や種類の切り替えは mk-tabs、ページ間の移動は mk-nav",
+      "注意が要るものは mk-callout、最近の出来事は mk-table か mk-feed",
+      "表示モードの切り替えは mk-theme-toggle（mk-change を受けて data-theme を付けるのは使う側）",
     ],
     style: `.top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); background: var(--surface); border-bottom: 1px solid var(--line); }
 .top h1 { margin: 0; font-size: var(--text-lg); }
@@ -99,15 +99,15 @@ document.getElementById('period').addEventListener('mk-change', (e) => {
 });`,
   },
   {
-    id: 'form',
-    name: 'フォーム',
-    purpose: '項目を入力して送信する画面。検証と送信はアプリ側が持つ。',
+    id: "form",
+    name: "フォーム",
+    purpose: "項目を入力して送信する画面。検証と送信はアプリ側が持つ。",
     howToChoose: [
-      '入力欄は mk-field の中に label と mk-input / mk-textarea / mk-select を書く（ネイティブの要素は light DOM）',
-      '少ない選択肢は mk-radio-group、多い選択肢は mk-select',
-      '送信時にまとめて反映するオン/オフは mk-checkbox（すぐ効く設定なら mk-switch）',
+      "入力欄は mk-field の中に label と mk-input / mk-textarea / mk-select を書く（ネイティブの要素は light DOM）",
+      "少ない選択肢は mk-radio-group、多い選択肢は mk-select",
+      "送信時にまとめて反映するオン/オフは mk-checkbox（すぐ効く設定なら mk-switch）",
       'エラーは項目ごとに slot="error" と aria-invalid="true"、まとめての説明は mk-callout の danger',
-      '送信の結果は mk-toast で知らせる。mk-button は form の送信ボタンにならないので requestSubmit() を呼ぶ',
+      "送信の結果は mk-toast で知らせる。mk-button は form の送信ボタンにならないので requestSubmit() を呼ぶ",
     ],
     style: `main { display: grid; gap: var(--space-5); padding: var(--space-6); max-width: 560px; margin: 0 auto; }
 form { display: grid; gap: var(--space-5); }
@@ -199,16 +199,16 @@ function toast(tone, title, text) {
 }`,
   },
   {
-    id: 'list',
-    name: '一覧画面',
-    purpose: 'データを取得して表で見せる画面。読み込み中・0 件・失敗の 3 つの状態を持つ。',
+    id: "list",
+    name: "一覧画面",
+    purpose: "データを取得して表で見せる画面。読み込み中・0 件・失敗の 3 つの状態を持つ。",
     howToChoose: [
-      '列を持つデータは mk-table、タイトルと日付の一覧なら mk-feed',
-      '読み込み中は mk-loading（skeleton で表の形の仮表示）',
-      '0 件は mk-empty（表の中なら colspan のセル 1 つに入れる）',
-      '取得の失敗は mk-callout の danger と、やり直しの mk-button',
-      '行の操作が多いときは mk-dropdown、1〜2 個なら data-actions のセルに mk-button を並べる',
-      '取得・並べ替え・絞り込み・ページ送りはアプリ側の処理',
+      "列を持つデータは mk-table、タイトルと日付の一覧なら mk-feed",
+      "読み込み中は mk-loading（skeleton で表の形の仮表示）",
+      "0 件は mk-empty（表の中なら colspan のセル 1 つに入れる）",
+      "取得の失敗は mk-callout の danger と、やり直しの mk-button",
+      "行の操作が多いときは mk-dropdown、1〜2 個なら data-actions のセルに mk-button を並べる",
+      "取得・並べ替え・絞り込み・ページ送りはアプリ側の処理",
     ],
     style: `main { display: grid; gap: var(--space-5); padding: var(--space-6); max-width: 960px; margin: 0 auto; }
 .head { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; }
@@ -310,15 +310,15 @@ $('retry').addEventListener('click', load);
 load();`,
   },
   {
-    id: 'settings',
-    name: '設定画面',
-    purpose: '項目ごとにすぐ反映される設定を並べる画面。',
+    id: "settings",
+    name: "設定画面",
+    purpose: "項目ごとにすぐ反映される設定を並べる画面。",
     howToChoose: [
       '設定の区分は左の mk-nav（direction="vertical"）、まとまりは mk-panel',
-      'すぐ効くオン/オフは mk-switch、選択肢は mk-select か mk-radio-group',
-      '普段は使わない設定は mk-accordion に入れて閉じておく',
-      '取り消せない操作は danger の mk-button から mk-dialog で確認する',
-      '反映できたことは mk-toast で短く知らせる。保存の処理はアプリ側',
+      "すぐ効くオン/オフは mk-switch、選択肢は mk-select か mk-radio-group",
+      "普段は使わない設定は mk-accordion に入れて閉じておく",
+      "取り消せない操作は danger の mk-button から mk-dialog で確認する",
+      "反映できたことは mk-toast で短く知らせる。保存の処理はアプリ側",
     ],
     style: `.layout { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 200px) minmax(0, 1fr); padding: var(--space-6); max-width: 960px; margin: 0 auto; }
 @media (max-width: 640px) { .layout { grid-template-columns: minmax(0, 1fr); } }

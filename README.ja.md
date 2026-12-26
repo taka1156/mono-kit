@@ -8,7 +8,7 @@
 
 ## リポジトリの構成
 
-pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `package.json` の `packageManager` で固定しています）。一番上で一度 `pnpm install` を回し、下のコマンドも一番上で回します。
+pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `package.json` の `packageManager` で固定しています）。コマンドは [Vite+](https://viteplus.dev/) の `vp` で回します（devcontainer には入っています）。一番上で一度 `vp install` を回し、下のコマンドも一番上で回します。
 
 | フォルダ | パッケージ | 中身 |
 | --- | --- | --- |
@@ -20,14 +20,14 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 
 | コマンド | すること |
 | --- | --- |
-| `pnpm dev` | カタログの Vite 開発サーバー |
-| `pnpm build` | サイト全体を `apps/backend/dist-site/` に出す（[AI 向けの配布物](#ai-向けの配布物)） |
-| `pnpm build:kit` | 配布物だけを `packages/mono-kit/dist/` に出す |
-| `pnpm build:frontend`、`pnpm preview` | カタログだけを `apps/frontend/dist/` に出す、それを開く |
-| `pnpm typecheck` | 全パッケージで `tsc --noEmit` |
-| `pnpm lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
-| `pnpm test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
-| `pnpm test:backend`、`pnpm dev:backend` | `/api/ogp` のテストと wrangler dev（`pnpm build` のあと） |
+| `vp run dev` | カタログの Vite 開発サーバー |
+| `vp run build` | サイト全体を `apps/backend/dist-site/` に出す（[AI 向けの配布物](#ai-向けの配布物)） |
+| `vp run build:kit` | 配布物だけを `packages/mono-kit/dist/` に出す |
+| `vp run build:frontend`、`vp run preview` | カタログだけを `apps/frontend/dist/` に出す、それを開く |
+| `vp check` | 整形・lint・型のチェック（`vp check --fix` で直す） |
+| `vp run lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
+| `vp run test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
+| `vp run test:backend`、`vp run dev:backend` | `/api/ogp` のテストと wrangler dev（`vp run build` のあと） |
 
 ## 方針
 
@@ -135,24 +135,24 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ## カタログの開き方
 
-- 手元で見る：`pnpm dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
-- ビルド：`pnpm build:frontend` でカタログを `apps/frontend/dist/` に出します。`pnpm preview` で開けます。
-- オンラインで見る：`pnpm build` で作ったサイトの `/catalog` で、Worker がカタログを出します。サイトの一番上（`/`、`apps/frontend/src/index.html` と `src/top/`）は mono-kit の紹介と各ページへの入口のトップページです。初回だけスプラッシュ（OGP 画像を動く SVG にしたもの）を出し、自動でフェードアウトします。`?debug=true` を付けると毎回出ます。古いカタログの URL `/?component=…` は `/catalog` に転送します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
+- 手元で見る：`vp run dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
+- ビルド：`vp run build:frontend` でカタログを `apps/frontend/dist/` に出します。`vp run preview` で開けます。
+- オンラインで見る：`vp run build` で作ったサイトの `/catalog` で、Worker がカタログを出します。サイトの一番上（`/`、`apps/frontend/src/index.html` と `src/top/`）は mono-kit の紹介と各ページへの入口のトップページです。初回だけスプラッシュ（OGP 画像を動く SVG にしたもの）を出し、自動でフェードアウトします。`?debug=true` を付けると毎回出ます。古いカタログの URL `/?component=…` は `/catalog` に転送します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 
 ## AI 向けの配布物
 
-`pnpm build` で `apps/backend/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がページ（トップページとカタログ）、`cp/` の下が配布物です。`apps/backend/scripts/build-site.mjs` が次の順でビルドします。
+`vp run build` で `apps/backend/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がページ（トップページとカタログ）、`cp/` の下が配布物です。`apps/backend/scripts/build-site.mjs` が次の順でビルドします。
 
 1. 配布物（`packages/mono-kit` の `dist/`）とカタログ（`apps/frontend` の `dist/`）。互いには依存しておらず、どちらにも同じ `SITE_URL` を渡します。
 2. そのあと、カタログを `dist-site/` に、配布物を `dist-site/cp/` に写し、`dist-site/_headers` を書きます。
 
-配布物だけなら `pnpm build:kit` です。
+配布物だけなら `vp run build:kit` です。
 
 | パス | 中身 |
 | --- | --- |
-| `/`・`/catalog`・`/ogp` | トップページ・カタログ・OGP 取得 API のサンプルページ（`SITE_URL` を付けた `pnpm build:frontend` と同じ） |
+| `/`・`/catalog`・`/ogp` | トップページ・カタログ・OGP 取得 API のサンプルページ（`SITE_URL` を付けた `vp run build:frontend` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
@@ -181,7 +181,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
 
-デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `pnpm build` のあと `pnpm dev:backend`（wrangler dev）で同じサイトを出せ、`pnpm test:backend` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `vp run build` のあと `vp run dev:backend`（wrangler dev）で同じサイトを出せ、`vp run test:backend` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が push のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
 ## URL で部品を開く
 
@@ -204,7 +204,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`list.spec.ts` は、`mk-list` のキーボード操作と選択、カタログの Menu button がサイドパネル（ヘッダーの下の左、モーダルではない）を開け閉めし、部品を選ぶと閉じることを確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `packages/mono-kit/dist/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは配布物もビルドします）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
 - CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。`master` への push では、基準画像がまだない組み合わせだけを撮り（`--update-snapshots=missing`。既存の基準画像とは普通に比べます）、撮れた画像を `master` にコミットします。部品を足したときに基準画像を手で入れる必要はありません。
-- 手元で回す：`pnpm test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します（イメージに pnpm が入っていないので、`packageManager` と同じ版を入れてから回します）。
+- 手元で回す：`pnpm test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します（イメージに vp も pnpm も入っていないので、`packageManager` と同じ版を入れてから回します）。
 
 ```
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm i -g pnpm@12.30.1 && pnpm install --frozen-lockfile && pnpm test:visual"

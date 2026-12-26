@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A loading indicator. kind: spinner (default), dots or skeleton. size sets the spinner size
@@ -74,24 +74,24 @@ export class MkLoading extends LitElement {
     `,
   ];
 
-  declare kind: 'spinner' | 'dots' | 'skeleton';
+  declare kind: "spinner" | "dots" | "skeleton";
   declare size: number;
   declare label: string;
 
   constructor() {
     super();
-    this.kind = 'spinner';
+    this.kind = "spinner";
     this.size = 32;
-    this.label = 'Loading';
+    this.label = "Loading";
   }
 
   render() {
-    if (this.kind === 'dots') {
+    if (this.kind === "dots") {
       return html`<span part="loading" class="dots" role="status" aria-label=${this.label}
         ><i></i><i></i><i></i
       ></span>`;
     }
-    if (this.kind === 'skeleton') {
+    if (this.kind === "skeleton") {
       return html`<div part="loading" class="skel" aria-hidden="true"
         ><i style="width:60%"></i><i></i><i style="width:80%"></i
       ></div>`;
@@ -100,4 +100,4 @@ export class MkLoading extends LitElement {
   }
 }
 
-customElements.define('mk-loading', MkLoading);
+customElements.define("mk-loading", MkLoading);

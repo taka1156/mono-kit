@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base, emit } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base, emit } from "../_shared/base";
 
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
@@ -10,7 +10,7 @@ import { base, emit } from '../_shared/base';
  * A disabled tab is greyed out and skipped.
  */
 export class MkTabs extends LitElement {
-  static events = ['mk-change'] as const;
+  static events = ["mk-change"] as const;
 
   static properties = { variant: { reflect: true }, label: {} };
   static styles = [
@@ -32,12 +32,12 @@ export class MkTabs extends LitElement {
     `,
   ];
 
-  declare variant: 'line' | 'pill';
+  declare variant: "line" | "pill";
   declare label?: string;
 
   constructor() {
     super();
-    this.variant = 'line';
+    this.variant = "line";
   }
 
   // Internal (called by mk-tab): recomputes which tab is in the Tab order after a change from outside.
@@ -46,14 +46,14 @@ export class MkTabs extends LitElement {
   }
 
   private tabs(): MkTab[] {
-    return [...this.querySelectorAll<MkTab>(':scope > mk-tab')];
+    return [...this.querySelectorAll<MkTab>(":scope > mk-tab")];
   }
 
   private select(tab: MkTab): void {
     const tabs = this.tabs();
     for (const t of tabs) t.selected = t === tab;
     this.roving();
-    emit(this, MkTabs, 'mk-change', { index: tabs.indexOf(tab), tab });
+    emit(this, MkTabs, "mk-change", { index: tabs.indexOf(tab), tab });
   }
 
   // The selected tab (or the first one that is not disabled) is the one in the Tab order.
@@ -75,10 +75,10 @@ export class MkTabs extends LitElement {
     const tabs = this.tabs().filter((t) => !t.disabled);
     const i = tabs.indexOf(tab);
     let next = -1;
-    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
-    else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = tabs.length - 1;
+    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
     if (next < 0 || !tabs.length) return;
     e.preventDefault();
     const to = tabs[next];
@@ -147,7 +147,7 @@ export class MkTab extends LitElement {
 
   protected updated(changed: Map<string, unknown>): void {
     // A selected or disabled tab set from outside moves the Tab stop.
-    if (changed.has('selected') || changed.has('disabled')) {
+    if (changed.has("selected") || changed.has("disabled")) {
       const tabs = this.parentElement;
       if (tabs instanceof MkTabs) tabs._requestRoving();
     }
@@ -158,12 +158,12 @@ export class MkTab extends LitElement {
       part="tab"
       type="button"
       role="tab"
-      aria-selected=${this.selected ? 'true' : 'false'}
-      tabindex=${this.focusable ? '0' : '-1'}
+      aria-selected=${this.selected ? "true" : "false"}
+      tabindex=${this.focusable ? "0" : "-1"}
       ?disabled=${this.disabled}
     ><slot></slot></button>`;
   }
 }
 
-customElements.define('mk-tabs', MkTabs);
-customElements.define('mk-tab', MkTab);
+customElements.define("mk-tabs", MkTabs);
+customElements.define("mk-tab", MkTab);

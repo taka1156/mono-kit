@@ -1,8 +1,9 @@
 // Markdown for the catalog's Markdown story. Each sample is rendered by renderMarkdown
 // (markdown.ts) into <mk-prose>.
-const fence = '```';
+const fence = "```";
 // 本文の幅より広い画像の代わり（外部の画像は読み込まない）
-const WIDE_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
+const WIDE_IMG =
+  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='1200' height='300' fill='%23888' fill-opacity='.25'/></svg>";
 
 export const samples: Record<string, string> = {
   article: `## はじめに

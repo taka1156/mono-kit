@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * The header bar of a site: the site name, the navigation and actions in one row.
@@ -99,7 +99,7 @@ export class MkAppBar extends LitElement {
   }
 
   render() {
-    return html`<header part="bar" class=${this._narrow ? 'narrow' : ''}
+    return html`<header part="bar" class=${this._narrow ? "narrow" : ""}
       ><span part="brand" class="brand"><slot name="brand"></slot></span
       ><span part="nav" class="nav"><slot></slot></span
       ><span part="actions" class="actions"><slot name="actions"></slot></span
@@ -108,4 +108,4 @@ export class MkAppBar extends LitElement {
   }
 }
 
-customElements.define('mk-app-bar', MkAppBar);
+customElements.define("mk-app-bar", MkAppBar);

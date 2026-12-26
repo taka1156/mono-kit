@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Groups mk-radio options under a legend. direction: column (default) or row.
@@ -36,11 +36,11 @@ export class MkRadioGroup extends LitElement {
     `,
   ];
 
-  declare direction: 'column' | 'row';
+  declare direction: "column" | "row";
 
   constructor() {
     super();
-    this.direction = 'column';
+    this.direction = "column";
   }
 
   render() {
@@ -48,4 +48,4 @@ export class MkRadioGroup extends LitElement {
   }
 }
 
-customElements.define('mk-radio-group', MkRadioGroup);
+customElements.define("mk-radio-group", MkRadioGroup);

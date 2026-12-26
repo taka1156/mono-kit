@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base } from "../_shared/base";
 
 /**
  * A button for actions. <mk-button variant="primary" size="md">Label</mk-button>
@@ -19,8 +19,8 @@ export class MkButton extends LitElement {
     loading: { type: Boolean, reflect: true },
     label: {},
     _iconOnly: { state: true },
-    expanded: { attribute: 'aria-expanded' },
-    haspopup: { attribute: 'aria-haspopup' },
+    expanded: { attribute: "aria-expanded" },
+    haspopup: { attribute: "aria-haspopup" },
   };
 
   static styles = [
@@ -123,8 +123,8 @@ export class MkButton extends LitElement {
     `,
   ];
 
-  declare variant: 'primary' | 'secondary' | 'ghost' | 'danger';
-  declare size: 'sm' | 'md' | 'lg';
+  declare variant: "primary" | "secondary" | "ghost" | "danger";
+  declare size: "sm" | "md" | "lg";
   declare disabled: boolean;
   declare loading: boolean;
   declare label?: string;
@@ -134,8 +134,8 @@ export class MkButton extends LitElement {
 
   constructor() {
     super();
-    this.variant = 'primary';
-    this.size = 'md';
+    this.variant = "primary";
+    this.size = "md";
     this.disabled = false;
     this.loading = false;
     this._iconOnly = false;
@@ -152,7 +152,7 @@ export class MkButton extends LitElement {
   private onText(e: Event): void {
     this.text = (e.target as HTMLSlotElement)
       .assignedNodes()
-      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== '');
+      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "");
     this._iconOnly = this.icon && !this.text;
   }
 
@@ -165,14 +165,14 @@ export class MkButton extends LitElement {
     return html`<button
       part="button"
       type="button"
-      class=${this._iconOnly ? 'square' : ''}
+      class=${this._iconOnly ? "square" : ""}
       ?disabled=${this.disabled}
       aria-label=${ifDefined(this.label)}
-      aria-busy=${ifDefined(this.loading ? 'true' : undefined)}
+      aria-busy=${ifDefined(this.loading ? "true" : undefined)}
       aria-expanded=${ifDefined(this.expanded)}
       aria-haspopup=${ifDefined(this.haspopup)}
       @click=${this.onClick}
-    >${this.loading ? html`<span part="spinner" class="spin" aria-hidden="true"></span>` : ''}<slot
+    >${this.loading ? html`<span part="spinner" class="spin" aria-hidden="true"></span>` : ""}<slot
         name="icon"
         ?hidden=${this.loading}
         @slotchange=${this.onIcon}
@@ -180,4 +180,4 @@ export class MkButton extends LitElement {
   }
 }
 
-customElements.define('mk-button', MkButton);
+customElements.define("mk-button", MkButton);

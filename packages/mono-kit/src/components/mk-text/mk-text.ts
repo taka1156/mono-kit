@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /** A paragraph of body text. tone="muted" for secondary text; <strong> inside uses the accent. */
 export class MkText extends LitElement {
@@ -22,11 +22,11 @@ export class MkText extends LitElement {
     `,
   ];
 
-  declare tone: 'default' | 'muted';
+  declare tone: "default" | "muted";
 
   constructor() {
     super();
-    this.tone = 'default';
+    this.tone = "default";
   }
 
   render() {
@@ -34,4 +34,4 @@ export class MkText extends LitElement {
   }
 }
 
-customElements.define('mk-text', MkText);
+customElements.define("mk-text", MkText);

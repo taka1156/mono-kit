@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
-import { adoptLightSheet } from '../_shared/light-sheet';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
+import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Styles for the consumer's own <details> (see adoptLightSheet).
 const detailsStyles = css`
@@ -82,4 +82,4 @@ export class MkAccordion extends LitElement {
   }
 }
 
-customElements.define('mk-accordion', MkAccordion);
+customElements.define("mk-accordion", MkAccordion);

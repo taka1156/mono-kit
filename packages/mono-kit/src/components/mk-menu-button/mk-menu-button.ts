@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A menu button with a three-line (hamburger) icon, to open a menu or a side drawer.
@@ -82,14 +82,14 @@ export class MkMenuButton extends LitElement {
   constructor() {
     super();
     this.expanded = false;
-    this.label = 'Menu';
+    this.label = "Menu";
   }
 
   render() {
-    return html`<button part="button" type="button" aria-label=${this.label} aria-expanded=${this.expanded ? 'true' : 'false'}
+    return html`<button part="button" type="button" aria-label=${this.label} aria-expanded=${this.expanded ? "true" : "false"}
       ><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span
     ></button>`;
   }
 }
 
-customElements.define('mk-menu-button', MkMenuButton);
+customElements.define("mk-menu-button", MkMenuButton);

@@ -40,11 +40,11 @@ type ClassBlock = { name: string; parent: string; path: string; text: string; fi
 
 // Text from `open` (an opening bracket) to its matching close, inclusive.
 function balanced(text: string, open: number): string {
-  const pairs: Record<string, string> = { '{': '}', '[': ']', '(': ')' };
+  const pairs: Record<string, string> = { "{": "}", "[": "]", "(": ")" };
   const stack: string[] = [];
   for (let i = open; i < text.length; i++) {
     const c = text[i];
-    if (c === "'" || c === '"' || c === '`') {
+    if (c === "'" || c === '"' || c === "`") {
       const end = text.indexOf(c, i + 1);
       if (end < 0) break;
       i = end;
@@ -63,17 +63,17 @@ function balanced(text: string, open: number): string {
 function splitTop(body: string): string[] {
   const out: string[] = [];
   let depth = 0;
-  let cur = '';
-  let quote = '';
+  let cur = "";
+  let quote = "";
   for (const c of body) {
     if (quote) {
-      if (c === quote) quote = '';
-    } else if (c === "'" || c === '"' || c === '`') quote = c;
-    else if ('{[('.includes(c)) depth++;
-    else if ('}])'.includes(c)) depth--;
-    else if (c === ',' && depth === 0) {
+      if (c === quote) quote = "";
+    } else if (c === "'" || c === '"' || c === "`") quote = c;
+    else if ("{[(".includes(c)) depth++;
+    else if ("}])".includes(c)) depth--;
+    else if (c === "," && depth === 0) {
       out.push(cur.trim());
-      cur = '';
+      cur = "";
       continue;
     }
     cur += c;
@@ -94,7 +94,9 @@ function classBlocks(path: string, file: string): ClassBlock[] {
   }));
 }
 
-const literal = (v: string) => v.trim().replace(/^'(.*)'$/, '$1');
+const literal = (v: string) => v.trim().replace(/^(['"])(.*)\1$/, "$2");
+// The docs write string types and signatures with single quotes, whichever quotes the source uses.
+const singleQuoted = (code: string) => code.replace(/"/g, "'");
 const unique = <T>(xs: T[]) => [...new Set(xs)];
 
 function staticBlock(text: string, name: string): string | null {
@@ -108,7 +110,9 @@ function constructorDefaults(text: string): Record<string, string> {
   const m = /constructor\(\) \{/.exec(text);
   if (!m) return {};
   const body = balanced(text, m.index + m[0].length - 1);
-  return Object.fromEntries([...body.matchAll(/this\.(\w+) = ([^;]+);/g)].map((d) => [d[1], literal(d[2])]));
+  return Object.fromEntries(
+    [...body.matchAll(/this\.(\w+) = ([^;]+);/g)].map((d) => [d[1], literal(d[2])]),
+  );
 }
 
 type Own = {
@@ -126,51 +130,84 @@ type Own = {
 
 function own(block: ClassBlock): Own {
   const t = block.text;
-  const props = splitTop((staticBlock(t, 'properties') ?? '{}').slice(1, -1)).map((e) => {
+  const props = splitTop((staticBlock(t, "properties") ?? "{}").slice(1, -1)).map((e) => {
     const m = /^(\w+)\s*:\s*(\{[^]*\})$/.exec(e);
     if (!m) throw new Error(`${block.name}: cannot read property entry "${e}"`);
     return { name: m[1], opts: m[2] };
   });
-  const declared = Object.fromEntries([...t.matchAll(/declare (\w+)\??: ([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
-  const evBlock = staticBlock(t, 'events');
-  const events = evBlock ? [...evBlock.matchAll(/'(mk-[a-z-]+)'|\.\.\.(\w+)\.events/g)].map((m) => m[1] ?? `...${m[2]}`) : [];
+  const declared = Object.fromEntries(
+    [...t.matchAll(/declare (\w+)\??: ([^;]+);/g)].map((d) => [d[1], singleQuoted(d[2].trim())]),
+  );
+  const evBlock = staticBlock(t, "events");
+  const events = evBlock
+    ? [...evBlock.matchAll(/['"](mk-[a-z-]+)['"]|\.\.\.(\w+)\.events/g)].map(
+        (m) => m[1] ?? `...${m[2]}`,
+      )
+    : [];
   const eventDetails: Record<string, string[]> = {};
-  for (const m of t.matchAll(/emit\(this, \w+, '(mk-[a-z-]+)', /g)) {
+  for (const m of t.matchAll(/emit\(this, \w+, ['"](mk-[a-z-]+)['"], /g)) {
     const at = m.index + m[0].length;
     const obj = balanced(t, at).slice(1, -1);
-    eventDetails[m[1]] = splitTop(obj).map((e) => e.split(':')[0].trim()).filter(Boolean);
+    eventDetails[m[1]] = splitTop(obj)
+      .map((e) => e.split(":")[0].trim())
+      .filter(Boolean);
   }
-  const slots = [...t.matchAll(/<slot\b([^>]*)>/g)].map((m) => /\bname="([^"]+)"/.exec(m[1])?.[1] ?? '');
+  const slots = [...t.matchAll(/<slot\b([^>]*)>/g)].map(
+    (m) => /\bname="([^"]+)"/.exec(m[1])?.[1] ?? "",
+  );
   const parts = [...t.matchAll(/\bpart="([^"]+)"/g)].map((m) => m[1]);
-  const methods = [...t.matchAll(/\/\*\*[^]*?\*\/\s*\n\s*((?:async )?(\w+)\(([^)]*)\)(?:: ([^{]+?))?)\s*\{/g)]
+  const methods = [
+    ...t.matchAll(/\/\*\*[^]*?\*\/\s*\n\s*((?:async )?(\w+)\(([^)]*)\)(?:: ([^{]+?))?)\s*\{/g),
+  ]
     .filter((m) => !/^(constructor|render)$|^_/.test(m[2]))
-    .map((m) => ({ name: m[2], signature: `${m[2]}(${m[3]})${m[4] ? `: ${m[4].trim()}` : ''}` }));
+    .map((m) => ({
+      name: m[2],
+      signature: singleQuoted(`${m[2]}(${m[3]})${m[4] ? `: ${m[4].trim()}` : ""}`),
+    }));
   const hostAttrs: Record<string, string[]> = {};
-  for (const m of t.matchAll(/:host\(\[([a-z-]+)(?:='([^']*)')?\]\)/g)) {
+  for (const m of t.matchAll(/:host\(\[([a-z-]+)(?:=['"]([^'"]*)['"])?\]\)/g)) {
     (hostAttrs[m[1]] ??= []).push(...(m[2] !== undefined ? [m[2]] : []));
   }
-  const slotted = [...t.matchAll(/::slotted\(([^)]*(?:\([^)]*\))?[^)]*)\)/g)].map((m) => m[1].trim());
-  return { props, declared, defaults: constructorDefaults(t), events, eventDetails, slots, parts, methods, hostAttrs, slotted };
+  const slotted = [...t.matchAll(/::slotted\(([^)]*(?:\([^)]*\))?[^)]*)\)/g)].map((m) =>
+    m[1].trim(),
+  );
+  return {
+    props,
+    declared,
+    defaults: constructorDefaults(t),
+    events,
+    eventDetails,
+    slots,
+    parts,
+    methods,
+    hostAttrs,
+    slotted,
+  };
 }
 
-const typeOf = (opts: string) => /type: Boolean/.test(opts) ? 'boolean' : /type: Number/.test(opts) ? 'number' : 'string';
+const typeOf = (opts: string) =>
+  /type: Boolean/.test(opts) ? "boolean" : /type: Number/.test(opts) ? "number" : "string";
 // Drops states (:hover, ::after, :nth-child(…)) but keeps structure (:is(…), :not(…)).
 const stripPseudo = (sel: string) =>
   sel
-    .replace(/::?(?!is\(|not\()[a-z-]+(\([^)]*\))?/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/::?(?!is\(|not\()[a-z-]+(\([^)]*\))?/g, "")
+    .replace(/\s+/g, " ")
     .trim();
 
 /**
  * Reads every component defined in `sources` (path → file text, including src/components/_shared).
  * `tokenNames` are the variables defined in tokens.css.
  */
-export function readApi(sources: Record<string, string>, tokenNames: string[]): { components: ComponentApi[]; gaps: ApiGap[] } {
+export function readApi(
+  sources: Record<string, string>,
+  tokenNames: string[],
+): { components: ComponentApi[]; gaps: ApiGap[] } {
   const blocks = new Map<string, ClassBlock>();
   const defines: { tag: string; className: string }[] = [];
   for (const [path, file] of Object.entries(sources)) {
     for (const b of classBlocks(path, file)) blocks.set(b.name, b);
-    for (const m of file.matchAll(/customElements\.define\('([a-z-]+)', (\w+)\)/g)) defines.push({ tag: m[1], className: m[2] });
+    for (const m of file.matchAll(/customElements\.define\(['"]([a-z-]+)['"], (\w+)\)/g))
+      defines.push({ tag: m[1], className: m[2] });
   }
   const chain = (name: string): ClassBlock[] => {
     const b = blocks.get(name);
@@ -181,8 +218,8 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
   const eventsOf = (name: string): string[] => {
     const b = blocks.get(name);
     if (!b) return [];
-    if (!staticBlock(b.text, 'events')) return eventsOf(b.parent);
-    return unique(own(b).events.flatMap((e) => (e.startsWith('...') ? eventsOf(e.slice(3)) : [e])));
+    if (!staticBlock(b.text, "events")) return eventsOf(b.parent);
+    return unique(own(b).events.flatMap((e) => (e.startsWith("...") ? eventsOf(e.slice(3)) : [e])));
   };
 
   const components = defines.map(({ tag, className }): ComponentApi => {
@@ -191,24 +228,34 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
     const owns = classes.map(own);
     const self = classes[classes.length - 1];
     const merged = <K extends keyof Own>(k: K) => owns.map((o) => o[k]);
-    const declared: Record<string, string> = Object.assign({}, ...merged('declared'));
-    const defaults: Record<string, string> = Object.assign({}, ...merged('defaults'));
+    const declared: Record<string, string> = Object.assign({}, ...merged("declared"));
+    const defaults: Record<string, string> = Object.assign({}, ...merged("defaults"));
     const hostAttrs: Record<string, string[]> = {};
-    for (const h of merged('hostAttrs')) for (const [k, v] of Object.entries(h)) (hostAttrs[k] ??= []).push(...v);
+    for (const h of merged("hostAttrs"))
+      for (const [k, v] of Object.entries(h)) (hostAttrs[k] ??= []).push(...v);
     // Attribute selectors written with the tag itself (document-level sheets, e.g. mk-table[variant='striped']).
-    for (const m of self.file.matchAll(new RegExp(`(?<![\\w-])${tag}\\[([a-z-]+)(?:='([^']*)')?\\]`, 'g'))) {
+    for (const m of self.file.matchAll(
+      new RegExp(`(?<![\\w-])${tag}\\[([a-z-]+)(?:=['"]([^'"]*)['"])?\\]`, "g"),
+    )) {
       (hostAttrs[m[1]] ??= []).push(...(m[2] !== undefined ? [m[2]] : []));
     }
-    const unionValues = (type?: string) => (type && /^'[^']*'(\s*\|\s*'[^']*')*$/.test(type) ? [...type.matchAll(/'([^']*)'/g)].map((m) => m[1]) : []);
+    const unionValues = (type?: string) =>
+      type && /^'[^']*'(\s*\|\s*'[^']*')*$/.test(type)
+        ? [...type.matchAll(/'([^']*)'/g)].map((m) => m[1])
+        : [];
 
     const props = new Map<string, { name: string; opts: string }>();
     for (const o of owns) for (const p of o.props) props.set(p.name, p);
     const properties: ApiProperty[] = [];
     const attributes: ApiAttribute[] = [];
     for (const p of props.values()) {
-      if (/state: true/.test(p.opts) || p.name.startsWith('_')) continue;
-      const attrOpt = /attribute: (false|'([^']+)')/.exec(p.opts);
-      const attribute = attrOpt ? (attrOpt[1] === 'false' ? undefined : attrOpt[2]) : p.name.toLowerCase();
+      if (/state: true/.test(p.opts) || p.name.startsWith("_")) continue;
+      const attrOpt = /attribute: (false|['"]([^'"]+)['"])/.exec(p.opts);
+      const attribute = attrOpt
+        ? attrOpt[1] === "false"
+          ? undefined
+          : attrOpt[2]
+        : p.name.toLowerCase();
       const declaredType = declared[p.name];
       const type = declaredType ?? typeOf(p.opts);
       properties.push({ name: p.name, type, default: defaults[p.name], attribute });
@@ -217,7 +264,10 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
         attributes.push({
           name: attribute,
           field: p.name,
-          type: typeOf(p.opts) === 'string' && values.length ? values.map((v) => `'${v}'`).join(' | ') : typeOf(p.opts),
+          type:
+            typeOf(p.opts) === "string" && values.length
+              ? values.map((v) => `'${v}'`).join(" | ")
+              : typeOf(p.opts),
           values: values.length ? values : undefined,
           default: defaults[p.name],
           reflects: /reflect: true/.test(p.opts) || undefined,
@@ -225,9 +275,13 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
       }
     }
     for (const [name, vals] of Object.entries(hostAttrs)) {
-      if (attributes.some((a) => a.name === name) || name.startsWith('aria-')) continue;
+      if (attributes.some((a) => a.name === name) || name.startsWith("aria-")) continue;
       const values = unique([...vals, ...unionValues(declared[name])]);
-      attributes.push({ name, type: values.length ? values.map((v) => `'${v}'`).join(' | ') : 'boolean', values: values.length ? values : undefined });
+      attributes.push({
+        name,
+        type: values.length ? values.map((v) => `'${v}'`).join(" | ") : "boolean",
+        values: values.length ? values : undefined,
+      });
       if (declared[name]) {
         gaps.push({
           tag,
@@ -237,13 +291,15 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
     }
 
     const evNames = eventsOf(className);
-    const details: Record<string, string[]> = Object.assign({}, ...merged('eventDetails'));
-    for (const name of evNames) if (!details[name]) gaps.push({ tag, message: `${name} は static events にあるが emit していない` });
+    const details: Record<string, string[]> = Object.assign({}, ...merged("eventDetails"));
+    for (const name of evNames)
+      if (!details[name])
+        gaps.push({ tag, message: `${name} は static events にあるが emit していない` });
 
     // CSS of the class chain plus the file's module-level sheets (document-level styles).
-    const cssText = [...classes.map((c) => c.text), self.file].join('\n');
+    const cssText = [...classes.map((c) => c.text), self.file].join("\n");
     const lightSheet = [...self.file.matchAll(/([^{};`]+)\{/g)]
-      .flatMap((m) => splitTop(m[1].replace(/\/\*[^]*?\*\//g, '')))
+      .flatMap((m) => splitTop(m[1].replace(/\/\*[^]*?\*\//g, "")))
       .filter((sel) => sel.startsWith(`${tag} >`))
       .map(stripPseudo);
 
@@ -254,13 +310,21 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
       attributes,
       properties,
       events: evNames.map((name) => ({ name, detail: details[name] ?? [] })),
-      slots: unique(merged('slots').flat()),
-      parts: unique(merged('parts').flat()),
-      methods: merged('methods')
+      slots: unique(merged("slots").flat()),
+      parts: unique(merged("parts").flat()),
+      methods: merged("methods")
         .flat()
         .filter((m, i, all) => all.findIndex((x) => x.name === m.name) === i),
-      lightDom: unique([...merged('slotted').flat().filter((s) => !s.startsWith('[slot=')).map(stripPseudo), ...lightSheet]).filter(Boolean),
-      tokens: unique([...cssText.matchAll(/var\(--([\w-]+)/g)].map((m) => `--${m[1]}`)).filter((t) => tokenNames.includes(t)),
+      lightDom: unique([
+        ...merged("slotted")
+          .flat()
+          .filter((s) => !s.startsWith("[slot="))
+          .map(stripPseudo),
+        ...lightSheet,
+      ]).filter(Boolean),
+      tokens: unique([...cssText.matchAll(/var\(--([\w-]+)/g)].map((m) => `--${m[1]}`)).filter(
+        (t) => tokenNames.includes(t),
+      ),
     };
   });
   return { components, gaps };
@@ -268,7 +332,9 @@ export function readApi(sources: Record<string, string>, tokenNames: string[]): 
 
 /** Variable names defined in tokens.css (`--name:`), in order. */
 export function tokenNamesOf(tokensCss: string): string[] {
-  return unique([...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])).filter((n) => !/^--ac-/.test(n));
+  return unique([...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])).filter(
+    (n) => !n.startsWith("--ac-"),
+  );
 }
 
 /** Accent preset names in tokens.css (`[data-accent=name]`). */

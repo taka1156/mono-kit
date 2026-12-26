@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A round image, such as a profile picture. The <img> goes inside, written by the consumer,
@@ -42,11 +42,11 @@ export class MkAvatar extends LitElement {
     `,
   ];
 
-  declare size: 'sm' | 'md' | 'lg';
+  declare size: "sm" | "md" | "lg";
 
   constructor() {
     super();
-    this.size = 'md';
+    this.size = "md";
   }
 
   render() {
@@ -54,4 +54,4 @@ export class MkAvatar extends LitElement {
   }
 }
 
-customElements.define('mk-avatar', MkAvatar);
+customElements.define("mk-avatar", MkAvatar);

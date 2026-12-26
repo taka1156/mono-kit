@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import { css } from "lit";
 
 // Syntax colors for code, as CSS variables, shared by mk-code and mk-prose. The names follow
 // Shiki's CSS variables theme with the prefix `--code-` (createCssVariablesTheme({ variablePrefix:

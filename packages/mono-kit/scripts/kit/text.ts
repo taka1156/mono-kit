@@ -13,36 +13,39 @@ export const install = (base: string): Install => {
 };
 
 export const rules = [
-  'head に tokens.css と components.js の 2 行を置く。components.js を読み込むだけで全部の mk-* 要素が登録される。1 ページで 2 回読み込まない',
+  "head に tokens.css と components.js の 2 行を置く。components.js を読み込むだけで全部の mk-* 要素が登録される。1 ページで 2 回読み込まない",
   'html 要素に data-accent（アクセント色のプリセット名）を付ける。付けないなら --accent（または --ac-l と --ac-d）を自分で置く。どちらもないと --accent が決まらない。data-theme="light" / "dark" で表示モードを固定でき、付けなければ OS の設定に従う',
-  'ページの背景と文字はページ側で付ける（例: body { background: var(--bg); color: var(--fg); font-family: var(--font); }）。tokens.css はトークンだけで body を整えない',
+  "ページの背景と文字はページ側で付ける（例: body { background: var(--bg); color: var(--fg); font-family: var(--font); }）。tokens.css はトークンだけで body を整えない",
   '種類や状態は属性で、中身は子要素の slot="名前" で渡す。属性・値・slot・イベントは部品ごとの API にあるものだけを使う',
-  'フォームの部品（mk-input・mk-textarea・mk-select・mk-checkbox・mk-radio・mk-switch）は、ネイティブの input・textarea・select と label を使う側が部品の子要素（light DOM）に書く。値の読み書き・検証・送信はそのネイティブ要素に対して行う',
-  '見た目の調整は CSS 変数（トークン）の上書きと、部品が公開している ::part() だけで行う',
-  '部品のイベントは mk-<起きたこと> の名前で、親へ伝わり Shadow DOM の外にも出る。中身は event.detail',
-  'データの取得・送信・検証・並べ替え・絞り込み・状態管理・通知を出す消す判断・テーマの保存はアプリ側の処理。部品は見た目と、部品の中で完結する動き（開閉・キーボード操作など）だけを持つ',
-  '部品はフォントを読み込まない。--font / --mono が指す書体（Noto Sans JP、JetBrains Mono）を使いたいときは使う側が読み込む。読み込まなければ system-ui と monospace になる',
+  "フォームの部品（mk-input・mk-textarea・mk-select・mk-checkbox・mk-radio・mk-switch）は、ネイティブの input・textarea・select と label を使う側が部品の子要素（light DOM）に書く。値の読み書き・検証・送信はそのネイティブ要素に対して行う",
+  "見た目の調整は CSS 変数（トークン）の上書きと、部品が公開している ::part() だけで行う",
+  "部品のイベントは mk-<起きたこと> の名前で、親へ伝わり Shadow DOM の外にも出る。中身は event.detail",
+  "データの取得・送信・検証・並べ替え・絞り込み・状態管理・通知を出す消す判断・テーマの保存はアプリ側の処理。部品は見た目と、部品の中で完結する動き（開閉・キーボード操作など）だけを持つ",
+  "部品はフォントを読み込まない。--font / --mono が指す書体（Noto Sans JP、JetBrains Mono）を使いたいときは使う側が読み込む。読み込まなければ system-ui と monospace になる",
 ];
 
 export const prohibitions = [
-  '部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら catalog.md の部品の API で確かめる',
-  'Shadow DOM の内側を外部 CSS で触らない（mk-button button { … } のようなセレクタは効かず、効いても壊れる）。調整は CSS 変数と公開された ::part() だけ',
-  '部品がある UI を素の button・input・table・dialog などで作り直さない。ただしフォーム部品や mk-table・mk-accordion・mk-nav が求めるネイティブ要素を子要素に置くのは正しい使い方',
-  '部品に色や大きさを直書きしない。色を変えたいときはトークン（--accent など）を :root で上書きする',
-  'アプリ側の処理を部品に期待しない（mk-table は並べ替えない、mk-toast は自分では消えない、mk-theme-toggle は自分の表示だけを切り替え、ページの data-theme は変えない）',
+  "部品の API にないタグ・属性・属性値・slot・イベント・メソッドを作らない。迷ったら catalog.md の部品の API で確かめる",
+  "Shadow DOM の内側を外部 CSS で触らない（mk-button button { … } のようなセレクタは効かず、効いても壊れる）。調整は CSS 変数と公開された ::part() だけ",
+  "部品がある UI を素の button・input・table・dialog などで作り直さない。ただしフォーム部品や mk-table・mk-accordion・mk-nav が求めるネイティブ要素を子要素に置くのは正しい使い方",
+  "部品に色や大きさを直書きしない。色を変えたいときはトークン（--accent など）を :root で上書きする",
+  "アプリ側の処理を部品に期待しない（mk-table は並べ替えない、mk-toast は自分では消えない、mk-theme-toggle は自分の表示だけを切り替え、ページの data-theme は変えない）",
 ];
 
 export const themeText = (accents: string[]) => [
-  `アクセント色のプリセット（data-accent の値）: ${accents.join('・')}`,
+  `アクセント色のプリセット（data-accent の値）: ${accents.join("・")}`,
   'ライト/ダークの色はトークンの中で light-dark() により切り替わる。html に data-theme="light" か "dark" を付けると固定、付けなければ OS の設定に従う',
-  'ページ側の CSS でもトークンを使う: 余白は --space-1〜--space-6、角丸は --radius-sm / --radius-md / --radius-full、文字の大きさは --text-xs〜--text-lg、書体は --font / --mono',
-  '色を固定したいときは :root（または data-accent を付けた要素）でトークンの値を上書きする。部品はトークンだけを読む',
+  "ページ側の CSS でもトークンを使う: 余白は --space-1〜--space-6、角丸は --radius-sm / --radius-md / --radius-full、文字の大きさは --text-xs〜--text-lg、書体は --font / --mono",
+  "色を固定したいときは :root（または data-accent を付けた要素）でトークンの値を上書きする。部品はトークンだけを読む",
 ];
 
 export const tokenGroups: { label: string; match: RegExp }[] = [
-  { label: '色', match: /^--(bg|surface|fg|fg-2|line|chip|ok|warn|ng|accent|on-accent|accent-soft|on-ng)$/ },
-  { label: '余白', match: /^--space-/ },
-  { label: '角丸', match: /^--radius/ },
-  { label: '文字の大きさ', match: /^--text-/ },
-  { label: '書体', match: /^--(font|mono)$/ },
+  {
+    label: "色",
+    match: /^--(bg|surface|fg|fg-2|line|chip|ok|warn|ng|accent|on-accent|accent-soft|on-ng)$/,
+  },
+  { label: "余白", match: /^--space-/ },
+  { label: "角丸", match: /^--radius/ },
+  { label: "文字の大きさ", match: /^--text-/ },
+  { label: "書体", match: /^--(font|mono)$/ },
 ];

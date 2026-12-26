@@ -7,7 +7,7 @@ export function activeElement(): HTMLElement | null {
 
 // Whether el is inside host, its light DOM or any shadow root below it.
 export function containsDeep(host: Element, el: Node | null): boolean {
-  for (let n = el; n; ) {
+  for (let n = el; n;) {
     if (n === host) return true;
     const root = n.getRootNode();
     n = n.parentNode ?? (root instanceof ShadowRoot ? root.host : null);

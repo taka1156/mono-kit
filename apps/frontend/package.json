@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
     "test:visual": "playwright test"
   },
   "devDependencies": {
@@ -17,6 +16,7 @@
     "mono-kit": "workspace:*",
     "shiki": "^4.8.2",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

@@ -6,52 +6,99 @@
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
 // At 761px and wider the panel stays open until the menu button or Esc closes it; whether it is open
 // is kept in the same 'catalog' state (nav), so it stays open across pages. It starts closed.
-import type { Child } from 'hono/jsx';
-import { render } from 'hono/jsx/dom';
-import { stories, type Props } from './stories.tsx';
-import './shell.css';
+import type { Child } from "hono/jsx";
+import { render } from "hono/jsx/dom";
+import { stories, type Props } from "./stories.tsx";
+import "./shell.css";
 
-export type Theme = '' | 'light' | 'dark';
+export type Theme = "" | "light" | "dark";
 // Light and dark are the sun and the moon of mk-theme-toggle; auto (follow the OS) is a monitor.
 const MODES: [id: Theme, name: string, icon: Child][] = [
-  ['', '自動', <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>],
-  ['light', 'ライト', <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>],
-  ['dark', 'ダーク', <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />],
+  [
+    "",
+    "自動",
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>,
+  ],
+  [
+    "light",
+    "ライト",
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>,
+  ],
+  ["dark", "ダーク", <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />],
 ];
 const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
-  <svg slot={slot} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">{d}</svg>
+  <svg
+    slot={slot}
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    {d}
+  </svg>
 );
 export const ACCENTS: [id: string, name: string, dark: string, light: string][] = [
-  ['teal', 'ティール', '#4fd8d0', '#0e7470'], ['cyan', 'シアン', '#00d4ff', '#006aa3'], ['sky', 'スカイ', '#79c0ff', '#0969da'], ['indigo', 'インディゴ', '#9aa8ff', '#4a4fd0'],
-  ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
+  ["teal", "ティール", "#4fd8d0", "#0e7470"],
+  ["cyan", "シアン", "#00d4ff", "#006aa3"],
+  ["sky", "スカイ", "#79c0ff", "#0969da"],
+  ["indigo", "インディゴ", "#9aa8ff", "#4a4fd0"],
+  ["lavender", "ラベンダー", "#b392f0", "#6f42c1"],
+  ["orchid", "オーキッド", "#e08cf5", "#9b2ba8"],
+  ["pink", "ピンク", "#ff79c6", "#b5307a"],
 ];
 // view: 'tokens' shows the token list (from the トークン group) in place of a component.
 // nav: whether the side panel was left open at 761px and wider.
-export type State = { story: string; view?: 'tokens'; nav?: boolean; mode: Theme; accent: string; props: Record<string, Props> };
+export type State = {
+  story: string;
+  view?: "tokens";
+  nav?: boolean;
+  mode: Theme;
+  accent: string;
+  props: Record<string, Props>;
+};
 type MkEl = HTMLElement & { expanded?: boolean };
 
 export function loadState(): State {
-  const st: State = { story: 'button', mode: '', accent: 'cyan', props: {} };
+  const st: State = { story: "button", mode: "", accent: "cyan", props: {} };
   try {
-    Object.assign(st, JSON.parse(localStorage.getItem('catalog') || '{}'));
+    Object.assign(st, JSON.parse(localStorage.getItem("catalog") || "{}"));
   } catch {}
   return st;
 }
 export function saveState(st: State) {
   try {
-    localStorage.setItem('catalog', JSON.stringify(st));
+    localStorage.setItem("catalog", JSON.stringify(st));
   } catch {}
 }
 
 export const Bar = () => (
   <div class="bar">
-    <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
-    <h1><a href="./">MonoKit</a></h1>
+    <div class="start">
+      <mk-menu-button id="menu" label="メニュー"></mk-menu-button>
+    </div>
+    <h1>
+      <a href="./">MonoKit</a>
+    </h1>
     <div class="tools">
       <div class="swatches" id="sw" aria-label="アクセント色"></div>
       <mk-dropdown id="mode">
         <mk-button slot="trigger" variant="secondary" size="sm" id="mode-now"></mk-button>
-        {MODES.map(([id, name, icon]) => <mk-menu-item value={id}><Icon d={icon} />{name}</mk-menu-item>)}
+        {MODES.map(([id, name, icon]) => (
+          <mk-menu-item value={id}>
+            <Icon d={icon} />
+            {name}
+          </mk-menu-item>
+        ))}
       </mk-dropdown>
     </div>
   </div>
@@ -60,9 +107,22 @@ export const Bar = () => (
 export const Nav = () => (
   <aside class="nav" id="nav" aria-label="メニュー" hidden>
     <mk-accordion>
-      <details open><summary>トークン</summary><mk-list id="tlist" label="トークン"><mk-list-item value="tokens">トークン一覧</mk-list-item></mk-list></details>
-      <details open><summary>部品</summary><mk-list id="list" label="部品"></mk-list></details>
-      <details open><summary>その他</summary><mk-nav direction="vertical" variant="plain"><a href="./ogp">OGP 取得 API のサンプル</a></mk-nav></details>
+      <details open>
+        <summary>トークン</summary>
+        <mk-list id="tlist" label="トークン">
+          <mk-list-item value="tokens">トークン一覧</mk-list-item>
+        </mk-list>
+      </details>
+      <details open>
+        <summary>部品</summary>
+        <mk-list id="list" label="部品"></mk-list>
+      </details>
+      <details open>
+        <summary>その他</summary>
+        <mk-nav direction="vertical" variant="plain">
+          <a href="./ogp">OGP 取得 API のサンプル</a>
+        </mk-nav>
+      </details>
     </mk-accordion>
   </aside>
 );
@@ -71,7 +131,7 @@ type Options = {
   /** Called after the theme or the accent is applied. */
   onTheme?: () => void;
   /** Called with the picked item ('tokens' or a story id); without it the catalog is opened. */
-  onPick?: (item: { view: 'tokens' } | { story: string }) => void;
+  onPick?: (item: { view: "tokens" } | { story: string }) => void;
 };
 
 /** Wires the header and the side panel rendered by Bar and Nav. Returns the functions the page needs. */
@@ -79,11 +139,13 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   const root = document.documentElement;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   // A preset kept from an older version of the catalog may be gone: fall back to the default.
-  if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = 'cyan';
+  if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = "cyan";
   // サイドパネルはヘッダー（.bar）の下に出す（shell.css の .nav）。その高さを --bar-h に入れておく
   {
-    const bar = document.querySelector<HTMLElement>('body > .bar')!;
-    new ResizeObserver(() => root.style.setProperty('--bar-h', `${bar.offsetHeight}px`)).observe(bar);
+    const bar = document.querySelector<HTMLElement>("body > .bar")!;
+    new ResizeObserver(() => root.style.setProperty("--bar-h", `${bar.offsetHeight}px`)).observe(
+      bar,
+    );
   }
 
   function applyTheme() {
@@ -92,9 +154,11 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     root.dataset.accent = st.accent;
     // The mode button shows the current mode's icon only; its accessible name says the mode.
     const mode = MODES.find((m) => m[0] === st.mode) ?? MODES[0];
-    render(<Icon slot="icon" d={mode[2]} />, $('mode-now'));
-    $('mode-now').setAttribute('label', `表示モード：${mode[1]}`);
-    $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === st.accent)));
+    render(<Icon slot="icon" d={mode[2]} />, $("mode-now"));
+    $("mode-now").setAttribute("label", `表示モード：${mode[1]}`);
+    $("sw")
+      .querySelectorAll("button")
+      .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.a === st.accent)));
     onTheme?.();
   }
   function setAccent(id: string) {
@@ -106,23 +170,41 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   render(
     <>
       {ACCENTS.map(([id, name, dark, light]) => (
-        <button class="sw" type="button" data-a={id} style={`--d:${dark};--l:${light}`} title={name} aria-label={name} onClick={() => setAccent(id)}></button>
+        <button
+          class="sw"
+          type="button"
+          data-a={id}
+          style={`--d:${dark};--l:${light}`}
+          title={name}
+          aria-label={name}
+          onClick={() => setAccent(id)}
+        ></button>
       ))}
     </>,
-    $('sw'),
+    $("sw"),
   );
-  render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
+  render(
+    <>
+      {stories.map((s) => (
+        <mk-list-item value={s.id}>{s.name}</mk-list-item>
+      ))}
+    </>,
+    $("list"),
+  );
 
   // メニュー：左上の Menu button で左のサイドパネル（トークン・部品・その他）を開け閉めする。モーダルではないので、
   // 開いている間もヘッダーとページは操作できる。パネルの中かメニューボタンで Esc を押すと閉じる。
   // 761px 以上（ページをパネル分右へ押す幅）では、項目を選んでも閉じず、開け閉めを st.nav に残してページを移っても開いたままにする。
   // それより狭い幅では、項目を List で選ぶと閉じ、ページを移ると閉じた状態に戻る
-  const wide = matchMedia('(min-width:761px)');
+  const wide = matchMedia("(min-width:761px)");
   const setNav = (open: boolean, focus = open) => {
-    $('nav').hidden = !open;
-    root.toggleAttribute('data-nav-open', open);
-    $<MkEl>('menu').expanded = open;
-    if (focus) requestAnimationFrame(() => $('nav').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
+    $("nav").hidden = !open;
+    root.toggleAttribute("data-nav-open", open);
+    $<MkEl>("menu").expanded = open;
+    if (focus)
+      requestAnimationFrame(() =>
+        $("nav").querySelector<HTMLElement>("mk-list-item[selected]")?.focus(),
+      );
   };
   // メニューボタンと Esc で開け閉めしたときだけ残す（広い幅のときだけ）
   const toggleNav = (open: boolean) => {
@@ -133,32 +215,32 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   };
   // 読み込んだとき、広い幅で開いたままにしていたら開いておく（フォーカスは動かさない）
   if (wide.matches && st.nav) setNav(true, false);
-  $('menu').addEventListener('click', () => toggleNav(Boolean($('nav').hidden)));
+  $("menu").addEventListener("click", () => toggleNav(Boolean($("nav").hidden)));
   // Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || $('nav').hidden) return;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("nav").hidden) return;
     const path = e.composedPath();
-    if (!path.includes($('nav')) && !path.includes($('menu'))) return;
+    if (!path.includes($("nav")) && !path.includes($("menu"))) return;
     toggleNav(false);
-    $('menu').focus();
+    $("menu").focus();
   });
-  const pick = (item: { view: 'tokens' } | { story: string }) => {
-    if ('view' in item) st.view = item.view;
+  const pick = (item: { view: "tokens" } | { story: string }) => {
+    if ("view" in item) st.view = item.view;
     else {
       st.story = item.story;
       delete st.view;
     }
     saveState(st);
     if (!onPick) {
-      location.href = './catalog';
+      location.href = "./catalog";
       return;
     }
     onPick(item);
     if (!wide.matches) setNav(false);
   };
-  $('list').addEventListener('mk-change', (e) => pick({ story: (e as CustomEvent).detail.value }));
-  $('tlist').addEventListener('mk-change', () => pick({ view: 'tokens' }));
-  $('mode').addEventListener('mk-select', (e) => {
+  $("list").addEventListener("mk-change", (e) => pick({ story: (e as CustomEvent).detail.value }));
+  $("tlist").addEventListener("mk-change", () => pick({ view: "tokens" }));
+  $("mode").addEventListener("mk-select", (e) => {
     st.mode = (e as CustomEvent).detail.value as Theme;
     saveState(st);
     applyTheme();

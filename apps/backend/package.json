@@ -5,8 +5,7 @@
   "scripts": {
     "build": "node scripts/build-site.mjs",
     "dev": "wrangler dev",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "vp test"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

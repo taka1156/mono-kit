@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A content card (not a link). An optional image on top (slot="image"), a title
@@ -10,7 +10,11 @@ import { base } from '../_shared/base';
  *   Text<mk-button slot="actions">Open</mk-button></mk-card>
  */
 export class MkCard extends LitElement {
-  static properties = { _image: { state: true }, _meta: { state: true }, _actions: { state: true } };
+  static properties = {
+    _image: { state: true },
+    _meta: { state: true },
+    _actions: { state: true },
+  };
   static styles = [
     base,
     css`
@@ -101,4 +105,4 @@ export class MkCard extends LitElement {
   }
 }
 
-customElements.define('mk-card', MkCard);
+customElements.define("mk-card", MkCard);

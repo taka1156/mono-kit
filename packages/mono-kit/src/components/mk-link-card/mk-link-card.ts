@@ -1,7 +1,7 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base } from '../_shared/base';
-import { adoptLightSheet } from '../_shared/light-sheet';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base } from "../_shared/base";
+import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Rules for the light DOM around the card (see adoptLightSheet).
 // - Cards that follow each other get a gap. :where() keeps it weaker than the spacing of a
@@ -35,7 +35,7 @@ const lightStyles = css`
 // (twitter:card = summary_large_image), else when the image is at least 300px wide and
 // landscape (width at least 1.2 times the height). Anything else is small. A card with no
 // image stays small even with summary_large_image, as there is nothing to show large.
-const LARGE_CARD = 'summary_large_image';
+const LARGE_CARD = "summary_large_image";
 const isLarge = (cardType: string | undefined, w: number, h: number): boolean =>
   cardType === LARGE_CARD || (w >= 300 && h > 0 && w / h >= 1.2);
 
@@ -46,29 +46,36 @@ const isLarge = (cardType: string | undefined, w: number, h: number): boolean =>
 // Cache-Control also lets the browser keep the answer). A failed read is not kept, so a
 // later card can try again.
 type Ogp = { title: string; description: string; image: string; cardType: string };
-const OGP_PATH = '/api/ogp';
+const OGP_PATH = "/api/ogp";
 const ogpCache = new Map<string, Promise<Ogp | null>>();
 
-const textOf = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const textOf = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 // Only an absolute http(s) URL goes into src (keeps javascript: and the like out).
 const webUrl = (v: unknown): string => {
   try {
     const u = new URL(textOf(v));
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : '';
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
   } catch {
-    return '';
+    return "";
   }
 };
 
 const readOgp = (endpoint: string): Promise<Ogp | null> => {
   let result = ogpCache.get(endpoint);
   if (!result) {
-    result = fetch(endpoint, { headers: { Accept: 'application/json' } })
+    result = fetch(endpoint, { headers: { Accept: "application/json" } })
       .then(async (res) => {
-        const body: Record<string, unknown> | null = res.ok ? await res.json().catch(() => null) : null;
+        const body: Record<string, unknown> | null = res.ok
+          ? await res.json().catch(() => null)
+          : null;
         const title = textOf(body?.title);
         if (!body || !title) return null;
-        return { title, description: textOf(body.description), image: webUrl(body.image), cardType: textOf(body.cardType) };
+        return {
+          title,
+          description: textOf(body.description),
+          image: webUrl(body.image),
+          cardType: textOf(body.cardType),
+        };
       })
       .catch(() => null)
       .then((ogp) => {
@@ -84,7 +91,7 @@ const hostOf = (href: string): string => {
   try {
     return new URL(href, document.baseURI).hostname;
   } catch {
-    return '';
+    return "";
   }
 };
 
@@ -104,8 +111,8 @@ export class MkLinkCard extends LitElement {
   static properties = {
     layout: { reflect: true },
     href: {},
-    cardType: { attribute: 'card-type' },
-    ogpOrigin: { attribute: 'ogp-origin' },
+    cardType: { attribute: "card-type" },
+    ogpOrigin: { attribute: "ogp-origin" },
     _large: { state: true },
     _loading: { state: true },
     _pic: { state: true },
@@ -242,7 +249,7 @@ export class MkLinkCard extends LitElement {
   ];
 
   declare href?: string;
-  declare layout: 'row' | 'vert' | 'auto';
+  declare layout: "row" | "vert" | "auto";
   declare cardType?: string;
   declare ogpOrigin?: string;
   declare _large: boolean;
@@ -253,11 +260,11 @@ export class MkLinkCard extends LitElement {
   private _img?: HTMLImageElement;
   // The endpoint the card last asked; an answer for another one (href or ogp-origin changed
   // meanwhile) is dropped.
-  private _endpoint = '';
+  private _endpoint = "";
 
   constructor() {
     super();
-    this.layout = 'row';
+    this.layout = "row";
     this._large = false;
     this._pic = false;
     this._image = false;
@@ -275,18 +282,18 @@ export class MkLinkCard extends LitElement {
   }
 
   protected willUpdate(changed: Map<string, unknown>): void {
-    if (changed.has('cardType')) this.measure();
-    if (changed.has('href') || changed.has('ogpOrigin')) this.loadOgp();
+    if (changed.has("cardType")) this.measure();
+    if (changed.has("href") || changed.has("ogpOrigin")) void this.loadOgp();
   }
 
   private endpoint(): string {
-    if (!this.ogpOrigin || !this.href) return '';
+    if (!this.ogpOrigin || !this.href) return "";
     try {
       const api = new URL(OGP_PATH, new URL(this.ogpOrigin, document.baseURI));
-      api.searchParams.set('url', new URL(this.href, document.baseURI).href);
+      api.searchParams.set("url", new URL(this.href, document.baseURI).href);
       return api.href;
     } catch {
-      return '';
+      return "";
     }
   }
 
@@ -308,32 +315,32 @@ export class MkLinkCard extends LitElement {
   // Replaces the light DOM with the read values (text goes in as text, never as HTML). With no
   // values, the URL is the title, so the card still says where it leads.
   private fill(ogp: Ogp | null): void {
-    const href = this.href ?? '';
+    const href = this.href ?? "";
     const parts: (Node | string)[] = [];
     if (ogp?.image) {
-      const img = document.createElement('img');
-      img.slot = 'image';
+      const img = document.createElement("img");
+      img.slot = "image";
       img.src = ogp.image;
-      img.alt = '';
-      img.loading = 'lazy';
+      img.alt = "";
+      img.loading = "lazy";
       parts.push(img);
     }
     parts.push(ogp?.title ?? href);
     if (ogp?.description) {
-      const d = document.createElement('span');
-      d.slot = 'description';
+      const d = document.createElement("span");
+      d.slot = "description";
       d.textContent = ogp.description;
       parts.push(d);
     }
     const host = hostOf(href);
     if (host) {
-      const u = document.createElement('span');
-      u.slot = 'url';
+      const u = document.createElement("span");
+      u.slot = "url";
       u.textContent = host;
       parts.push(u);
     }
     // As an attribute, so the filled card reads like one written by hand (the property follows).
-    if (ogp?.cardType) this.setAttribute('card-type', ogp.cardType);
+    if (ogp?.cardType) this.setAttribute("card-type", ogp.cardType);
     this.replaceChildren(...parts);
   }
 
@@ -342,16 +349,16 @@ export class MkLinkCard extends LitElement {
     const el = (e.target as HTMLSlotElement).assignedElements()[0];
     // With nothing in the image slot the image box is left out, so no empty band shows.
     this._image = !!el;
-    const img = el && (el instanceof HTMLImageElement ? el : el.querySelector('img'));
+    const img = el && (el instanceof HTMLImageElement ? el : el.querySelector("img"));
     this._pic = !!img;
     this.watch(img ?? undefined);
   };
 
   private watch(img: HTMLImageElement | undefined): void {
-    this._img?.removeEventListener('load', this.measure);
+    this._img?.removeEventListener("load", this.measure);
     this._img = img;
     // load fires again when the src changes, so the card follows a replaced image.
-    img?.addEventListener('load', this.measure);
+    img?.addEventListener("load", this.measure);
     this.measure();
   }
 
@@ -361,27 +368,29 @@ export class MkLinkCard extends LitElement {
       this._large = false;
       return;
     }
-    const w = Number(img.getAttribute('width'));
-    const h = Number(img.getAttribute('height'));
+    const w = Number(img.getAttribute("width"));
+    const h = Number(img.getAttribute("height"));
     this._large =
-      w > 0 && h > 0 ? isLarge(this.cardType, w, h) : isLarge(this.cardType, img.naturalWidth, img.naturalHeight);
+      w > 0 && h > 0
+        ? isLarge(this.cardType, w, h)
+        : isLarge(this.cardType, img.naturalWidth, img.naturalHeight);
   };
 
   render() {
-    const size = this.layout === 'auto' ? (this._large ? 'large' : this._pic ? 'small' : '') : '';
+    const size = this.layout === "auto" ? (this._large ? "large" : this._pic ? "small" : "") : "";
     return html`<a
       part="card"
       class=${size}
       href=${ifDefined(this.href)}
-      aria-busy=${ifDefined(this._loading ? 'true' : undefined)}
-      ><span part="image" class=${this._pic ? 'img pic' : 'img'} ?hidden=${!this._image}><slot name="image" @slotchange=${this.onImage}></slot></span
+      aria-busy=${ifDefined(this._loading ? "true" : undefined)}
+      ><span part="image" class=${this._pic ? "img pic" : "img"} ?hidden=${!this._image}><slot name="image" @slotchange=${this.onImage}></slot></span
       ><span class="tx"
         ><span part="title" class="t" ?hidden=${this._loading}><slot></slot></span
         ><span part="description" class="d" ?hidden=${this._loading}><slot name="description"></slot></span
-        >${this._loading ? html`<span class="sk"></span><span class="sk short"></span>` : ''}<span part="url" class="u"
+        >${this._loading ? html`<span class="sk"></span><span class="sk short"></span>` : ""}<span part="url" class="u"
           ><slot name="url"></slot></span></span
     ></a>`;
   }
 }
 
-customElements.define('mk-link-card', MkLinkCard);
+customElements.define("mk-link-card", MkLinkCard);

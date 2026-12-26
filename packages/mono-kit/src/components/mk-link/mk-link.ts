@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base } from "../_shared/base";
 
 /**
  * A link. <mk-link href="https://example.com/">Text</mk-link>
@@ -74,14 +74,14 @@ export class MkLink extends LitElement {
   private onText(e: Event): void {
     this.text = (e.target as HTMLSlotElement)
       .assignedNodes()
-      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== '');
+      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "");
     this._iconOnly = this.icon && !this.text;
   }
 
   render() {
     return html`<a
       part="link"
-      class=${this._iconOnly ? 'square' : ''}
+      class=${this._iconOnly ? "square" : ""}
       href=${ifDefined(this.href)}
       target=${ifDefined(this.target)}
       rel=${ifDefined(this.rel)}
@@ -92,4 +92,4 @@ export class MkLink extends LitElement {
   }
 }
 
-customElements.define('mk-link', MkLink);
+customElements.define("mk-link", MkLink);

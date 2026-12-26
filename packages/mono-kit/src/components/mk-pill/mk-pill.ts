@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /** A status pill. level: ok, warn, danger, muted (default) or accent. */
 export class MkPill extends LitElement {
@@ -45,11 +45,11 @@ export class MkPill extends LitElement {
     `,
   ];
 
-  declare level: 'muted' | 'ok' | 'warn' | 'danger' | 'accent';
+  declare level: "muted" | "ok" | "warn" | "danger" | "accent";
 
   constructor() {
     super();
-    this.level = 'muted';
+    this.level = "muted";
   }
 
   render() {
@@ -57,4 +57,4 @@ export class MkPill extends LitElement {
   }
 }
 
-customElements.define('mk-pill', MkPill);
+customElements.define("mk-pill", MkPill);

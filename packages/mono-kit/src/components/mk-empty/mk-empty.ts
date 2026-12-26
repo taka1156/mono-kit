@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Shown where a list or a view has nothing yet. An icon (slot="icon"), a title (slot="title"),
@@ -71,4 +71,4 @@ export class MkEmpty extends LitElement {
   }
 }
 
-customElements.define('mk-empty', MkEmpty);
+customElements.define("mk-empty", MkEmpty);

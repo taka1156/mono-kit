@@ -1,9 +1,9 @@
-import { LitElement, css, html } from 'lit';
-import { base, emit } from '../_shared/base';
-import { activeElement } from '../_shared/focus';
-import { closeIcon } from '../_shared/icons';
+import { LitElement, css, html } from "lit";
+import { base, emit } from "../_shared/base";
+import { activeElement } from "../_shared/focus";
+import { closeIcon } from "../_shared/icons";
 
-type CloseReason = 'escape' | 'button' | 'method';
+type CloseReason = "escape" | "button" | "method";
 
 /**
  * A modal dialog on a native <dialog>. Esc and the close button close it; a click on the
@@ -16,13 +16,13 @@ type CloseReason = 'escape' | 'button' | 'method';
  * side) or bottom (a sheet). close-label is the close button's accessible name.
  */
 export class MkDialog extends LitElement {
-  static events = ['mk-close'] as const;
+  static events = ["mk-close"] as const;
 
   static properties = {
     open: { type: Boolean, reflect: true },
     size: { reflect: true },
     placement: { reflect: true },
-    closeLabel: { attribute: 'close-label' },
+    closeLabel: { attribute: "close-label" },
     _footer: { state: true },
   };
 
@@ -122,19 +122,19 @@ export class MkDialog extends LitElement {
   ];
 
   declare open: boolean;
-  declare size: 'sm' | 'md' | 'lg';
-  declare placement: 'center' | 'start' | 'end' | 'bottom';
+  declare size: "sm" | "md" | "lg";
+  declare placement: "center" | "start" | "end" | "bottom";
   declare closeLabel: string;
   declare _footer: boolean;
   private returnTo: HTMLElement | null = null;
-  private reason: CloseReason = 'method';
+  private reason: CloseReason = "method";
 
   constructor() {
     super();
     this.open = false;
-    this.size = 'md';
-    this.placement = 'center';
-    this.closeLabel = 'Close';
+    this.size = "md";
+    this.placement = "center";
+    this.closeLabel = "Close";
     this._footer = false;
   }
 
@@ -145,12 +145,12 @@ export class MkDialog extends LitElement {
 
   /** Closes the dialog. */
   close(): void {
-    this.reason = 'method';
+    this.reason = "method";
     this.open = false;
   }
 
   private get dialog(): HTMLDialogElement | null {
-    return this.renderRoot.querySelector('dialog');
+    return this.renderRoot.querySelector("dialog");
   }
 
   protected updated(): void {
@@ -170,23 +170,23 @@ export class MkDialog extends LitElement {
   }
 
   private onCancel(): void {
-    this.reason = 'escape';
+    this.reason = "escape";
   }
 
   private onButton(): void {
-    this.reason = 'button';
+    this.reason = "button";
     this.open = false;
   }
 
   // The native dialog has closed (by Esc, the close button or close()).
   private onClose(): void {
     const reason = this.reason;
-    this.reason = 'method';
+    this.reason = "method";
     this.open = false;
     const to = this.returnTo;
     this.returnTo = null;
     if (to?.isConnected) to.focus();
-    emit(this, MkDialog, 'mk-close', { reason });
+    emit(this, MkDialog, "mk-close", { reason });
   }
 
   private onFooter(e: Event): void {
@@ -204,4 +204,4 @@ export class MkDialog extends LitElement {
   }
 }
 
-customElements.define('mk-dialog', MkDialog);
+customElements.define("mk-dialog", MkDialog);

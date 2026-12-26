@@ -1,5 +1,5 @@
-import { css, html } from 'lit';
-import { MkChoice } from '../_shared/choice';
+import { css, html } from "lit";
+import { MkChoice } from "../_shared/choice";
 
 /**
  * An on/off switch for a setting that applies at once. Put the native input and its label inside:
@@ -51,8 +51,8 @@ export class MkSwitch extends MkChoice {
   ];
 
   protected box() {
-    return html`<span part="track" class=${this.state('track')} aria-hidden="true"></span>`;
+    return html`<span part="track" class=${this.state("track")} aria-hidden="true"></span>`;
   }
 }
 
-customElements.define('mk-switch', MkSwitch);
+customElements.define("mk-switch", MkSwitch);
