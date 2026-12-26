@@ -24,7 +24,7 @@ jobs:
       - run: vp check
       # 配布物とカタログを作ってから apps/backend/dist-site/ にまとめる
       - run: vp run build
-      - run: vp run test:backend
+      - run: vp run test
       # Worker の設定と bundle を確かめる（デプロイはしない）
       - run: vp exec wrangler deploy --dry-run
         working-directory: apps/backend
