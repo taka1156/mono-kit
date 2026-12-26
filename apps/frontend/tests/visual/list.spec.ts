@@ -14,7 +14,7 @@ test("mk-list moves the focus with the arrow keys and selects with Enter, Space 
   );
   await page.waitForFunction(() => customElements.get("mk-list") !== undefined);
   await page.evaluate(() => {
-    const w = window as unknown as { changes: string[] };
+    const w = window as unknown as { changes: Array<string> };
     w.changes = [];
     document
       .querySelector("#canvas mk-list")!
@@ -46,7 +46,7 @@ test("mk-list moves the focus with the arrow keys and selects with Enter, Space 
   await item(3).click({ force: true });
   await expect(item(3)).toHaveAttribute("aria-selected", "false");
   const changes = await page.evaluate(
-    () => (window as unknown as { changes: string[] }).changes,
+    () => (window as unknown as { changes: Array<string> }).changes,
   );
   expect(changes).toEqual(["item-3", "item-1", "item-2"]);
 });

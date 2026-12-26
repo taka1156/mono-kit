@@ -8,12 +8,13 @@
 // is kept in the same 'catalog' state (nav), so it stays open across pages. It starts closed.
 import type { Child } from "hono/jsx";
 import { render } from "hono/jsx/dom";
-import { stories, type Props } from "./stories.tsx";
+import { stories } from "./stories.tsx";
+import type { Props } from "./stories.tsx";
 import "./shell.css";
 
 export type Theme = "" | "light" | "dark";
 // Light and dark are the sun and the moon of mk-theme-toggle; auto (follow the OS) is a monitor.
-const MODES: [id: Theme, name: string, icon: Child][] = [
+const MODES: Array<[id: Theme, name: string, icon: Child]> = [
   [
     "",
     "自動",
@@ -47,12 +48,9 @@ const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
     {d}
   </svg>
 );
-export const ACCENTS: [
-  id: string,
-  name: string,
-  dark: string,
-  light: string,
-][] = [
+export const ACCENTS: Array<
+  [id: string, name: string, dark: string, light: string]
+> = [
   ["teal", "ティール", "#4fd8d0", "#0e7470"],
   ["cyan", "シアン", "#00d4ff", "#006aa3"],
   ["sky", "スカイ", "#79c0ff", "#0969da"],
@@ -150,7 +148,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
   // A preset kept from an older version of the catalog may be gone: fall back to the default.
-  if (!ACCENTS.some((a) => a[0] === st.accent)) st.accent = "cyan";
+  if (!ACCENTS.some((a) => a[0] === st.accent)) {
+    st.accent = "cyan";
+  }
   // サイドパネルはヘッダー（.bar）の下に出す（shell.css の .nav）。その高さを --bar-h に入れておく
   {
     const bar = document.querySelector<HTMLElement>("body > .bar")!;
@@ -160,8 +160,11 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   }
 
   function applyTheme() {
-    if (st.mode) root.dataset.theme = st.mode;
-    else delete root.dataset.theme;
+    if (st.mode) {
+      root.dataset.theme = st.mode;
+    } else {
+      delete root.dataset.theme;
+    }
     root.dataset.accent = st.accent;
     // The mode button shows the current mode's icon only; its accessible name says the mode.
     const mode = MODES.find((m) => m[0] === st.mode) ?? MODES[0];
@@ -214,34 +217,44 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     $("nav").hidden = !open;
     root.toggleAttribute("data-nav-open", open);
     $<MkEl>("menu").expanded = open;
-    if (focus)
+    if (focus) {
       requestAnimationFrame(() =>
         $("nav").querySelector<HTMLElement>("mk-list-item[selected]")?.focus(),
       );
+    }
   };
   // メニューボタンと Esc で開け閉めしたときだけ残す（広い幅のときだけ）
   const toggleNav = (open: boolean) => {
     setNav(open);
-    if (!wide.matches) return;
+    if (!wide.matches) {
+      return;
+    }
     st.nav = open;
     saveState(st);
   };
   // 読み込んだとき、広い幅で開いたままにしていたら開いておく（フォーカスは動かさない）
-  if (wide.matches && st.nav) setNav(true, false);
+  if (wide.matches && st.nav) {
+    setNav(true, false);
+  }
   $("menu").addEventListener("click", () =>
     toggleNav(Boolean($("nav").hidden)),
   );
   // Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || $("nav").hidden) return;
+    if (e.key !== "Escape" || $("nav").hidden) {
+      return;
+    }
     const path = e.composedPath();
-    if (!path.includes($("nav")) && !path.includes($("menu"))) return;
+    if (!path.includes($("nav")) && !path.includes($("menu"))) {
+      return;
+    }
     toggleNav(false);
     $("menu").focus();
   });
   const pick = (item: { view: "tokens" } | { story: string }) => {
-    if ("view" in item) st.view = item.view;
-    else {
+    if ("view" in item) {
+      st.view = item.view;
+    } else {
       st.story = item.story;
       delete st.view;
     }
@@ -251,7 +264,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
       return;
     }
     onPick(item);
-    if (!wide.matches) setNav(false);
+    if (!wide.matches) {
+      setNav(false);
+    }
   };
   $("list").addEventListener("mk-change", (e) =>
     pick({ story: (e as CustomEvent).detail.value }),

@@ -6,7 +6,7 @@ import { samples } from "./markdown-samples.ts";
 import markdownSource from "./markdown.ts?raw";
 
 export type Control =
-  | [key: string, kind: "seg", options: string[]]
+  | [key: string, kind: "seg", options: Array<string>]
   | [key: string, kind: "text" | "number", initial: string];
 export type Props = Record<string, string>;
 export type Env = { dark: boolean };
@@ -14,13 +14,13 @@ export type Story = {
   id: string;
   name: string;
   desc: string;
-  c: Control[];
+  c: Array<Control>;
   r: (p: Props, env: Env) => Child;
   /** Layout that only the catalog's preview needs (a width, a grid, a demo control). It wraps
    * the preview but stays out of the markup shown under it, which is only what r returns. */
   wrap?: (p: Props, view: Child) => Child;
   /** More code to show under the markup, such as the Markdown source and the code that renders it. */
-  extra?: (p: Props) => { title: string; text: string }[];
+  extra?: (p: Props) => Array<{ title: string; text: string }>;
   wide?: boolean;
   roomy?: boolean;
 };
@@ -76,7 +76,7 @@ async function linkCard(href) {
 }
 
 document.querySelector('#links').append(await linkCard('https://example.com/'));`;
-const FEED: [string, string, string, string[]][] = [
+const FEED: Array<[string, string, string, string[]]> = [
   [
     "Workers の新しい料金プランが発表された",
     "cloudflare-blog",
@@ -95,7 +95,7 @@ const FEED: [string, string, string, string[]][] = [
 ];
 
 /** Puts a space between inline items, as markup written on one line would have. */
-const spaced = (items: Child[]): Child[] =>
+const spaced = (items: Array<Child>): Array<Child> =>
   items.flatMap((x, i) => (i ? [" ", x] : [x]));
 /** Leaves an attribute out unless the condition holds. */
 const when = <T,>(cond: boolean, value: T) => (cond ? value : undefined);
@@ -153,7 +153,7 @@ const Empty = (p: Props) => (
   </mk-empty>
 );
 
-export const stories: Story[] = [
+export const stories: Array<Story> = [
   {
     id: "button",
     name: "Button",
@@ -668,15 +668,17 @@ export const stories: Story[] = [
       ["actions", "seg", ["off", "on"]],
     ],
     r: (p) => {
-      const rows: [string, string, string, number][] = [
+      const rows: Array<[string, string, string, number]> = [
         ["Workers", "10万 req/日", "ok", 1204],
         ["D1", "5GB", "ok", 86],
-        ["R2", "10GB", "warn", 12530],
+        ["R2", "10GB", "warn", 12_530],
         ["KV", "1GB", "ok", 3],
       ];
       if (p.sort !== "none") {
         rows.sort((a, b) => a[0].localeCompare(b[0]));
-        if (p.sort === "descending") rows.reverse();
+        if (p.sort === "descending") {
+          rows.reverse();
+        }
       }
       const num = p.num === "on",
         act = p.actions === "on";
@@ -988,7 +990,7 @@ export const stories: Story[] = [
               "説明が長いときも、同じ行のカードは高さがそろい、ボタンは下端に付きます。",
             ],
             ["3 つ目のカード", ["note"], "短い説明。"],
-          ] as [string, string[], string][]
+          ] as Array<[string, string[], string]>
         ).map((c) => (
           <mk-card>
             {p.image === "on" && <span slot="image">IMG</span>}

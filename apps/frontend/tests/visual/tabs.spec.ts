@@ -12,7 +12,7 @@ test("mk-tabs moves with the arrow keys and skips a disabled tab", async ({
   await page.goto("/catalog?component=tabs&count=4&disabled=on&isolate=1");
   await page.waitForFunction(() => customElements.get("mk-tabs") !== undefined);
   await page.evaluate(() => {
-    const w = window as unknown as { changes: number[] };
+    const w = window as unknown as { changes: Array<number> };
     w.changes = [];
     document
       .querySelector("#canvas mk-tabs")!
@@ -39,7 +39,7 @@ test("mk-tabs moves with the arrow keys and skips a disabled tab", async ({
   await page.keyboard.press("Home");
   await expect(tab(0)).toBeFocused();
   const changes = await page.evaluate(
-    () => (window as unknown as { changes: number[] }).changes,
+    () => (window as unknown as { changes: Array<number> }).changes,
   );
   expect(changes).toEqual([1, 2, 0, 2, 0]);
 });

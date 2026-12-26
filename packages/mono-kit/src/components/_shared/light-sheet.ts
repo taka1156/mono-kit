@@ -8,13 +8,16 @@ const sheets = new WeakMap<CSSResult, CSSStyleSheet>();
 
 export function adoptLightSheet(host: Element, styles: CSSResult): void {
   const root = host.getRootNode();
-  if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+  if (!(root instanceof Document || root instanceof ShadowRoot)) {
+    return;
+  }
   let sheet = sheets.get(styles);
   if (!sheet) {
     sheet = new CSSStyleSheet();
     sheet.replaceSync(styles.cssText);
     sheets.set(styles, sheet);
   }
-  if (!root.adoptedStyleSheets.includes(sheet))
+  if (!root.adoptedStyleSheets.includes(sheet)) {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  }
 }

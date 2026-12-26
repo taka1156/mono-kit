@@ -10,8 +10,9 @@ import { SPLASH_MS, SplashArt } from "./splash.tsx";
 import "./top.css";
 
 const q = new URLSearchParams(location.search);
-if (q.has("component"))
+if (q.has("component")) {
   location.replace(`./catalog${location.search}${location.hash}`);
+}
 
 const SEEN = "mono-kit:splash";
 let seen = false;
@@ -20,7 +21,7 @@ try {
 } catch {}
 const splash = q.get("debug") === "true" || !seen;
 
-const PRINCIPLES: [title: string, text: string][] = [
+const PRINCIPLES: Array<[title: string, text: string]> = [
   [
     "モノクロ＋アクセント 1 色",
     "土台はモノクロで、アクセントは 1 色だけ。色で強調する部品はすべて同じ --accent を使います。",
@@ -40,24 +41,25 @@ const PRINCIPLES: [title: string, text: string][] = [
 ];
 // The pages of the site (under 機能を確認): each card is a link as a whole, with an arrow at the top right. id is set
 // on the link whose click needs the page's script (the token list is a view of the catalog).
-const ENTRIES: [title: string, text: string, href: string, id?: string][] = [
+const ENTRIES: Array<[title: string, text: string, href: string, id?: string]> =
   [
-    "トークン一覧",
-    "部品が参照する tokens.css の変数と、その値と見本。",
-    "./catalog",
-    "to-tokens",
-  ],
-  [
-    "カタログ",
-    "部品を選び、種類や状態を切り替えて見た目を確かめられます。",
-    "./catalog",
-  ],
-  [
-    "OGP 取得 API のサンプル",
-    "/api/ogp で取った OGP の値を mk-link-card で表示します。",
-    "./ogp",
-  ],
-];
+    [
+      "トークン一覧",
+      "部品が参照する tokens.css の変数と、その値と見本。",
+      "./catalog",
+      "to-tokens",
+    ],
+    [
+      "カタログ",
+      "部品を選び、種類や状態を切り替えて見た目を確かめられます。",
+      "./catalog",
+    ],
+    [
+      "OGP 取得 API のサンプル",
+      "/api/ogp で取った OGP の値を mk-link-card で表示します。",
+      "./ogp",
+    ],
+  ];
 const Arrow = () => (
   <svg
     width="18"

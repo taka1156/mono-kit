@@ -10,7 +10,7 @@ export type Case = {
   shot?: "page";
 };
 
-export const cases: Case[] = [
+export const cases: Array<Case> = [
   {
     name: "button-primary",
     component: "button",

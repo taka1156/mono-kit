@@ -1,4 +1,5 @@
-import { LitElement, css, html, type TemplateResult } from "lit";
+import { LitElement, css, html } from "lit";
+import type { TemplateResult } from "lit";
 import { base } from "./base";
 
 // The native `checked` property of <input>. Setting it from script fires no event, so each
@@ -26,7 +27,9 @@ function watchChecked(input: HTMLInputElement): void {
       },
       set(value: boolean) {
         native[k].set!.call(this, value);
-        for (const el of live) el._sync();
+        for (const el of live) {
+          el._sync();
+        }
       },
     });
   }
@@ -34,8 +37,9 @@ function watchChecked(input: HTMLInputElement): void {
 
 function unwatchChecked(input: HTMLInputElement): void {
   for (const k of watched) {
-    if (Object.prototype.hasOwnProperty.call(input, k))
+    if (Object.hasOwn(input, k)) {
       delete (input as { checked?: boolean; indeterminate?: boolean })[k];
+    }
   }
 }
 
@@ -119,7 +123,9 @@ export abstract class MkChoice extends LitElement {
     this.root?.removeEventListener("reset", this.onReset, true);
     live.delete(this);
     this.observer.disconnect();
-    if (this.input) unwatchChecked(this.input);
+    if (this.input) {
+      unwatchChecked(this.input);
+    }
     this.input = null;
   }
 
@@ -127,7 +133,9 @@ export abstract class MkChoice extends LitElement {
     const input = this.querySelector<HTMLInputElement>(":scope > input");
     if (input !== this.input) {
       this.observer.disconnect();
-      if (this.input) unwatchChecked(this.input);
+      if (this.input) {
+        unwatchChecked(this.input);
+      }
       this.input = input;
       if (input) {
         watchChecked(input);
@@ -154,11 +162,18 @@ export abstract class MkChoice extends LitElement {
   // A click on the drawn box (outside the light-DOM label) toggles the input too.
   private onClick(e: MouseEvent): void {
     const input = this.input;
-    if (!input) return;
-    const path = e.composedPath();
-    if (path.includes(input)) return;
-    if (path.some((n) => n instanceof HTMLLabelElement && n.control === input))
+    if (!input) {
       return;
+    }
+    const path = e.composedPath();
+    if (path.includes(input)) {
+      return;
+    }
+    if (
+      path.some((n) => n instanceof HTMLLabelElement && n.control === input)
+    ) {
+      return;
+    }
     input.click();
   }
 

@@ -74,7 +74,9 @@ const readOgp = (endpoint: string): Promise<Ogp | null> => {
           ? await res.json().catch(() => null)
           : null;
         const title = textOf(body?.title);
-        if (!body || !title) return null;
+        if (!body || !title) {
+          return null;
+        }
         return {
           title,
           description: textOf(body.description),
@@ -84,7 +86,9 @@ const readOgp = (endpoint: string): Promise<Ogp | null> => {
       })
       .catch(() => null)
       .then((ogp) => {
-        if (!ogp) ogpCache.delete(endpoint);
+        if (!ogp) {
+          ogpCache.delete(endpoint);
+        }
         return ogp;
       });
     ogpCache.set(endpoint, result);
@@ -287,12 +291,18 @@ export class MkLinkCard extends LitElement {
   }
 
   protected willUpdate(changed: Map<string, unknown>): void {
-    if (changed.has("cardType")) this.measure();
-    if (changed.has("href") || changed.has("ogpOrigin")) void this.loadOgp();
+    if (changed.has("cardType")) {
+      this.measure();
+    }
+    if (changed.has("href") || changed.has("ogpOrigin")) {
+      void this.loadOgp();
+    }
   }
 
   private endpoint(): string {
-    if (!this.ogpOrigin || !this.href) return "";
+    if (!this.ogpOrigin || !this.href) {
+      return "";
+    }
     try {
       const api = new URL(OGP_PATH, new URL(this.ogpOrigin, document.baseURI));
       api.searchParams.set("url", new URL(this.href, document.baseURI).href);
@@ -311,18 +321,22 @@ export class MkLinkCard extends LitElement {
     }
     this._loading = true;
     const ogp = await readOgp(endpoint);
-    if (this._endpoint !== endpoint) return;
+    if (this._endpoint !== endpoint) {
+      return;
+    }
     this._loading = false;
-    if (ogp) this.fill(ogp);
-    else if (!this.textContent?.trim() && !this.children.length)
+    if (ogp) {
+      this.fill(ogp);
+    } else if (!this.textContent?.trim() && !this.children.length) {
       this.fill(null);
+    }
   }
 
   // Replaces the light DOM with the read values (text goes in as text, never as HTML). With no
   // values, the URL is the title, so the card still says where it leads.
   private fill(ogp: Ogp | null): void {
     const href = this.href ?? "";
-    const parts: (Node | string)[] = [];
+    const parts: Array<Node | string> = [];
     if (ogp?.image) {
       const img = document.createElement("img");
       img.slot = "image";
@@ -346,7 +360,9 @@ export class MkLinkCard extends LitElement {
       parts.push(u);
     }
     // As an attribute, so the filled card reads like one written by hand (the property follows).
-    if (ogp?.cardType) this.setAttribute("card-type", ogp.cardType);
+    if (ogp?.cardType) {
+      this.setAttribute("card-type", ogp.cardType);
+    }
     this.replaceChildren(...parts);
   }
 

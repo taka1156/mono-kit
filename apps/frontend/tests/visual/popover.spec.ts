@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-popover: the trigger opens and closes it, Esc and a click outside close it, focus goes
 // back to the trigger when it was inside, and aria-expanded follows.

@@ -9,8 +9,8 @@ import {
   checkTarget,
   fetchPage,
   parseOgp,
-  type Ogp,
 } from "./ogp.ts";
+import type { Ogp } from "./ogp.ts";
 
 type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -33,23 +33,25 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 app.get("/api/ogp", async (c) => {
   const raw = c.req.query("url");
-  if (!raw)
+  if (!raw) {
     return c.json({ error: "URL parameter is required" }, 400, NO_STORE);
+  }
   const selfHost = new URL(c.req.url).hostname;
   const target = checkTarget(raw, selfHost);
-  if (!target)
+  if (!target) {
     return c.json(
       { status: "error", message: "url not allowed" },
       400,
       NO_STORE,
     );
+  }
 
   let data: Ogp;
   try {
     const page = await fetchPage(target, selfHost);
     data = parseOgp(page.html, page.url);
-  } catch (e) {
-    if (e instanceof BlockedTarget)
+  } catch (error) {
+    if (error instanceof BlockedTarget)
       return c.json(
         { status: "error", message: "url not allowed" },
         400,
@@ -57,7 +59,7 @@ app.get("/api/ogp", async (c) => {
       );
     console.error(
       "Error fetching OGP data:",
-      e instanceof Error ? e.message : e,
+      error instanceof Error ? error.message : error,
     );
     return c.json(
       { status: "error", message: "failed to fetch metadata" },
@@ -65,12 +67,13 @@ app.get("/api/ogp", async (c) => {
       NO_STORE,
     );
   }
-  if (!data.title)
+  if (!data.title) {
     return c.json(
       { status: "error", message: "incomplete metadata" },
       502,
       NO_STORE,
     );
+  }
 
   return c.json(data, 200, {
     "Cache-Control":

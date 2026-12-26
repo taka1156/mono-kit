@@ -20,7 +20,7 @@ const SAMPLES = [
   "https://zenn.dev/taka1156",
   "https://zenn.dev",
 ];
-const WIDTHS: [label: string, px: number][] = [
+const WIDTHS: Array<[label: string, px: number]> = [
   ["PC", 1024],
   ["タブレット", 768],
   ["スマホ", 375],
@@ -40,11 +40,12 @@ async function fetchOgp(href: string): Promise<Result> {
   try {
     const res = await fetch(`${API}?url=${encodeURIComponent(href)}`);
     const body = await res.json().catch(() => ({}));
-    if (!res.ok)
+    if (!res.ok) {
       return {
         ok: false,
         message: body.message ?? body.error ?? String(res.status),
       };
+    }
     return { ok: true, ogp: body as Ogp };
   } catch {
     return { ok: false, message: "network error" };
@@ -53,7 +54,9 @@ async function fetchOgp(href: string): Promise<Result> {
 
 const Card = ({ item }: { item: Item }) => {
   const r = item.result;
-  if (!r) return <mk-loading kind="skeleton"></mk-loading>;
+  if (!r) {
+    return <mk-loading kind="skeleton"></mk-loading>;
+  }
   if (!r.ok) {
     return (
       <mk-callout kind="warn">
@@ -122,7 +125,7 @@ setupShell(loadState());
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 const cards = $("cards");
-const items: Item[] = [];
+const items: Array<Item> = [];
 const draw = () =>
   render(
     <>
@@ -143,7 +146,9 @@ async function add(href: string) {
 
 const input = $<HTMLInputElement>("url");
 const submit = () => {
-  if (!input.reportValidity()) return;
+  if (!input.reportValidity()) {
+    return;
+  }
   void add(input.value);
   input.value = "";
 };
@@ -157,4 +162,6 @@ $("width").addEventListener("mk-change", (e) => {
   cards.style.setProperty("--w", `${tab.dataset.w}px`);
 });
 
-for (const href of SAMPLES) void add(href);
+for (const href of SAMPLES) {
+  void add(href);
+}

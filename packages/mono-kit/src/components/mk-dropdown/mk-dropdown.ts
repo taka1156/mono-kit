@@ -38,7 +38,7 @@ export class MkDropdown extends MkPopoverBase {
 
   protected haspopup = "menu";
 
-  private items(): MkMenuItem[] {
+  private items(): Array<MkMenuItem> {
     return [
       ...this.querySelectorAll<MkMenuItem>(":scope > mk-menu-item"),
     ].filter((i) => !i.disabled);
@@ -48,11 +48,13 @@ export class MkDropdown extends MkPopoverBase {
     this.show();
     await this.updateComplete;
     const items = this.items();
-    (which === "first" ? items[0] : items[items.length - 1])?.focus();
+    (which === "first" ? items[0] : items.at(-1))?.focus();
   }
 
   protected onTriggerKey(e: KeyboardEvent): void {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") {
+      return;
+    }
     e.preventDefault();
     void this.openFromTrigger(e.key === "ArrowDown" ? "first" : "last");
   }
@@ -61,7 +63,7 @@ export class MkDropdown extends MkPopoverBase {
     const a = activeElement();
     const host =
       a?.getRootNode() instanceof ShadowRoot
-        ? (a!.getRootNode() as ShadowRoot).host
+        ? (a.getRootNode() as ShadowRoot).host
         : null;
     return host instanceof MkMenuItem && host.parentElement === this
       ? host
@@ -70,20 +72,28 @@ export class MkDropdown extends MkPopoverBase {
 
   private onMenuKey(e: KeyboardEvent): void {
     const items = this.items();
-    if (!items.length) return;
+    if (!items.length) {
+      return;
+    }
     const i = items.indexOf(this.current() as MkMenuItem);
     let next = -1;
-    if (e.key === "ArrowDown") next = (i + 1) % items.length;
-    else if (e.key === "ArrowUp") next = (i - 1 + items.length) % items.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = items.length - 1;
-    else if (e.key === "Tab") {
+    if (e.key === "ArrowDown") {
+      next = (i + 1) % items.length;
+    } else if (e.key === "ArrowUp") {
+      next = (i - 1 + items.length) % items.length;
+    } else if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = items.length - 1;
+    } else if (e.key === "Tab") {
       // Close and let Tab move on from the trigger.
       this.trigger?.focus();
       this.hide();
       return;
     }
-    if (next < 0) return;
+    if (next < 0) {
+      return;
+    }
     e.preventDefault();
     items[next].focus();
   }
@@ -92,7 +102,9 @@ export class MkDropdown extends MkPopoverBase {
     const item = e
       .composedPath()
       .find((n): n is MkMenuItem => n instanceof MkMenuItem);
-    if (!item || item.parentElement !== this || item.disabled) return;
+    if (!item || item.parentElement !== this || item.disabled) {
+      return;
+    }
     emit(this, MkDropdown, "mk-select", { value: item.value, item });
     this.hide();
   }

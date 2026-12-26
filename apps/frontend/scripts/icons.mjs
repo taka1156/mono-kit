@@ -49,7 +49,8 @@ const inTile = (x, y, radius) => {
   return Math.hypot(x - cx, y - cy) <= radius;
 };
 
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgb = (hex) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
 // Renders size x size RGBA pixels with 8x8 supersampling. scale shrinks the mark around the center.
 function render(size, { radius, scale = 1 }) {
@@ -64,7 +65,9 @@ function render(size, { radius, scale = 1 }) {
         for (let sx = 0; sx < ss; sx++) {
           const x = ((pxi + (sx + 0.5) / ss) / size) * 64;
           const y = ((py + (sy + 0.5) / ss) / size) * 64;
-          if (!inTile(x, y, radius)) continue;
+          if (!inTile(x, y, radius)) {
+            continue;
+          }
           tile++;
           const gx = 32 + (x - 32) / scale;
           const gy = 32 + (y - 32) / scale;
@@ -73,7 +76,9 @@ function render(size, { radius, scale = 1 }) {
         }
       }
       const o = (py * size + pxi) * 4;
-      if (tile) sum.forEach((v, i) => (px[o + i] = Math.round(v / tile)));
+      if (tile) {
+        sum.forEach((v, i) => (px[o + i] = Math.round(v / tile)));
+      }
       px[o + 3] = Math.round((tile / (ss * ss)) * 255);
     }
   }
@@ -94,8 +99,9 @@ function png(size, rgba) {
   ihdr.writeUInt32BE(size, 4);
   ihdr.set([8, 6, 0, 0, 0], 8); // 8-bit RGBA
   const rows = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++)
+  for (let y = 0; y < size; y++) {
     rgba.copy(rows, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+  }
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),

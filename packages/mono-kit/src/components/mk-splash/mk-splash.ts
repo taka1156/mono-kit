@@ -88,14 +88,21 @@ export class MkSplash extends LitElement {
 
   /** Plays the exit, then closes the splash and fires mk-close. Does nothing when not open. */
   close(): void {
-    if (!this.open || this._closing) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) this.done();
-    else this._closing = true;
+    if (!this.open || this._closing) {
+      return;
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.done();
+    } else {
+      this._closing = true;
+    }
   }
 
   protected willUpdate(changed: Map<string, unknown>): void {
     // Closed from outside (open removed) while the exit was playing: drop the exit, no event.
-    if (changed.has("open") && !this.open) this._closing = false;
+    if (changed.has("open") && !this.open) {
+      this._closing = false;
+    }
   }
 
   private done(): void {
@@ -107,7 +114,9 @@ export class MkSplash extends LitElement {
   // The exit has ended (or was cut short, e.g. by display: none). Ignores the animations of
   // the slotted content, whose events also pass through here.
   private onEnd(e: Event): void {
-    if (e.target === e.currentTarget && this._closing) this.done();
+    if (e.target === e.currentTarget && this._closing) {
+      this.done();
+    }
   }
 
   render() {

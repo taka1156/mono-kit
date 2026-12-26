@@ -15,9 +15,10 @@ import {
   loadState,
   saveState,
   setupShell,
-  type Theme,
 } from "./shell.tsx";
-import { stories, type Props, type Story } from "./stories.tsx";
+import type { Theme } from "./shell.tsx";
+import { stories } from "./stories.tsx";
+import type { Props, Story } from "./stories.tsx";
 
 const TOKENS = [
   "--accent",
@@ -96,17 +97,26 @@ const q = new URLSearchParams(location.search);
     delete st.view;
     const p: Props = {};
     s.c.forEach(([k, t, o]) => {
-      if (!q.has(k)) return;
+      if (!q.has(k)) {
+        return;
+      }
       const v = q.get(k)!;
-      if (t !== "seg" || o.includes(v)) p[k] = v;
+      if (t !== "seg" || o.includes(v)) {
+        p[k] = v;
+      }
     });
     st.props = { ...st.props, [s.id]: p };
   }
 }
-if (["auto", "light", "dark"].includes(q.get("theme") ?? ""))
+if (["auto", "light", "dark"].includes(q.get("theme") ?? "")) {
   st.mode = q.get("theme") === "auto" ? "" : (q.get("theme") as Theme);
-if (ACCENTS.some((a) => a[0] === q.get("accent"))) st.accent = q.get("accent")!;
-if (q.get("isolate") === "1") root.dataset.isolate = "";
+}
+if (ACCENTS.some((a) => a[0] === q.get("accent"))) {
+  st.accent = q.get("accent")!;
+}
+if (q.get("isolate") === "1") {
+  root.dataset.isolate = "";
+}
 
 const save = () => saveState(st);
 const isDark = () =>
@@ -190,14 +200,18 @@ async function fillAsync(canvas: HTMLElement) {
   const run = ++pass;
   const prose = [...canvas.querySelectorAll<HTMLElement>("[data-markdown]")];
   const code = [...canvas.querySelectorAll<HTMLElement>("[data-highlight]")];
-  if (!prose.length && !code.length) return;
+  if (!prose.length && !code.length) {
+    return;
+  }
   canvas.setAttribute("aria-busy", "true");
   const { renderMarkdown, highlightInline } = await import("./markdown.ts");
   const html = await Promise.all([
     ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown!])),
     ...code.map((el) => highlightInline(codeSnippet, el.dataset.highlight!)),
   ]);
-  if (run !== pass) return;
+  if (run !== pass) {
+    return;
+  }
   prose.forEach((el, i) => {
     el.innerHTML = html[i];
     el.removeAttribute("data-markdown");
@@ -207,7 +221,7 @@ async function fillAsync(canvas: HTMLElement) {
     el.removeAttribute("data-highlight");
   });
   canvas.removeAttribute("aria-busy");
-  $("code").textContent = markup(canvas).replace(/></g, ">\n<");
+  $("code").textContent = markup(canvas).replaceAll("><", ">\n<");
 }
 
 function renderCtls() {
@@ -247,7 +261,7 @@ function renderStage() {
   // The markup is taken from a copy that is never connected, so the components leave it as written.
   const copy = document.createElement("div");
   render(<>{view()}</>, copy);
-  $("code").textContent = markup(copy).replace(/></g, ">\n<");
+  $("code").textContent = markup(copy).replaceAll("><", ">\n<");
   render(<Extra s={s} p={p} />, $("extra"));
   void fillAsync($("canvas"));
   $("list")
@@ -271,29 +285,43 @@ const { applyTheme } = setupShell(st, {
 });
 // Theme toggle の作例は今の表示モードを映すので、モードが変わったら描き直す
 $("mode").addEventListener("mk-select", () => {
-  if (st.story === "toggle") renderStage();
+  if (st.story === "toggle") {
+    renderStage();
+  }
 });
 $("canvas").addEventListener("click", (e) => {
-  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement))
+  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement)) {
     e.preventDefault();
+  }
   const t = e.target as Element;
-  if (t.closest("#demo-open")) $<MkEl>("demo-dialog").show();
-  if (t.closest("#demo-dialog [data-close]")) $<MkEl>("demo-dialog").close();
-  if (t.closest("#demo-splash-open")) $<MkEl>("demo-splash").open = true;
-  if (t.closest("#demo-splash-close")) $<MkEl>("demo-splash").close();
+  if (t.closest("#demo-open")) {
+    $<MkEl>("demo-dialog").show();
+  }
+  if (t.closest("#demo-dialog [data-close]")) {
+    $<MkEl>("demo-dialog").close();
+  }
+  if (t.closest("#demo-splash-open")) {
+    $<MkEl>("demo-splash").open = true;
+  }
+  if (t.closest("#demo-splash-close")) {
+    $<MkEl>("demo-splash").close();
+  }
 });
 // Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
 // Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
 $("canvas").addEventListener("mk-change", (e) => {
-  if ((e.target as Element).id !== "demo-toggle") return;
+  if ((e.target as Element).id !== "demo-toggle") {
+    return;
+  }
   st.mode = (e as CustomEvent).detail.theme;
   save();
   applyTheme();
   renderStage();
 });
 $("canvas").addEventListener("mk-close", (e) => {
-  if ((e.target as Element).localName === "mk-toast")
+  if ((e.target as Element).localName === "mk-toast") {
     (e.target as Element).remove();
+  }
 });
 $("copy").addEventListener("click", async () => {
   try {
@@ -305,7 +333,9 @@ $("copy").addEventListener("click", async () => {
   setTimeout(() => ($("copy").textContent = "コピー"), 1500);
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (st.story === "toggle") renderStage();
+  if (st.story === "toggle") {
+    renderStage();
+  }
 });
 renderCtls();
 renderStage();

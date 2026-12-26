@@ -21,8 +21,11 @@ for (const theme of ["light", "dark"] as const) {
       // The Markdown story and Shiki's code block are filled in after marked and Shiki load.
       await page.locator("#canvas:not([aria-busy])").waitFor();
       const name = `${c.name}-${theme}.png`;
-      if (c.shot === "page") await expect(page).toHaveScreenshot(name);
-      else await expect(page.locator("#canvas")).toHaveScreenshot(name);
+      if (c.shot === "page") {
+        await expect(page).toHaveScreenshot(name);
+      } else {
+        await expect(page.locator("#canvas")).toHaveScreenshot(name);
+      }
     });
   }
 }

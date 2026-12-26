@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-link-card layout="auto": large (column, image on top) when card-type is
 // summary_large_image or the image is at least 300px wide and landscape (width >= 1.2 x height),
@@ -168,7 +169,7 @@ test("mk-link-card puts a gap between cards that follow each other, and takes mk
   const space = (name: string) =>
     page.evaluate(
       (n) =>
-        parseFloat(
+        Number.parseFloat(
           getComputedStyle(document.documentElement).getPropertyValue(n),
         ),
       name,
@@ -212,7 +213,7 @@ test("mk-link-card keeps the image square-cornered and filling its box inside mk
 test("mk-link-card with ogp-origin reads <origin>/api/ogp and fills itself", async ({
   page,
 }) => {
-  const asked: string[] = [];
+  const asked: Array<string> = [];
   await page.route("https://img.example/wide.svg", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",

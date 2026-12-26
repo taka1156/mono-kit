@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-dialog: Esc and the close button close it, a backdrop click does not, focus goes back
 // to the element that opened it, and mk-close tells why it closed.
@@ -12,9 +13,9 @@ async function open(page: Page) {
     () => customElements.get("mk-dialog") !== undefined,
   );
   await page.evaluate(() => {
-    (window as unknown as { closes: string[] }).closes = [];
+    (window as unknown as { closes: Array<string> }).closes = [];
     document.addEventListener("mk-close", (e) =>
-      (window as unknown as { closes: string[] }).closes.push(
+      (window as unknown as { closes: Array<string> }).closes.push(
         (e as CustomEvent).detail.reason,
       ),
     );
@@ -26,11 +27,13 @@ async function open(page: Page) {
 }
 
 const closes = (page: Page) =>
-  page.evaluate(() => (window as unknown as { closes: string[] }).closes);
+  page.evaluate(() => (window as unknown as { closes: Array<string> }).closes);
 const focusedIsTrigger = (page: Page) =>
   page.evaluate(() => {
     let el = document.activeElement;
-    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    while (el?.shadowRoot?.activeElement) {
+      el = el.shadowRoot.activeElement;
+    }
     return (
       !!el?.closest("#demo-open") ||
       el?.getRootNode() === document.querySelector("#demo-open")?.shadowRoot

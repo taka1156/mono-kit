@@ -145,11 +145,12 @@ export class MkTag extends LitElement {
       .filter((el) => el.localName === "a");
     this._linked = links.length > 0;
     this.watch.disconnect();
-    for (const a of links)
+    for (const a of links) {
       this.watch.observe(a, {
         attributes: true,
         attributeFilter: ["aria-current"],
       });
+    }
     this.readCurrent();
   }
 

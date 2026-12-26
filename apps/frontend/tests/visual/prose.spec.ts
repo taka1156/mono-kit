@@ -22,7 +22,7 @@ test("mk-prose keeps a details title with inline code on one line, starting at t
   const space = (name: string) =>
     page.evaluate(
       (n) =>
-        parseFloat(
+        Number.parseFloat(
           getComputedStyle(document.documentElement).getPropertyValue(n),
         ),
       name,
@@ -51,7 +51,7 @@ test("mk-prose keeps list markers and code padding inside an open details", asyn
   const space = (name: string) =>
     page.evaluate(
       (n) =>
-        parseFloat(
+        Number.parseFloat(
           getComputedStyle(document.documentElement).getPropertyValue(n),
         ),
       name,

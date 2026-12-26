@@ -55,8 +55,9 @@ export async function renderMarkdown(md: string): Promise<string> {
   const marked = new Marked(markedAlert(), {
     renderer: {
       code({ text, lang }) {
-        if (!shiki || !lang || !shiki.getLoadedLanguages().includes(lang))
+        if (!shiki || !lang || !shiki.getLoadedLanguages().includes(lang)) {
           return false;
+        }
         return shiki.codeToHtml(text, { lang, theme: THEME });
       },
     },

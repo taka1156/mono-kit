@@ -17,7 +17,7 @@ test("mk-theme-toggle flips its theme and fires mk-change with it", async ({
     const toggle = document.querySelector("mk-theme-toggle") as HTMLElement & {
       theme: string;
     };
-    const seen: string[] = [];
+    const seen: Array<string> = [];
     toggle.addEventListener("mk-change", (e) =>
       seen.push((e as CustomEvent<{ theme: string }>).detail.theme),
     );

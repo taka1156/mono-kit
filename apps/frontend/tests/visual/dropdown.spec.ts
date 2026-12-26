@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // mk-dropdown: keyboard movement skips disabled items, a pick fires mk-select and closes the
 // menu, and Esc, Tab and a click outside close it with focus back on the trigger.
@@ -12,7 +13,7 @@ async function load(page: Page) {
     () => customElements.get("mk-dropdown") !== undefined,
   );
   await page.evaluate(() => {
-    const w = window as unknown as { picks: string[] };
+    const w = window as unknown as { picks: Array<string> };
     w.picks = [];
     document.addEventListener("mk-select", (e) =>
       w.picks.push((e as CustomEvent).detail.value),
@@ -27,7 +28,7 @@ const pop = (page: Page) => page.locator("#canvas mk-dropdown .pop");
 const item = (page: Page, value: string) =>
   page.locator(`#canvas mk-menu-item[value=${value}] button`);
 const picks = (page: Page) =>
-  page.evaluate(() => (window as unknown as { picks: string[] }).picks);
+  page.evaluate(() => (window as unknown as { picks: Array<string> }).picks);
 
 test("mk-dropdown opens with ArrowDown on the first item and moves past disabled items", async ({
   page,

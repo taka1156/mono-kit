@@ -31,7 +31,7 @@ export const base = css`
 // fires on its class (`static events = ['mk-change'] as const`) and passes that class here,
 // so only a declared name type-checks; the distribution build reads the same list.
 export function emit<
-  C extends { readonly events: readonly `mk-${string}`[] },
+  C extends { readonly events: ReadonlyArray<`mk-${string}`> },
   T,
 >(el: HTMLElement, owner: C, name: C["events"][number], detail: T): void {
   el.dispatchEvent(

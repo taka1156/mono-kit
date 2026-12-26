@@ -19,7 +19,7 @@ import { checkFiles } from "./kit/check.ts";
 import { kitFiles } from "./kit/docs.ts";
 import { buildKit } from "./kit/kit.ts";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const cp = join(root, "dist");
 const site = (
   process.env.SITE_URL || "https://mono-kit.taka1156.site/"
@@ -54,9 +54,11 @@ const sources = {};
 const walk = (dir) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) walk(p);
-    else if (p.endsWith(".ts"))
+    if (e.isDirectory()) {
+      walk(p);
+    } else if (p.endsWith(".ts")) {
       sources[relative(root, p)] = readFileSync(p, "utf8");
+    }
   }
 };
 walk(join(root, "src/components"));
@@ -64,7 +66,9 @@ walk(join(root, "src/components"));
 const { data, gaps, errors } = buildKit(sources, tokensCss, baseUrl);
 const files = kitFiles(data);
 errors.push(...checkFiles(data, files));
-for (const g of gaps) console.warn(`注意 ${g.tag}: ${g.message}`);
+for (const g of gaps) {
+  console.warn(`注意 ${g.tag}: ${g.message}`);
+}
 if (errors.length) {
   console.error(
     `build:kit failed:\n${errors.map((e) => `  - ${e}`).join("\n")}`,

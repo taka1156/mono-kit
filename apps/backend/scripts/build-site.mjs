@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headersFile } from "mono-kit/kit/docs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const out = join(root, "dist-site");
 const site = (
   process.env.SITE_URL || "https://mono-kit.taka1156.site/"

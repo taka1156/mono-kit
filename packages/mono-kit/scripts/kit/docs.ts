@@ -3,11 +3,11 @@ import type { ComponentApi } from "./api.ts";
 import type { KitComponent, KitData, KitPattern } from "./kit.ts";
 import { tokenGroups } from "./text.ts";
 
-const cell = (s: string) => s.replace(/\|/g, "\\|");
+const cell = (s: string) => s.replaceAll("|", String.raw`\|`);
 const code = (s: string) => `\`${s}\``;
 const fence = (lang: string, body: string) =>
   `\`\`\`${lang}\n${body.trimEnd()}\n\`\`\``;
-const bullets = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
+const bullets = (xs: Array<string>) => xs.map((x) => `- ${x}`).join("\n");
 const h = (level: number, text: string) => `${"#".repeat(level)} ${text}`;
 
 /** The API of one tag, generated from the code. */
@@ -24,29 +24,32 @@ export function apiMarkdown(api: ComponentApi, level: number): string {
         ),
       ].join("\n"),
     );
-  } else out.push("属性: なし");
+  } else {
+    out.push("属性: なし");
+  }
   const propOnly = api.properties.filter((p) => !p.attribute);
-  if (propOnly.length)
+  if (propOnly.length) {
     out.push(
       `property だけのもの: ${propOnly.map((p) => `${code(p.name)}（${cell(p.type)}）`).join("、")}`,
     );
+  }
   out.push(
     `イベント: ${api.events.length ? api.events.map((e) => `${code(e.name)}（detail: ${e.detail.length ? code(`{ ${e.detail.join(", ")} }`) : "なし"}）`).join("、") : "なし"}`,
-  );
-  out.push(
     `slot: ${api.slots.length ? api.slots.map((s) => (s ? code(s) : "既定（名前なし）")).join("、") : "なし"}`,
   );
   out.push(
     `CSS part: ${api.parts.length ? api.parts.map(code).join("、") : "なし"}`,
   );
-  if (api.methods.length)
+  if (api.methods.length) {
     out.push(
       `メソッド: ${api.methods.map((m) => code(m.signature)).join("、")}`,
     );
-  if (api.lightDom.length)
+  }
+  if (api.lightDom.length) {
     out.push(
       `light DOM に置く要素（部品の CSS が対象にするもの）: ${api.lightDom.map(code).join("、")}`,
     );
+  }
   return out.join("\n\n");
 }
 
@@ -59,14 +62,22 @@ const title = (c: KitComponent) => `${c.name}（${tagsOf(c).join("、")}）`;
 /** Everything about one component: judgment info, example, notes and the API from the code. */
 export function componentMarkdown(c: KitComponent, level: number): string {
   const out = [h(level, title(c)), `分類: ${c.categoryLabel}`, c.purpose];
-  if (c.children?.length)
+  if (c.children?.length) {
     out.push(bullets(c.children.map((x) => `${code(x.tag)}: ${x.purpose}`)));
-  out.push(h(level + 1, "使う場面"), bullets(c.useWhen));
-  out.push(h(level + 1, "使わない場面"), bullets(c.avoidWhen));
-  if (c.alternatives?.length)
+  }
+  out.push(
+    h(level + 1, "使う場面"),
+    bullets(c.useWhen),
+    h(level + 1, "使わない場面"),
+    bullets(c.avoidWhen),
+  );
+  if (c.alternatives?.length) {
     out.push(h(level + 1, "似た部品との違い"), bullets(c.alternatives));
+  }
   out.push(h(level + 1, "作例"), fence("html", c.example));
-  if (c.notes?.length) out.push(h(level + 1, "注意"), bullets(c.notes));
+  if (c.notes?.length) {
+    out.push(h(level + 1, "注意"), bullets(c.notes));
+  }
   out.push(...c.api.map((a) => apiMarkdown(a, level + 1)));
   return out.join("\n\n");
 }
@@ -145,9 +156,10 @@ export function customElementsManifest(d: KitData): object {
       ...(c.children ?? []).map((x) => [x.tag, x.purpose] as const),
     ]),
   );
-  const byPath = new Map<string, ComponentApi[]>();
-  for (const a of d.components.flatMap((c) => c.api))
+  const byPath = new Map<string, Array<ComponentApi>>();
+  for (const a of d.components.flatMap((c) => c.api)) {
     byPath.set(a.path, [...(byPath.get(a.path) ?? []), a]);
+  }
   return {
     schemaVersion: "2.1.0",
     readme: "catalog.md",

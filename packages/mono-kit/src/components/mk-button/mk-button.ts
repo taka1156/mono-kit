@@ -163,7 +163,9 @@ export class MkButton extends LitElement {
 
   // While loading, the click goes no further than the button.
   private onClick(e: Event): void {
-    if (this.loading) e.stopPropagation();
+    if (this.loading) {
+      e.stopPropagation();
+    }
   }
 
   render() {
