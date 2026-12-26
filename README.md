@@ -4,7 +4,7 @@
 
 A general-purpose set of UI components built on "monochrome + one accent".
 
-The components are Lit Web Components in `packages/mono-kit/src/components/` (one folder per component, `mk-*` tags). The catalog page (`apps/frontend/src/index.html` holds only the head and the script; the page, its stories and logic are in `apps/frontend/src/app/`, written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
+The components are Lit Web Components in `packages/mono-kit/src/components/` (one folder per component, `mk-*` tags). The catalog page (`/catalog`; `apps/frontend/src/catalog.html` holds only the head and the script; the page, its stories and logic are in `apps/frontend/src/app/`, written in `hono/jsx/dom`) shows each component and lets you switch its variants and states, storybook-style. Nothing is published to npm yet.
 
 ## Repository layout
 
@@ -137,13 +137,13 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 
 - Locally: run `pnpm dev` for the Vite dev server (the page imports TypeScript, so opening the file directly does not work).
 - Build: `pnpm build:frontend` writes the catalog to `apps/frontend/dist/`; `pnpm preview` serves it.
-- Online: the Worker serves the catalog at the top of the site, built by `pnpm build` (see [Worker and OGP API](#worker-and-ogp-api)).
+- Online: the Worker serves the catalog at `/catalog` of the site, built by `pnpm build`; the site's top page (`/`, `apps/frontend/src/index.html` + `src/top/`) introduces mono-kit and links to the pages. On the first visit it shows a splash (the OGP image as an animated SVG) that fades out by itself; `?debug=true` shows it every time. An old catalog URL `/?component=…` is sent on to `/catalog` (see [Worker and OGP API](#worker-and-ogp-api)).
 
 The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
 ## Distribution for AI agents
 
-`pnpm build` writes `apps/backend/dist-site/` (not in Git), laid out for Workers Assets: the catalog at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/backend/scripts/build-site.mjs`, which builds in this order:
+`pnpm build` writes `apps/backend/dist-site/` (not in Git), laid out for Workers Assets: the pages (top page, catalog) at the top and the distribution files under `cp/`, so one site serves both. It runs `apps/backend/scripts/build-site.mjs`, which builds in this order:
 
 1. The distribution (`packages/mono-kit`, into its `dist/`) and the catalog (`apps/frontend`, into its `dist/`). They do not depend on each other; both get the same `SITE_URL`.
 2. Then it copies the catalog to `dist-site/`, the distribution to `dist-site/cp/`, and writes `dist-site/_headers`.
@@ -152,7 +152,7 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 
 | Path | Contents |
 | --- | --- |
-| `/` | The catalog (same as `pnpm build:frontend`, with `SITE_URL` set) |
+| `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (same as `pnpm build:frontend`, with `SITE_URL` set) |
 | `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
 | `/cp/SKILL.md`, `/cp/references/` | The UI-generation skill and one reference per component and screen pattern |

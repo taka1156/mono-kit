@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-table leaves the sort arrow out of the column header name', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=table&sort=ascending&isolate=1');
+  await page.goto('/catalog?component=table&sort=ascending&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-table') !== undefined);
   const header = page.getByRole('columnheader', { name: 'サービス', exact: true });
   await expect(header).toHaveAttribute('aria-sort', 'ascending');

@@ -7,7 +7,7 @@ type Splash = HTMLElement & { open: boolean; close(): void };
 
 async function load(page: Page, open: 'on' | 'off') {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto(`/?component=splash&open=${open}&isolate=1`);
+  await page.goto(`/catalog?component=splash&open=${open}&isolate=1`);
   await page.waitForFunction(() => customElements.get('mk-splash') !== undefined);
   await page.evaluate(() => {
     (window as unknown as { closes: string[] }).closes = [];

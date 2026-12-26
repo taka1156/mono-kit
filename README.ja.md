@@ -4,7 +4,7 @@
 
 汎用の UI 部品のセットです。「モノクロ＋アクセント 1 色」を土台にしています。
 
-部品は `packages/mono-kit/src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`apps/frontend/src/index.html` は head とスクリプトの読み込みだけで、ページの枠・作例・動きは `apps/frontend/src/app/` に `hono/jsx/dom` で書いています）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
+部品は `packages/mono-kit/src/components/` にある Lit の Web Components です（部品ごとに 1 フォルダ、タグは `mk-*`）。カタログのページ（`/catalog`。`apps/frontend/src/catalog.html` は head とスクリプトの読み込みだけで、ページの枠・作例・動きは `apps/frontend/src/app/` に `hono/jsx/dom` で書いています）では、Storybook 風に部品を選び、種類や状態を切り替えて見た目を確かめられます。npm にはまだ公開していません。
 
 ## リポジトリの構成
 
@@ -137,13 +137,13 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 - 手元で見る：`pnpm dev` で Vite の開発サーバーを立てます（ページが TypeScript を読み込むので、ファイルを直接開いても動きません）。
 - ビルド：`pnpm build:frontend` でカタログを `apps/frontend/dist/` に出します。`pnpm preview` で開けます。
-- オンラインで見る：`pnpm build` で作ったサイトの一番上で、Worker がカタログを出します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
+- オンラインで見る：`pnpm build` で作ったサイトの `/catalog` で、Worker がカタログを出します。サイトの一番上（`/`、`apps/frontend/src/index.html` と `src/top/`）は mono-kit の紹介と各ページへの入口のトップページです。初回だけスプラッシュ（OGP 画像を動く SVG にしたもの）を出し、自動でフェードアウトします。`?debug=true` を付けると毎回出ます。古いカタログの URL `/?component=…` は `/catalog` に転送します（[Worker と OGP 取得 API](#worker-と-ogp-取得-api)）。
 
 カタログは Google Fonts から Noto Sans JP と JetBrains Mono を読み込みます。選んだモード・アクセント・操作パネルの値は `localStorage` に保存されます。ページの文章はサンプルです。
 
 ## AI 向けの配布物
 
-`pnpm build` で `apps/backend/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がカタログ、`cp/` の下が配布物です。`apps/backend/scripts/build-site.mjs` が次の順でビルドします。
+`pnpm build` で `apps/backend/dist-site/`（Git 管理外）を出します。Workers Assets にそのまま置ける形で、一番上がページ（トップページとカタログ）、`cp/` の下が配布物です。`apps/backend/scripts/build-site.mjs` が次の順でビルドします。
 
 1. 配布物（`packages/mono-kit` の `dist/`）とカタログ（`apps/frontend` の `dist/`）。互いには依存しておらず、どちらにも同じ `SITE_URL` を渡します。
 2. そのあと、カタログを `dist-site/` に、配布物を `dist-site/cp/` に写し、`dist-site/_headers` を書きます。
@@ -152,7 +152,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 | パス | 中身 |
 | --- | --- |
-| `/` | カタログ（`SITE_URL` を付けた `pnpm build:frontend` と同じ） |
+| `/`・`/catalog`・`/ogp` | トップページ・カタログ・OGP 取得 API のサンプルページ（`SITE_URL` を付けた `pnpm build:frontend` と同じ） |
 | `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
 | `/cp/SKILL.md`・`/cp/references/` | UI 生成用の Skill と、部品・画面パターンごとの参照ファイル |

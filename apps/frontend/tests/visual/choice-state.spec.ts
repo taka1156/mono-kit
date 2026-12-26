@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function open(page: Page, component: string) {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto(`/?component=${component}&isolate=1`);
+  await page.goto(`/catalog?component=${component}&isolate=1`);
   await page.waitForFunction(() => customElements.get('mk-checkbox') !== undefined);
 }
 

@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-tabs moves with the arrow keys and skips a disabled tab', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=tabs&count=4&disabled=on&isolate=1');
+  await page.goto('/catalog?component=tabs&count=4&disabled=on&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-tabs') !== undefined);
   await page.evaluate(() => {
     const w = window as unknown as { changes: number[] };

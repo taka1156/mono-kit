@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function open(page: Page) {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=dialog&open=off&isolate=1');
+  await page.goto('/catalog?component=dialog&open=off&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-dialog') !== undefined);
   await page.evaluate(() => {
     (window as unknown as { closes: string[] }).closes = [];

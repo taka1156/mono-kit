@@ -1,8 +1,8 @@
-// The site's header and side panel, shared by the catalog (main.tsx) and the OGP API sample page
-// (ogp/ogp.tsx): the menu button, the logo, the accent swatches and, at the right end, the
+// The site's header and side panel, shared by the top page (top/top.tsx), the catalog (main.tsx) and
+// the OGP API sample page (ogp/ogp.tsx): the menu button, the logo (a link to the top page), the accent swatches and, at the right end, the
 // display-mode dropdown (its button shows the current mode's icon) in the header, and
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
-// are kept in localStorage ('catalog'), so both pages show the same theme. On a page other than the
+// are kept in localStorage ('catalog'), so every page shows the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
 import type { Child } from 'hono/jsx';
 import { render } from 'hono/jsx/dom';
@@ -43,7 +43,7 @@ export function saveState(st: State) {
 export const Bar = () => (
   <div class="bar">
     <div class="start"><mk-menu-button id="menu" label="メニュー"></mk-menu-button></div>
-    <h1>MonoKit</h1>
+    <h1><a href="./">MonoKit</a></h1>
     <div class="tools">
       <div class="swatches" id="sw" aria-label="アクセント色"></div>
       <mk-dropdown id="mode">
@@ -135,7 +135,7 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     }
     saveState(st);
     if (!onPick) {
-      location.href = './';
+      location.href = './catalog';
       return;
     }
     onPick(item);

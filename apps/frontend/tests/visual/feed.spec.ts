@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 
 test('mk-feed shows the empty slot only while it has no items', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=feed&count=0&isolate=1');
+  await page.goto('/catalog?component=feed&count=0&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-feed') !== undefined);
   const empty = page.locator('#canvas mk-feed mk-empty');
   await expect(empty).toBeVisible();
@@ -20,7 +20,7 @@ test('mk-feed shows the empty slot only while it has no items', async ({ page })
 
 test('mk-feed hides the empty slot when it starts with items', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
-  await page.goto('/?component=feed&count=3&isolate=1');
+  await page.goto('/catalog?component=feed&count=3&isolate=1');
   await page.waitForFunction(() => customElements.get('mk-feed') !== undefined);
   await expect(page.locator('#canvas mk-feed mk-empty')).toBeHidden();
 });

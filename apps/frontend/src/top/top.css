@@ -1,0 +1,178 @@
+/* The top page's own layout and the colors and motion of the splash's SVG (splash.tsx). Components
+   are styled by themselves; this only places them. */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+}
+main {
+  width: min(100% - 2 * var(--space-5), 1024px);
+  margin: var(--space-6) auto;
+  display: grid;
+  gap: var(--space-6);
+}
+section {
+  display: grid;
+  gap: var(--space-4);
+}
+.hero {
+  padding-block: var(--space-6);
+  justify-items: start;
+}
+.mark {
+  margin: 0;
+  font: 700 calc(var(--text-lg) * 3) / 1 var(--mono);
+  letter-spacing: -0.02em;
+}
+/* The accent bar after the word, as in the OGP image. */
+.mark span {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.12em;
+  translate: 0.08em 0;
+  background: var(--accent);
+}
+.tagline {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--fg-2);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+mk-card h3 {
+  margin: 0;
+}
+/* While the side panel (app/shell.css) is open, wide screens push the page right of it. */
+@media (min-width: 761px) {
+  [data-nav-open] main {
+    width: min(100% - var(--nav-w) - 2 * var(--space-5), 1024px);
+    margin-left: calc(var(--nav-w) + var(--space-5));
+  }
+}
+
+/* ===== The splash's SVG ===== */
+.art {
+  width: min(100%, 1200px);
+  height: auto;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.art .frame {
+  fill: none;
+  stroke: var(--line);
+}
+.art .tag,
+.art .muted {
+  fill: var(--fg-2);
+}
+.art .lead {
+  fill: var(--fg-2);
+  font-family: var(--font);
+  font-weight: 400;
+}
+.art .word,
+.art .label {
+  fill: var(--fg);
+}
+.art .accent {
+  fill: var(--accent);
+}
+.art .on-accent,
+.art .knob {
+  fill: var(--on-accent);
+}
+.art .ghost {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.art .chip {
+  fill: var(--chip);
+}
+.art .pointer {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+/* The pointer comes in from the lower right and clicks the parts in turn: the primary Button, the
+   other Button and the tag (each sinks a little), then the switch (it turns off). It stays on the
+   switch until top.tsx closes the splash (splash.tsx SPLASH_MS). */
+.art .pointer {
+  animation: point 2.4s ease-in-out both;
+}
+.art .press {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: press 0.2s ease-in-out both;
+}
+.art .p1 {
+  animation-delay: 0.55s;
+}
+.art .p2 {
+  animation-delay: 1.2s;
+}
+.art .p3 {
+  animation-delay: 1.8s;
+}
+.art .track {
+  animation: track-off 0.2s ease-out 2.4s both;
+}
+.art .knob {
+  animation: knob-off 0.2s ease-out 2.4s both;
+}
+@keyframes point {
+  from {
+    transform: translate(980px, 600px);
+  }
+  21%,
+  31% {
+    transform: translate(200px, 494px);
+  }
+  48%,
+  58% {
+    transform: translate(370px, 494px);
+  }
+  73%,
+  83% {
+    transform: translate(494px, 490px);
+  }
+  98%,
+  to {
+    transform: translate(588px, 490px);
+  }
+}
+@keyframes press {
+  50% {
+    transform: scale(0.92);
+    opacity: 0.8;
+  }
+}
+@keyframes track-off {
+  to {
+    fill: var(--chip);
+  }
+}
+@keyframes knob-off {
+  to {
+    transform: translateX(-32px);
+    fill: var(--fg-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art .pointer,
+  .art .press,
+  .art .track,
+  .art .knob {
+    animation: none;
+  }
+  .art .pointer {
+    transform: translate(200px, 494px);
+  }
+}

@@ -1,5 +1,5 @@
 // The catalog page: theme and accent switching, the component list, the controls and the
-// preview. index.html holds only the head and this script; the frame and everything in it are
+// preview. catalog.html (served at /catalog) holds only the head and this script; the frame and everything in it are
 // rendered here with hono/jsx/dom. Each render builds the preview anew (as innerHTML did before), so a story's
 // first render is the same as opening it from the URL.
 import { render } from 'hono/jsx/dom';

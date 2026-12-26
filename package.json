@@ -10,7 +10,7 @@
     "build:frontend": "pnpm --filter @mono-kit/frontend build",
     "preview": "pnpm --filter @mono-kit/frontend preview",
     "typecheck": "pnpm -r typecheck",
-    "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"apps/frontend/src/tokens/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
+    "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"apps/frontend/src/top/**/*.css\" \"apps/frontend/src/tokens/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
     "test:visual": "pnpm --filter @mono-kit/frontend test:visual",
     "test:backend": "pnpm --filter @mono-kit/backend test",
     "dev:backend": "pnpm --filter @mono-kit/backend dev"
