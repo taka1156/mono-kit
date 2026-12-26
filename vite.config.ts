@@ -4,7 +4,9 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    ignorePatterns: ["**/*.md"],
+  },
   lint: {
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
