@@ -5,7 +5,10 @@ export default defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    ignorePatterns: ["**/*.md"],
+    // tokens.css is parsed and shown as written (scripts/kit, token-list.tsx).
+    ignorePatterns: ["**/*.md", "packages/mono-kit/src/tokens.css"],
+    // Whitespace in html`` templates is significant; css`` and html`` stay as written.
+    embeddedLanguageFormatting: "off",
   },
   lint: {
     rules: {
