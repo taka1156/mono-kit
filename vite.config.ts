@@ -3,6 +3,13 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
+    // The same files as the lint:css script.
+    "apps/frontend/src/**/*.{css,html}": "stylelint",
+    "packages/mono-kit/src/components/**/*.ts": "stylelint",
+  },
+  test: {
+    // The visual tests (*.spec.ts) run in Playwright.
+    include: ["apps/backend/tests/**/*.test.mjs"],
   },
   fmt: {
     // tokens.css is parsed and shown as written (scripts/kit, token-list.tsx).
