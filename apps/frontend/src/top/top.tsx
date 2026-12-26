@@ -58,7 +58,7 @@ const Frame = () => (
       </section>
       <section>
         <mk-heading variant="bar"><h2>機能を確認</h2></mk-heading>
-        <div class="grid">
+        <div class="grid fit">
           {ENTRIES.map(([title, text, href, id]) => (
             <a class="entry" id={id} href={href}>
               <mk-card><h3 slot="title"><span>{title}</span><Arrow /></h3>{text}</mk-card>

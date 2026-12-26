@@ -47,6 +47,10 @@ section {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: var(--space-4);
 }
+/* The 機能を確認 cards spread over the whole width (3 columns on a wide screen). */
+.grid.fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
 mk-card h3 {
   margin: 0;
 }
