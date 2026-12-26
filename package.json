@@ -2,22 +2,24 @@
   "name": "mono-kit-workspace",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "dev": "pnpm --filter @mono-kit/frontend dev",
-    "build": "pnpm --filter @mono-kit/backend build",
-    "build:kit": "pnpm --filter mono-kit build",
-    "build:frontend": "pnpm --filter @mono-kit/frontend build",
-    "preview": "pnpm --filter @mono-kit/frontend preview",
-    "typecheck": "pnpm -r typecheck",
+    "dev": "vp run --filter @mono-kit/frontend dev",
+    "build": "vp run --filter @mono-kit/backend build",
+    "build:kit": "vp run --filter mono-kit build",
+    "build:frontend": "vp run --filter @mono-kit/frontend build",
+    "preview": "vp run --filter @mono-kit/frontend preview",
+    "typecheck": "vp run -r typecheck",
     "lint:css": "stylelint \"apps/frontend/src/**/*.html\" \"apps/frontend/src/app/**/*.css\" \"apps/frontend/src/ogp/**/*.css\" \"apps/frontend/src/top/**/*.css\" \"apps/frontend/src/tokens/**/*.css\" \"packages/mono-kit/src/components/**/*.ts\"",
-    "test:visual": "pnpm --filter @mono-kit/frontend test:visual",
-    "test:backend": "pnpm --filter @mono-kit/backend test",
-    "dev:backend": "pnpm --filter @mono-kit/backend dev"
+    "test:visual": "vp run --filter @mono-kit/frontend test:visual",
+    "test:backend": "vp run --filter @mono-kit/backend test",
+    "dev:backend": "vp run --filter @mono-kit/backend dev",
+    "prepare": "vp config"
   },
   "devDependencies": {
     "postcss-html": "^2.0.1",
     "postcss-lit": "^1.4.2",
-    "stylelint": "^18.2.0"
-  }
+    "stylelint": "^18.2.0",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@12.30.1"
 }
