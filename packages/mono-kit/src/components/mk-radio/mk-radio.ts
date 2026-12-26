@@ -1,5 +1,5 @@
-import { css, html } from 'lit';
-import { MkChoice } from '../_shared/choice';
+import { css, html } from "lit";
+import { MkChoice } from "../_shared/choice";
 
 /**
  * One radio option. Put the native input and its label inside:
@@ -48,8 +48,8 @@ export class MkRadio extends MkChoice {
   ];
 
   protected box() {
-    return html`<span part="box" class=${this.state('box')} aria-hidden="true"></span>`;
+    return html`<span part="box" class=${this.state("box")} aria-hidden="true"></span>`;
   }
 }
 
-customElements.define('mk-radio', MkRadio);
+customElements.define("mk-radio", MkRadio);

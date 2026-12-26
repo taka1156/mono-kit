@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A usage bar. tone="auto" turns warn at 80% and danger at 95%; tone="accent" stays accent.
@@ -58,15 +58,15 @@ export class MkMeter extends LitElement {
   declare value: number;
   declare max: number;
   declare unit: string;
-  declare tone: 'auto' | 'accent';
+  declare tone: "auto" | "accent";
   declare _legend: boolean;
 
   constructor() {
     super();
     this.value = 0;
     this.max = 100;
-    this.unit = '';
-    this.tone = 'auto';
+    this.unit = "";
+    this.tone = "auto";
     this._legend = false;
   }
 
@@ -74,7 +74,12 @@ export class MkMeter extends LitElement {
     const v = Math.max(0, this.value || 0);
     const m = Math.max(1, this.max || 1);
     const pc = Math.min(100, (v / m) * 100);
-    const mc = this.tone === 'auto' && pc >= 95 ? 'var(--ng)' : this.tone === 'auto' && pc >= 80 ? 'var(--warn)' : 'var(--accent)';
+    const mc =
+      this.tone === "auto" && pc >= 95
+        ? "var(--ng)"
+        : this.tone === "auto" && pc >= 80
+          ? "var(--warn)"
+          : "var(--accent)";
     return html`<div part="meter" class="meter"
       ><div class="top"
         ><span part="label"><slot></slot></span><span part="value" class="value">${v} / ${m}${this.unit}</span></div
@@ -96,4 +101,4 @@ export class MkMeter extends LitElement {
   }
 }
 
-customElements.define('mk-meter', MkMeter);
+customElements.define("mk-meter", MkMeter);

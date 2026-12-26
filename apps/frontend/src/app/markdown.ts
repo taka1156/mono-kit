@@ -8,32 +8,30 @@
 // Shiki is imported piece by piece (core, the JavaScript regex engine, each language), and only
 // when the Markdown has a fenced code block. marked does not sanitize HTML: run untrusted
 // Markdown through a sanitizer such as DOMPurify before putting it in the page.
-import { Marked } from 'marked';
-import markedAlert from 'marked-alert';
-import type { HighlighterCore } from 'shiki/core';
+import { Marked } from "marked";
+import markedAlert from "marked-alert";
+import type { HighlighterCore } from "shiki/core";
 
-const THEME = 'mono-kit';
+const THEME = "mono-kit";
 let highlighter: Promise<HighlighterCore> | undefined;
 
 /** Loads Shiki once, the first time a code block needs it. */
 function loadHighlighter(): Promise<HighlighterCore> {
   highlighter ??= (async () => {
-    const [{ createHighlighterCore, createCssVariablesTheme }, { createJavaScriptRegexEngine }] = await Promise.all([
-      import('shiki/core'),
-      import('shiki/engine/javascript'),
-    ]);
+    const [{ createHighlighterCore, createCssVariablesTheme }, { createJavaScriptRegexEngine }] =
+      await Promise.all([import("shiki/core"), import("shiki/engine/javascript")]);
     return createHighlighterCore({
-      themes: [createCssVariablesTheme({ name: THEME, variablePrefix: '--code-' })],
+      themes: [createCssVariablesTheme({ name: THEME, variablePrefix: "--code-" })],
       langs: [
-        import('shiki/langs/html.mjs'),
-        import('shiki/langs/css.mjs'),
-        import('shiki/langs/javascript.mjs'),
-        import('shiki/langs/typescript.mjs'),
-        import('shiki/langs/go.mjs'),
-        import('shiki/langs/rust.mjs'),
-        import('shiki/langs/moonbit.mjs'),
-        import('shiki/langs/shellscript.mjs'),
-        import('shiki/langs/python.mjs'),
+        import("shiki/langs/html.mjs"),
+        import("shiki/langs/css.mjs"),
+        import("shiki/langs/javascript.mjs"),
+        import("shiki/langs/typescript.mjs"),
+        import("shiki/langs/go.mjs"),
+        import("shiki/langs/rust.mjs"),
+        import("shiki/langs/moonbit.mjs"),
+        import("shiki/langs/shellscript.mjs"),
+        import("shiki/langs/python.mjs"),
       ],
       engine: createJavaScriptRegexEngine(),
     });
@@ -60,5 +58,5 @@ export async function renderMarkdown(md: string): Promise<string> {
 
 /** One snippet for <mk-code>: Shiki's inline structure is the colored spans without a <pre>. */
 export async function highlightInline(code: string, lang: string): Promise<string> {
-  return (await loadHighlighter()).codeToHtml(code, { lang, theme: THEME, structure: 'inline' });
+  return (await loadHighlighter()).codeToHtml(code, { lang, theme: THEME, structure: "inline" });
 }

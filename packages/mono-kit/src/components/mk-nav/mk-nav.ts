@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Site navigation. Put the links inside; aria-current="page" marks the current page.
@@ -63,13 +63,13 @@ export class MkNav extends LitElement {
     `,
   ];
 
-  declare direction: 'row' | 'vertical';
-  declare variant: 'boxed' | 'plain';
+  declare direction: "row" | "vertical";
+  declare variant: "boxed" | "plain";
 
   constructor() {
     super();
-    this.direction = 'row';
-    this.variant = 'boxed';
+    this.direction = "row";
+    this.variant = "boxed";
   }
 
   render() {
@@ -77,4 +77,4 @@ export class MkNav extends LitElement {
   }
 }
 
-customElements.define('mk-nav', MkNav);
+customElements.define("mk-nav", MkNav);

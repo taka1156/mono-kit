@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base } from "../_shared/base";
 
 /**
  * A list of articles or notices.
@@ -103,5 +103,5 @@ export class MkFeedItem extends LitElement {
   }
 }
 
-customElements.define('mk-feed', MkFeed);
-customElements.define('mk-feed-item', MkFeedItem);
+customElements.define("mk-feed", MkFeed);
+customElements.define("mk-feed-item", MkFeedItem);

@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base, emit } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base, emit } from "../_shared/base";
 
 /**
  * A table of contents for the headings of the page.
@@ -11,7 +11,7 @@ import { base, emit } from '../_shared/base';
  * Where to place it (beside the text, in a drawer or sheet) is the consumer's job.
  */
 export class MkToc extends LitElement {
-  static events = ['mk-change'] as const;
+  static events = ["mk-change"] as const;
   static properties = { label: {}, offset: { type: Number } };
 
   static styles = [
@@ -55,7 +55,7 @@ export class MkToc extends LitElement {
   declare label: string;
   declare offset: number;
 
-  private current = '';
+  private current = "";
   private frame = 0;
   private readonly onScroll = (): void => {
     cancelAnimationFrame(this.frame);
@@ -64,20 +64,20 @@ export class MkToc extends LitElement {
 
   constructor() {
     super();
-    this.label = 'Contents';
+    this.label = "Contents";
     this.offset = 0;
   }
 
   connectedCallback(): void {
     super.connectedCallback();
-    addEventListener('scroll', this.onScroll, { passive: true });
-    addEventListener('resize', this.onScroll, { passive: true });
+    addEventListener("scroll", this.onScroll, { passive: true });
+    addEventListener("resize", this.onScroll, { passive: true });
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    removeEventListener('scroll', this.onScroll);
-    removeEventListener('resize', this.onScroll);
+    removeEventListener("scroll", this.onScroll);
+    removeEventListener("resize", this.onScroll);
     cancelAnimationFrame(this.frame);
   }
 
@@ -95,13 +95,13 @@ export class MkToc extends LitElement {
     const passed = pairs.filter((p) => p.el.getBoundingClientRect().top <= line);
     const cur = (passed[passed.length - 1] ?? pairs[0]).a;
     for (const a of links) {
-      if (a === cur) a.setAttribute('aria-current', 'location');
-      else if (a.getAttribute('aria-current') === 'location') a.removeAttribute('aria-current');
+      if (a === cur) a.setAttribute("aria-current", "location");
+      else if (a.getAttribute("aria-current") === "location") a.removeAttribute("aria-current");
     }
-    const href = cur.getAttribute('href') ?? '';
+    const href = cur.getAttribute("href") ?? "";
     if (href !== this.current) {
       this.current = href;
-      emit(this, MkToc, 'mk-change', { href });
+      emit(this, MkToc, "mk-change", { href });
     }
   }
 
@@ -110,4 +110,4 @@ export class MkToc extends LitElement {
   }
 }
 
-customElements.define('mk-toc', MkToc);
+customElements.define("mk-toc", MkToc);

@@ -5,12 +5,12 @@
 // The mark is the OGP image's wordmark in short: a lowercase m and the accent bar after it, on the
 // dark background (colors from tokens.css, cyan accent). The shapes are plain rectangles and half
 // rings, so the PNGs are drawn here without a browser or any dependency.
-import { writeFileSync } from 'node:fs';
-import { crc32, deflateSync } from 'node:zlib';
+import { writeFileSync } from "node:fs";
+import { crc32, deflateSync } from "node:zlib";
 
-const bg = '#0a0e14';
-const fg = '#cdd9e5';
-const accent = '#00d4ff';
+const bg = "#0a0e14";
+const fg = "#cdd9e5";
+const accent = "#00d4ff";
 
 // The m: three stems 6 wide with the x-height at y=20 and the baseline at y=44, and two arches
 // (radius 7 on the stroke's center line). The bar sits on the baseline, like the OGP wordmark's.
@@ -91,12 +91,13 @@ function png(size, rgba) {
   ihdr.writeUInt32BE(size, 4);
   ihdr.set([8, 6, 0, 0, 0], 8); // 8-bit RGBA
   const rows = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) rgba.copy(rows, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+  for (let y = 0; y < size; y++)
+    rgba.copy(rows, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(rows, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(rows, { level: 9 })),
+    chunk("IEND", Buffer.alloc(0)),
   ]);
 }
 
@@ -113,7 +114,7 @@ function ico(size, image) {
   return Buffer.concat([head, image]);
 }
 
-writeFileSync('src/public/favicon.svg', svg(14));
-writeFileSync('src/public/favicon.ico', ico(32, render(32, { radius: 14 })));
-writeFileSync('src/public/apple-touch-icon.png', render(180, { radius: 0, scale: 0.8 }));
-console.log('icons: src/public/favicon.svg, favicon.ico, apple-touch-icon.png');
+writeFileSync("src/public/favicon.svg", svg(14));
+writeFileSync("src/public/favicon.ico", ico(32, render(32, { radius: 14 })));
+writeFileSync("src/public/apple-touch-icon.png", render(180, { radius: 0, scale: 0.8 }));
+console.log("icons: src/public/favicon.svg, favicon.ico, apple-touch-icon.png");

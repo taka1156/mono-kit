@@ -1,7 +1,7 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
-import { codeColors } from '../_shared/code-colors';
-import { adoptLightSheet } from '../_shared/light-sheet';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
+import { codeColors } from "../_shared/code-colors";
+import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Styles for the consumer's own rich HTML (rendered Markdown). Shadow styles cannot reach
 // nested elements such as a link inside a paragraph, so this sheet is added to the document
@@ -292,4 +292,4 @@ export class MkProse extends LitElement {
   }
 }
 
-customElements.define('mk-prose', MkProse);
+customElements.define("mk-prose", MkProse);

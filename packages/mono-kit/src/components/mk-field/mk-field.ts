@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Lays out a label, a control, a hint and an error. The label and the native control are
@@ -52,4 +52,4 @@ export class MkField extends LitElement {
   }
 }
 
-customElements.define('mk-field', MkField);
+customElements.define("mk-field", MkField);

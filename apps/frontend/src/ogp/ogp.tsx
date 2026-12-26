@@ -2,25 +2,29 @@
 // mk-link-card. The frame is rendered once with hono/jsx/dom (as in the catalog); the card list
 // is rendered again whenever a result arrives. JSX escapes text and sets attributes, so nothing
 // from a fetched page is read as HTML. The header and the side panel are the catalog's (app/shell.tsx).
-import { render } from 'hono/jsx/dom';
-import 'mono-kit';
-import 'mono-kit/tokens.css';
-import { Bar, Nav, loadState, setupShell } from '../app/shell.tsx';
-import './ogp.css';
+import { render } from "hono/jsx/dom";
+import "mono-kit";
+import "mono-kit/tokens.css";
+import { Bar, Nav, loadState, setupShell } from "../app/shell.tsx";
+import "./ogp.css";
 
-const API = '/api/ogp';
+const API = "/api/ogp";
 // Sample targets shown when the page opens.
 const SAMPLES = [
-  'https://hono-ja.pages.dev/',
-  'https://lit.dev/',
-  'https://vitejs.dev/',
-  'https://www.youtube.com/watch?v=bfQvsLIPElI',
-  'https://www.taka1156.site',
-  'https://blog.taka1156.site/tag/go/',
-  'https://zenn.dev/taka1156',
-  'https://zenn.dev',
+  "https://hono-ja.pages.dev/",
+  "https://lit.dev/",
+  "https://vitejs.dev/",
+  "https://www.youtube.com/watch?v=bfQvsLIPElI",
+  "https://www.taka1156.site",
+  "https://blog.taka1156.site/tag/go/",
+  "https://zenn.dev/taka1156",
+  "https://zenn.dev",
 ];
-const WIDTHS: [label: string, px: number][] = [['PC', 1024], ['タブレット', 768], ['スマホ', 375]];
+const WIDTHS: [label: string, px: number][] = [
+  ["PC", 1024],
+  ["タブレット", 768],
+  ["スマホ", 375],
+];
 
 type Ogp = { title: string; description: string; image: string; url: string; cardType: string };
 type Result = { ok: true; ogp: Ogp } | { ok: false; message: string };
@@ -33,7 +37,7 @@ async function fetchOgp(href: string): Promise<Result> {
     if (!res.ok) return { ok: false, message: body.message ?? body.error ?? String(res.status) };
     return { ok: true, ogp: body as Ogp };
   } catch {
-    return { ok: false, message: 'network error' };
+    return { ok: false, message: "network error" };
   }
 }
 
@@ -64,20 +68,31 @@ const Frame = () => (
     <Bar />
     <Nav />
     <main>
-      <mk-heading variant="bar"><h1>OGP 取得 API のサンプル</h1></mk-heading>
+      <mk-heading variant="bar">
+        <h1>OGP 取得 API のサンプル</h1>
+      </mk-heading>
       <mk-text>
-        <code>{API}?url=…</code> で取った OGP の値を mk-link-card で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
+        <code>{API}?url=…</code> で取った OGP の値を mk-link-card
+        で表示します。部品は取得をせず、取得とカードの組み立てはこのページの script が行います。
       </mk-text>
       <form id="form">
         <mk-field>
           <label for="url">表示する URL</label>
-          <mk-input><input id="url" name="url" type="url" required placeholder="https://example.com/" /></mk-input>
+          <mk-input>
+            <input id="url" name="url" type="url" required placeholder="https://example.com/" />
+          </mk-input>
         </mk-field>
-        <mk-button id="add" variant="primary">カードを追加</mk-button>
+        <mk-button id="add" variant="primary">
+          カードを追加
+        </mk-button>
       </form>
       <div class="tabs">
         <mk-tabs id="width" label="カードを並べる幅">
-          {WIDTHS.map(([label, px], i) => <mk-tab selected={i === 0} data-w={String(px)}>{label}（{px}px）</mk-tab>)}
+          {WIDTHS.map(([label, px], i) => (
+            <mk-tab selected={i === 0} data-w={String(px)}>
+              {label}（{px}px）
+            </mk-tab>
+          ))}
         </mk-tabs>
       </div>
       <div id="cards"></div>
@@ -88,9 +103,17 @@ render(<Frame />, document.body);
 setupShell(loadState());
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const cards = $('cards');
+const cards = $("cards");
 const items: Item[] = [];
-const draw = () => render(<>{items.map((item) => <Card item={item} />)}</>, cards);
+const draw = () =>
+  render(
+    <>
+      {items.map((item) => (
+        <Card item={item} />
+      ))}
+    </>,
+    cards,
+  );
 
 async function add(href: string) {
   const item: Item = { href };
@@ -100,20 +123,20 @@ async function add(href: string) {
   draw();
 }
 
-const input = $<HTMLInputElement>('url');
+const input = $<HTMLInputElement>("url");
 const submit = () => {
   if (!input.reportValidity()) return;
   add(input.value);
-  input.value = '';
+  input.value = "";
 };
-$('form').addEventListener('submit', (e) => {
+$("form").addEventListener("submit", (e) => {
   e.preventDefault();
   submit();
 });
-$('add').addEventListener('click', submit);
-$('width').addEventListener('mk-change', (e) => {
+$("add").addEventListener("click", submit);
+$("width").addEventListener("mk-change", (e) => {
   const tab = (e as CustomEvent<{ tab: HTMLElement }>).detail.tab;
-  cards.style.setProperty('--w', `${tab.dataset.w}px`);
+  cards.style.setProperty("--w", `${tab.dataset.w}px`);
 });
 
 for (const href of SAMPLES) add(href);

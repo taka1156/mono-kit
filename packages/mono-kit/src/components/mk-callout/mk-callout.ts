@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A note set apart from the text. kind: point (accent, default), info, warn or danger.
@@ -38,11 +38,11 @@ export class MkCallout extends LitElement {
     `,
   ];
 
-  declare kind: 'point' | 'info' | 'warn' | 'danger';
+  declare kind: "point" | "info" | "warn" | "danger";
 
   constructor() {
     super();
-    this.kind = 'point';
+    this.kind = "point";
   }
 
   render() {
@@ -50,4 +50,4 @@ export class MkCallout extends LitElement {
   }
 }
 
-customElements.define('mk-callout', MkCallout);
+customElements.define("mk-callout", MkCallout);

@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Styles a native text input written in the light DOM: <mk-input><input id="a"></mk-input>.
@@ -39,4 +39,4 @@ export class MkInput extends LitElement {
   }
 }
 
-customElements.define('mk-input', MkInput);
+customElements.define("mk-input", MkInput);

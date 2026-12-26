@@ -1,5 +1,5 @@
-import { html } from 'lit';
-import { MkPopoverBase } from '../_shared/popover';
+import { html } from "lit";
+import { MkPopoverBase } from "../_shared/popover";
 
 /**
  * A popover next to a trigger. The trigger (a button) goes in slot="trigger", the content
@@ -14,4 +14,4 @@ export class MkPopover extends MkPopoverBase {
   }
 }
 
-customElements.define('mk-popover', MkPopover);
+customElements.define("mk-popover", MkPopover);

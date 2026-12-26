@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
-import { codeColors } from '../_shared/code-colors';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
+import { codeColors } from "../_shared/code-colors";
 
 /**
  * A code block. The code goes inside as text; wrap tokens in <span class="k"> (keyword,
@@ -72,4 +72,4 @@ export class MkCode extends LitElement {
   }
 }
 
-customElements.define('mk-code', MkCode);
+customElements.define("mk-code", MkCode);

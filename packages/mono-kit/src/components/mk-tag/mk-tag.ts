@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A tag for articles or feeds. The selected attribute marks it with the accent.
@@ -13,7 +13,12 @@ import { base } from '../_shared/base';
  * href="/tags/go/">go</a></mk-tag>. The link then covers the icon too, so the whole tag stays one link.
  */
 export class MkTag extends LitElement {
-  static properties = { selected: { type: Boolean, reflect: true }, _linked: { state: true }, _icon: { state: true }, _current: { state: true } };
+  static properties = {
+    selected: { type: Boolean, reflect: true },
+    _linked: { state: true },
+    _icon: { state: true },
+    _current: { state: true },
+  };
 
   static styles = [
     base,
@@ -127,7 +132,7 @@ export class MkTag extends LitElement {
   }
 
   private readCurrent(): void {
-    this._current = this.querySelector(':scope > a[aria-current]') !== null;
+    this._current = this.querySelector(":scope > a[aria-current]") !== null;
   }
 
   private onIcon(e: Event): void {
@@ -135,19 +140,28 @@ export class MkTag extends LitElement {
   }
 
   private onSlot(e: Event): void {
-    const links = (e.target as HTMLSlotElement).assignedElements().filter((el) => el.localName === 'a');
+    const links = (e.target as HTMLSlotElement)
+      .assignedElements()
+      .filter((el) => el.localName === "a");
     this._linked = links.length > 0;
     this.watch.disconnect();
-    for (const a of links) this.watch.observe(a, { attributes: true, attributeFilter: ['aria-current'] });
+    for (const a of links)
+      this.watch.observe(a, { attributes: true, attributeFilter: ["aria-current"] });
     this.readCurrent();
   }
 
   render() {
-    const cls = [this._linked ? 'linked' : '', this._icon ? 'icon' : '', this._current ? 'current' : ''].join(' ').trim();
+    const cls = [
+      this._linked ? "linked" : "",
+      this._icon ? "icon" : "",
+      this._current ? "current" : "",
+    ]
+      .join(" ")
+      .trim();
     return html`<span part="tag" class=${cls}
       ><slot name="icon" @slotchange=${this.onIcon}></slot><slot @slotchange=${this.onSlot}></slot
     ></span>`;
   }
 }
 
-customElements.define('mk-tag', MkTag);
+customElements.define("mk-tag", MkTag);

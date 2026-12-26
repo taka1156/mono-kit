@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * Styles a heading written in the light DOM: <mk-heading variant="bar"><h2>Title</h2></mk-heading>.
@@ -32,11 +32,11 @@ export class MkHeading extends LitElement {
     `,
   ];
 
-  declare variant: 'plain' | 'accent' | 'bar' | 'under';
+  declare variant: "plain" | "accent" | "bar" | "under";
 
   constructor() {
     super();
-    this.variant = 'plain';
+    this.variant = "plain";
   }
 
   render() {
@@ -44,4 +44,4 @@ export class MkHeading extends LitElement {
   }
 }
 
-customElements.define('mk-heading', MkHeading);
+customElements.define("mk-heading", MkHeading);

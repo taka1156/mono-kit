@@ -2,7 +2,7 @@
 // Run it in the official Playwright Docker image (same as the visual tests) so fonts match; from the
 // repository root, after pnpm install:
 //   docker run --rm -v "$PWD":/w -w /w/apps/frontend mcr.microsoft.com/playwright:v1.66.1-noble node scripts/og-image.mjs
-import { chromium } from '@playwright/test';
+import { chromium } from "@playwright/test";
 
 const html = `<!DOCTYPE html><html><head><style>
 *{box-sizing:border-box;margin:0}
@@ -27,7 +27,10 @@ p{margin-top:28px;font-size:34px;color:#7d8b9d}
 </div></body></html>`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({
+  viewport: { width: 1200, height: 630 },
+  deviceScaleFactor: 1,
+});
 await page.setContent(html);
-await page.screenshot({ path: 'src/public/og.png' });
+await page.screenshot({ path: "src/public/og.png" });
 await browser.close();

@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import { css } from "lit";
 
 // Resets that a page usually sets globally. Global styles do not reach into a shadow root,
 // so every component includes these. The host itself takes no box (display: contents), so
@@ -33,7 +33,7 @@ export const base = css`
 export function emit<C extends { readonly events: readonly `mk-${string}`[] }, T>(
   el: HTMLElement,
   owner: C,
-  name: C['events'][number],
+  name: C["events"][number],
   detail: T,
 ): void {
   el.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));

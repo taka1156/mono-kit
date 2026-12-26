@@ -1,4 +1,4 @@
-import type { CSSResult } from 'lit';
+import type { CSSResult } from "lit";
 
 // Some components style elements that the consumer writes in the light DOM below them
 // (a table's cells, a details' summary). Shadow styles cannot reach those, so the sheet is
@@ -15,5 +15,6 @@ export function adoptLightSheet(host: Element, styles: CSSResult): void {
     sheet.replaceSync(styles.cssText);
     sheets.set(styles, sheet);
   }
-  if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  if (!root.adoptedStyleSheets.includes(sheet))
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }

@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { base } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { base } from "../_shared/base";
 
 /**
  * A framed section with a header. variant="accent" adds an accent line on top.
@@ -38,11 +38,11 @@ export class MkPanel extends LitElement {
     `,
   ];
 
-  declare variant: 'plain' | 'accent';
+  declare variant: "plain" | "accent";
 
   constructor() {
     super();
-    this.variant = 'plain';
+    this.variant = "plain";
   }
 
   render() {
@@ -53,4 +53,4 @@ export class MkPanel extends LitElement {
   }
 }
 
-customElements.define('mk-panel', MkPanel);
+customElements.define("mk-panel", MkPanel);

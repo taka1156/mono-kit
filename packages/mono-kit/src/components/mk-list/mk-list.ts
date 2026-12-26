@@ -1,6 +1,6 @@
-import { LitElement, css, html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import { base, emit } from '../_shared/base';
+import { LitElement, css, html } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { base, emit } from "../_shared/base";
 
 /**
  * A vertical list to pick one item from, e.g. the views of a page in a side drawer.
@@ -10,7 +10,7 @@ import { base, emit } from '../_shared/base';
  * Home and End move the focus without selecting. A disabled item is greyed out and skipped.
  */
 export class MkList extends LitElement {
-  static events = ['mk-change'] as const;
+  static events = ["mk-change"] as const;
 
   static properties = { label: {} };
   static styles = [
@@ -32,20 +32,21 @@ export class MkList extends LitElement {
   }
 
   private items(): MkListItem[] {
-    return [...this.querySelectorAll<MkListItem>(':scope > mk-list-item')];
+    return [...this.querySelectorAll<MkListItem>(":scope > mk-list-item")];
   }
 
   private select(item: MkListItem): void {
     const items = this.items();
     for (const i of items) i.selected = i === item;
     this.roving();
-    emit(this, MkList, 'mk-change', { index: items.indexOf(item), value: item.value, item });
+    emit(this, MkList, "mk-change", { index: items.indexOf(item), value: item.value, item });
   }
 
   // The selected item (or the first one that is not disabled) is the one in the Tab order.
   private roving(focused?: MkListItem): void {
     const items = this.items();
-    const stop = focused ?? items.find((i) => i.selected && !i.disabled) ?? items.find((i) => !i.disabled);
+    const stop =
+      focused ?? items.find((i) => i.selected && !i.disabled) ?? items.find((i) => !i.disabled);
     for (const i of items) i.focusable = i === stop;
   }
 
@@ -62,7 +63,7 @@ export class MkList extends LitElement {
   private onKey(e: KeyboardEvent): void {
     const item = this.itemOf(e);
     if (!item) return;
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (!item.selected) this.select(item);
       return;
@@ -70,10 +71,10 @@ export class MkList extends LitElement {
     const items = this.items().filter((i) => !i.disabled);
     const i = items.indexOf(item);
     let next = -1;
-    if (e.key === 'ArrowDown') next = Math.min(i + 1, items.length - 1);
-    else if (e.key === 'ArrowUp') next = Math.max(i - 1, 0);
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = items.length - 1;
+    if (e.key === "ArrowDown") next = Math.min(i + 1, items.length - 1);
+    else if (e.key === "ArrowUp") next = Math.max(i - 1, 0);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
     if (next < 0) return;
     e.preventDefault();
     this.roving(items[next]);
@@ -151,7 +152,7 @@ export class MkListItem extends LitElement {
 
   protected updated(changed: Map<string, unknown>): void {
     // A selected or disabled item set from outside moves the Tab stop.
-    if (changed.has('selected') || changed.has('disabled')) {
+    if (changed.has("selected") || changed.has("disabled")) {
       const list = this.parentElement;
       if (list instanceof MkList) list._requestRoving();
     }
@@ -161,12 +162,12 @@ export class MkListItem extends LitElement {
     return html`<div
       part="item"
       role="option"
-      aria-selected=${this.selected ? 'true' : 'false'}
-      aria-disabled=${this.disabled ? 'true' : 'false'}
-      tabindex=${this.focusable && !this.disabled ? '0' : '-1'}
+      aria-selected=${this.selected ? "true" : "false"}
+      aria-disabled=${this.disabled ? "true" : "false"}
+      tabindex=${this.focusable && !this.disabled ? "0" : "-1"}
     ><slot></slot></div>`;
   }
 }
 
-customElements.define('mk-list', MkList);
-customElements.define('mk-list-item', MkListItem);
+customElements.define("mk-list", MkList);
+customElements.define("mk-list-item", MkListItem);
