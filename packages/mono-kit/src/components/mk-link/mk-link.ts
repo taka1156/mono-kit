@@ -81,7 +81,8 @@ export class MkLink extends LitElement {
     this.text = (e.target as HTMLSlotElement)
       .assignedNodes()
       .some(
-        (n) => n.nodeType !== Node.TEXT_NODE || n.textContent!.trim() !== "",
+        (n) =>
+          n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim() !== "",
       );
     this._iconOnly = this.icon && !this.text;
   }

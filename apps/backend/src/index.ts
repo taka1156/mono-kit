@@ -2,6 +2,7 @@
 // Static files, including the distribution under /cp/, are served by Assets with the headers in
 // dist-site/_headers; this app only answers /api/* (wrangler.jsonc: assets.run_worker_first).
 import { Hono } from "hono";
+import type { Context } from "hono";
 import { cors } from "hono/cors";
 import {
   BlockedTarget,
@@ -23,7 +24,8 @@ const app = new Hono<{ Bindings: Env }>();
 app.use(
   "/api/ogp",
   cors({
-    origin: (origin, c) => allowedOrigin(origin, c.env?.OGP_ALLOWED_ORIGINS),
+    origin: (origin, c: Context<{ Bindings: Env }>) =>
+      allowedOrigin(origin, c.env?.OGP_ALLOWED_ORIGINS),
     allowMethods: ["GET", "OPTIONS"],
   }),
 );

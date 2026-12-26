@@ -300,14 +300,14 @@ export function readApi(
     }
     const owns = classes.map(own);
     const merged = <K extends keyof Own>(k: K) => owns.map((o) => o[k]);
-    const declared: Record<string, string> = Object.assign(
-      {},
-      ...merged("declared"),
-    );
-    const defaults: Record<string, string> = Object.assign(
-      {},
-      ...merged("defaults"),
-    );
+    const declared: Record<string, string> = {};
+    for (const o of merged("declared")) {
+      Object.assign(declared, o);
+    }
+    const defaults: Record<string, string> = {};
+    for (const o of merged("defaults")) {
+      Object.assign(defaults, o);
+    }
     const hostAttrs: Record<string, Array<string>> = {};
     for (const h of merged("hostAttrs")) {
       for (const [k, v] of Object.entries(h)) {
@@ -385,10 +385,10 @@ export function readApi(
     }
 
     const evNames = eventsOf(className);
-    const details: Record<string, Array<string>> = Object.assign(
-      {},
-      ...merged("eventDetails"),
-    );
+    const details: Record<string, Array<string>> = {};
+    for (const o of merged("eventDetails")) {
+      Object.assign(details, o);
+    }
     for (const name of evNames) {
       if (!details[name]) {
         gaps.push({

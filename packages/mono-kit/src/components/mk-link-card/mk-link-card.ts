@@ -70,18 +70,21 @@ const readOgp = (endpoint: string): Promise<Ogp | null> => {
   if (!result) {
     result = fetch(endpoint, { headers: { Accept: "application/json" } })
       .then(async (res) => {
-        const body: Record<string, unknown> | null = res.ok
+        const body: unknown = res.ok
           ? await res.json().catch(() => null)
           : null;
-        const title = textOf(body?.title);
-        if (!body || !title) {
+        if (typeof body !== "object" || body === null || !("title" in body)) {
+          return null;
+        }
+        const title = textOf(body.title);
+        if (!title) {
           return null;
         }
         return {
           title,
-          description: textOf(body.description),
-          image: webUrl(body.image),
-          cardType: textOf(body.cardType),
+          description: "description" in body ? textOf(body.description) : "",
+          image: "image" in body ? webUrl(body.image) : "",
+          cardType: "cardType" in body ? textOf(body.cardType) : "",
         };
       })
       .catch(() => null)

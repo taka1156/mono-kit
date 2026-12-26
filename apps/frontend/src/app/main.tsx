@@ -16,7 +16,6 @@ import {
   saveState,
   setupShell,
 } from "./shell.tsx";
-import type { Theme } from "./shell.tsx";
 import { stories } from "./stories.tsx";
 import type { Props, Story } from "./stories.tsx";
 
@@ -97,10 +96,10 @@ const q = new URLSearchParams(location.search);
     delete st.view;
     const p: Props = {};
     s.c.forEach(([k, t, o]) => {
-      if (!q.has(k)) {
+      const v = q.get(k);
+      if (v === null) {
         return;
       }
-      const v = q.get(k)!;
       if (t !== "seg" || o.includes(v)) {
         p[k] = v;
       }
@@ -108,11 +107,13 @@ const q = new URLSearchParams(location.search);
     st.props = { ...st.props, [s.id]: p };
   }
 }
-if (["auto", "light", "dark"].includes(q.get("theme") ?? "")) {
-  st.mode = q.get("theme") === "auto" ? "" : (q.get("theme") as Theme);
+const theme = q.get("theme");
+if (theme === "auto" || theme === "light" || theme === "dark") {
+  st.mode = theme === "auto" ? "" : theme;
 }
-if (ACCENTS.some((a) => a[0] === q.get("accent"))) {
-  st.accent = q.get("accent")!;
+const accent = q.get("accent");
+if (accent !== null && ACCENTS.some((a) => a[0] === accent)) {
+  st.accent = accent;
 }
 if (q.get("isolate") === "1") {
   root.dataset.isolate = "";
@@ -206,8 +207,10 @@ async function fillAsync(canvas: HTMLElement) {
   canvas.setAttribute("aria-busy", "true");
   const { renderMarkdown, highlightInline } = await import("./markdown.ts");
   const html = await Promise.all([
-    ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown!])),
-    ...code.map((el) => highlightInline(codeSnippet, el.dataset.highlight!)),
+    ...prose.map((el) => renderMarkdown(samples[el.dataset.markdown ?? ""])),
+    ...code.map((el) =>
+      highlightInline(codeSnippet, el.dataset.highlight ?? ""),
+    ),
   ]);
   if (run !== pass) {
     return;
@@ -323,7 +326,7 @@ $("canvas").addEventListener("mk-close", (e) => {
     (e.target as Element).remove();
   }
 });
-$("copy").addEventListener("click", async () => {
+const copyCode = async () => {
   try {
     await navigator.clipboard.writeText($("code").textContent ?? "");
     $("copy").textContent = "コピーしました";
@@ -331,6 +334,9 @@ $("copy").addEventListener("click", async () => {
     $("copy").textContent = "コピーできませんでした";
   }
   setTimeout(() => ($("copy").textContent = "コピー"), 1500);
+};
+$("copy").addEventListener("click", () => {
+  void copyCode();
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (st.story === "toggle") {

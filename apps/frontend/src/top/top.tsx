@@ -143,10 +143,10 @@ render(<Frame />, document.body);
 const st = loadState();
 setupShell(st);
 document
-  .getElementById("to-catalog")!
-  .addEventListener("click", () => (location.href = "./catalog"));
+  .getElementById("to-catalog")
+  ?.addEventListener("click", () => (location.href = "./catalog"));
 // The token list is the catalog's tokens view: store it, then the link opens the catalog.
-document.getElementById("to-tokens")!.addEventListener("click", () => {
+document.getElementById("to-tokens")?.addEventListener("click", () => {
   st.view = "tokens";
   saveState(st);
 });

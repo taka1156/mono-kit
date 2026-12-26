@@ -55,8 +55,8 @@ const isBlockedV4 = (ip: string): boolean => {
   }
   return V4_BLOCKED.some(([base, bits]) => {
     const size = 2 ** (32 - bits);
-    const start = v4ToInt(base)!;
-    return n >= start && n < start + size;
+    const start = v4ToInt(base);
+    return start !== null && n >= start && n < start + size;
   });
 };
 
@@ -82,7 +82,7 @@ const v6Groups = (ip: string): Array<number> | null => {
   if (fill < 0) {
     return null;
   }
-  const groups = [...head, ...Array(fill).fill("0"), ...tail];
+  const groups = [...head, ...Array<string>(fill).fill("0"), ...tail];
   if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) {
     return null;
   }

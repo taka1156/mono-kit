@@ -15,10 +15,12 @@ test("mk-prose keeps a details title with inline code on one line, starting at t
     document.body.innerHTML = `<mk-prose><details><summary id="s"><code id="c">~/.ssh/config</code> によるマルチホスト管理</summary><p>Body</p></details></mk-prose>`;
   });
   const box = (id: string) =>
-    page.evaluate(
-      (i) => document.getElementById(i)!.getBoundingClientRect().toJSON(),
-      id,
-    );
+    page.evaluate((i) => {
+      const { left, right, top, bottom, height } = document
+        .getElementById(i)!
+        .getBoundingClientRect();
+      return { left, right, top, bottom, height };
+    }, id);
   const space = (name: string) =>
     page.evaluate(
       (n) =>
@@ -33,7 +35,8 @@ test("mk-prose keeps a details title with inline code on one line, starting at t
   const text = await page.evaluate(() => {
     const range = document.createRange();
     range.selectNodeContents(document.getElementById("s")!.lastChild!);
-    return range.getBoundingClientRect().toJSON();
+    const { left, right, top, bottom } = range.getBoundingClientRect();
+    return { left, right, top, bottom };
   });
   // The code starts at the title's left padding, and the title stays one row (about 44px).
   expect(code.left - summary.left).toBe(await space("--space-4"));

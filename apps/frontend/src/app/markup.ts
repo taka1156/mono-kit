@@ -22,10 +22,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const escText = (s: string) =>
   s.replaceAll(
     /[&<>]/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? c,
   );
 const escAttr = (s: string) =>
-  s.replaceAll(/[&"]/g, (c) => ({ "&": "&amp;", '"': "&quot;" })[c]!);
+  s.replaceAll(/[&"]/g, (c) => ({ "&": "&amp;", '"': "&quot;" })[c] ?? c);
 
 function node(n: Node): string {
   if (n.nodeType === Node.TEXT_NODE) {

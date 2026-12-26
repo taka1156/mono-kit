@@ -157,10 +157,12 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   }
   // サイドパネルはヘッダー（.bar）の下に出す（shell.css の .nav）。その高さを --bar-h に入れておく
   {
-    const bar = document.querySelector<HTMLElement>("body > .bar")!;
-    new ResizeObserver(() =>
-      root.style.setProperty("--bar-h", `${bar.offsetHeight}px`),
-    ).observe(bar);
+    const bar = document.querySelector<HTMLElement>("body > .bar");
+    if (bar) {
+      new ResizeObserver(() =>
+        root.style.setProperty("--bar-h", `${bar.offsetHeight}px`),
+      ).observe(bar);
+    }
   }
 
   function applyTheme() {

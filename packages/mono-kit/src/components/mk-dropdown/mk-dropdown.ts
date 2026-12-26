@@ -44,11 +44,12 @@ export class MkDropdown extends MkPopoverBase {
     ].filter((i) => !i.disabled);
   }
 
-  protected async openFromTrigger(which: "first" | "last"): Promise<void> {
+  protected openFromTrigger(which: "first" | "last"): void {
     this.show();
-    await this.updateComplete;
-    const items = this.items();
-    (which === "first" ? items[0] : items.at(-1))?.focus();
+    void this.updateComplete.then(() => {
+      const items = this.items();
+      (which === "first" ? items[0] : items.at(-1))?.focus();
+    });
   }
 
   protected onTriggerKey(e: KeyboardEvent): void {
@@ -56,7 +57,7 @@ export class MkDropdown extends MkPopoverBase {
       return;
     }
     e.preventDefault();
-    void this.openFromTrigger(e.key === "ArrowDown" ? "first" : "last");
+    this.openFromTrigger(e.key === "ArrowDown" ? "first" : "last");
   }
 
   private current(): MkMenuItem | null {

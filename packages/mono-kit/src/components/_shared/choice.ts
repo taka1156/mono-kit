@@ -9,12 +9,16 @@ import { base } from "./base";
 // `indeterminate` (a checkbox's mixed state) has no attribute and fires no event either, so it
 // is watched the same way.
 const watched = ["checked", "indeterminate"] as const;
-const native = Object.fromEntries(
-  watched.map((k) => [
-    k,
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k)!,
-  ]),
-) as Record<(typeof watched)[number], PropertyDescriptor>;
+const native: Record<(typeof watched)[number], PropertyDescriptor> = {
+  checked:
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked") ??
+    {},
+  indeterminate:
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "indeterminate",
+    ) ?? {},
+};
 const live = new Set<MkChoice>();
 
 function watchChecked(input: HTMLInputElement): void {
@@ -22,11 +26,11 @@ function watchChecked(input: HTMLInputElement): void {
     Object.defineProperty(input, k, {
       configurable: true,
       enumerable: native[k].enumerable,
-      get() {
-        return native[k].get!.call(this);
+      get(): boolean {
+        return Boolean(native[k].get?.call(this));
       },
       set(value: boolean) {
-        native[k].set!.call(this, value);
+        native[k].set?.call(this, value);
         for (const el of live) {
           el._sync();
         }
