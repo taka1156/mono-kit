@@ -4,6 +4,8 @@
 // the トークン / 部品 / その他 groups in the panel. The display mode, the accent and the current view
 // are kept in localStorage ('catalog'), so every page shows the same theme. On a page other than the
 // catalog, picking an item in the panel stores it and opens the catalog (onPick is not given).
+// At 761px and wider the panel stays open until the menu button or Esc closes it; whether it is open
+// is kept in the same 'catalog' state (nav), so it stays open across pages. It starts closed.
 import type { Child } from 'hono/jsx';
 import { render } from 'hono/jsx/dom';
 import { stories, type Props } from './stories.tsx';
@@ -24,7 +26,8 @@ export const ACCENTS: [id: string, name: string, dark: string, light: string][] 
   ['lavender', 'ラベンダー', '#b392f0', '#6f42c1'], ['orchid', 'オーキッド', '#e08cf5', '#9b2ba8'], ['pink', 'ピンク', '#ff79c6', '#b5307a'],
 ];
 // view: 'tokens' shows the token list (from the トークン group) in place of a component.
-export type State = { story: string; view?: 'tokens'; mode: Theme; accent: string; props: Record<string, Props> };
+// nav: whether the side panel was left open at 761px and wider.
+export type State = { story: string; view?: 'tokens'; nav?: boolean; mode: Theme; accent: string; props: Record<string, Props> };
 type MkEl = HTMLElement & { expanded?: boolean };
 
 export function loadState(): State {
@@ -111,20 +114,32 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   render(<>{stories.map((s) => <mk-list-item value={s.id}>{s.name}</mk-list-item>)}</>, $('list'));
 
   // メニュー：左上の Menu button で左のサイドパネル（トークン・部品・その他）を開け閉めする。モーダルではないので、
-  // 開いている間もヘッダーとページは操作できる。項目を List で選ぶか、パネルの中かメニューボタンで Esc を押すと閉じる
-  const setNav = (open: boolean) => {
+  // 開いている間もヘッダーとページは操作できる。パネルの中かメニューボタンで Esc を押すと閉じる。
+  // 761px 以上（ページをパネル分右へ押す幅）では、項目を選んでも閉じず、開け閉めを st.nav に残してページを移っても開いたままにする。
+  // それより狭い幅では、項目を List で選ぶと閉じ、ページを移ると閉じた状態に戻る
+  const wide = matchMedia('(min-width:761px)');
+  const setNav = (open: boolean, focus = open) => {
     $('nav').hidden = !open;
     root.toggleAttribute('data-nav-open', open);
     $<MkEl>('menu').expanded = open;
-    if (open) requestAnimationFrame(() => $('nav').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
+    if (focus) requestAnimationFrame(() => $('nav').querySelector<HTMLElement>('mk-list-item[selected]')?.focus());
   };
-  $('menu').addEventListener('click', () => setNav(Boolean($('nav').hidden)));
+  // メニューボタンと Esc で開け閉めしたときだけ残す（広い幅のときだけ）
+  const toggleNav = (open: boolean) => {
+    setNav(open);
+    if (!wide.matches) return;
+    st.nav = open;
+    saveState(st);
+  };
+  // 読み込んだとき、広い幅で開いたままにしていたら開いておく（フォーカスは動かさない）
+  if (wide.matches && st.nav) setNav(true, false);
+  $('menu').addEventListener('click', () => toggleNav(Boolean($('nav').hidden)));
   // Esc は、フォーカスがパネルの中かメニューボタンにあるときだけ閉じる（ほかの部品の Esc とぶつけない）
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || $('nav').hidden) return;
     const path = e.composedPath();
     if (!path.includes($('nav')) && !path.includes($('menu'))) return;
-    setNav(false);
+    toggleNav(false);
     $('menu').focus();
   });
   const pick = (item: { view: 'tokens' } | { story: string }) => {
@@ -139,7 +154,7 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
       return;
     }
     onPick(item);
-    setNav(false);
+    if (!wide.matches) setNav(false);
   };
   $('list').addEventListener('mk-change', (e) => pick({ story: (e as CustomEvent).detail.value }));
   $('tlist').addEventListener('mk-change', () => pick({ view: 'tokens' }));

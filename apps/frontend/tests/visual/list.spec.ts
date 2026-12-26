@@ -38,7 +38,7 @@ test('mk-list moves the focus with the arrow keys and selects with Enter, Space 
   expect(changes).toEqual(['item-3', 'item-1', 'item-2']);
 });
 
-test('the catalog opens its side panel from the menu button and closes it on a pick', async ({ page }) => {
+test('the catalog opens its side panel from the menu button and keeps it open on a pick at 761px and wider', async ({ page }) => {
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
   await page.goto('/catalog?component=button');
   await page.waitForFunction(() => customElements.get('mk-list') !== undefined);
@@ -52,14 +52,39 @@ test('the catalog opens its side panel from the menu button and closes it on a p
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#list mk-list-item[value="link"] [role=option]')).toBeFocused();
   await page.locator('#list mk-list-item[value="list"] [role=option]').click();
+  await expect(page.locator('#sname')).toHaveText('List');
+  await expect(page.locator('#nav')).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#list mk-list-item[value="list"] [role=option]')).toHaveAttribute('aria-selected', 'true');
+  // It stays open on another page and after a reload, until the menu button or Esc closes it.
+  await page.goto('/ogp');
+  await expect(page.locator('#nav')).toBeVisible();
+  await expect(page.locator('#menu button')).toHaveAttribute('aria-expanded', 'true');
+  await page.goto('/catalog');
+  await expect(page.locator('#nav')).toBeVisible();
+  await page.locator('#list mk-list-item[value="list"] [role=option]').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nav')).toBeHidden();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.reload();
+  await expect(page.locator('#nav')).toBeHidden();
+});
+
+test('below 761px the side panel closes on a pick and is closed on the next page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  await page.goto('/catalog?component=button');
+  await page.waitForFunction(() => customElements.get('mk-list') !== undefined);
+  const menu = page.locator('#menu button');
+  await menu.click();
+  await expect(page.locator('#nav')).toBeVisible();
+  await page.locator('#list mk-list-item[value="list"] [role=option]').click();
   await expect(page.locator('#nav')).toBeHidden();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#sname')).toHaveText('List');
   await menu.click();
-  await expect(page.locator('#list mk-list-item[value="list"] [role=option]')).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Escape');
+  await page.goto('/ogp');
   await expect(page.locator('#nav')).toBeHidden();
-  await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('the side panel sits on the left below the header, the page stays usable and the menu button closes it', async ({ page }) => {
