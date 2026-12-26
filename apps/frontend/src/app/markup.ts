@@ -1,6 +1,7 @@
 // Turns the DOM that hono/jsx/dom built for a story back into the markup shown under the preview.
 // The story is rendered into a detached element, so the components are never connected and
 // nothing they reflect onto their own attributes leaks into the markup.
+import { isElement } from "./dom.ts";
 
 const VOID = new Set([
   "area",
@@ -31,7 +32,7 @@ function node(n: Node): string {
   if (n.nodeType === Node.TEXT_NODE) {
     return escText(n.textContent ?? "");
   }
-  if (!(n instanceof Element)) {
+  if (!isElement(n)) {
     return "";
   }
   const tag = n.localName;

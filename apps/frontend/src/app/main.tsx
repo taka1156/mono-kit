@@ -6,6 +6,7 @@ import { render } from "hono/jsx/dom";
 import "mono-kit";
 import "./catalog.css";
 import { TokenList } from "../tokens/token-list.tsx";
+import { byId, detailString, isElement, isTag } from "./dom.ts";
 import { codeSnippet, samples } from "./markdown-samples.ts";
 import { children as markup } from "./markup.ts";
 import {
@@ -76,8 +77,7 @@ const Frame = () => (
 render(<Frame />, document.body);
 
 const root = document.documentElement;
-const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
+const $ = byId;
 type MkEl = HTMLElement & {
   selected?: boolean;
   indeterminate?: boolean;
@@ -168,9 +168,11 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
               id={`c-${k}`}
               type={t}
               value={p[k]}
-              onInput={(e: Event) =>
-                setProp(k, (e.target as HTMLInputElement).value)
-              }
+              onInput={(e: Event) => {
+                if (isTag(e.target, "input")) {
+                  setProp(k, e.target.value);
+                }
+              }}
             />
           </div>
         ),
@@ -293,10 +295,13 @@ $("mode").addEventListener("mk-select", () => {
   }
 });
 $("canvas").addEventListener("click", (e) => {
-  if (e.composedPath().some((n) => n instanceof HTMLAnchorElement)) {
+  if (e.composedPath().some((n) => isTag(n, "a"))) {
     e.preventDefault();
   }
-  const t = e.target as Element;
+  const t = e.target;
+  if (!isElement(t)) {
+    return;
+  }
   if (t.closest("#demo-open")) {
     $<MkEl>("demo-dialog").show();
   }
@@ -313,17 +318,20 @@ $("canvas").addEventListener("click", (e) => {
 // Toast の閉じるボタンは mk-close を出すだけなので、カタログが取り除く
 // Theme toggle は自分の theme を切り替えて mk-change を出すので、カタログはページの表示モードを合わせる
 $("canvas").addEventListener("mk-change", (e) => {
-  if ((e.target as Element).id !== "demo-toggle") {
+  if (!isElement(e.target) || e.target.id !== "demo-toggle") {
     return;
   }
-  st.mode = (e as CustomEvent).detail.theme;
+  const theme = detailString(e, "theme");
+  if (theme === "light" || theme === "dark") {
+    st.mode = theme;
+  }
   save();
   applyTheme();
   renderStage();
 });
 $("canvas").addEventListener("mk-close", (e) => {
-  if ((e.target as Element).localName === "mk-toast") {
-    (e.target as Element).remove();
+  if (isElement(e.target) && e.target.localName === "mk-toast") {
+    e.target.remove();
   }
 });
 const copyCode = async () => {

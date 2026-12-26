@@ -157,9 +157,9 @@ if (splash) {
   } catch {
     // Storage is unavailable: the splash shows again next time.
   }
-  const el = document.getElementById("splash") as HTMLElement & {
-    close(): void;
-  };
-  setTimeout(() => el.close(), SPLASH_MS);
-  el.addEventListener("mk-close", () => el.remove());
+  const el = document.querySelector<HTMLElement & { close(): void }>("#splash");
+  if (el) {
+    setTimeout(() => el.close(), SPLASH_MS);
+    el.addEventListener("mk-close", () => el.remove());
+  }
 }

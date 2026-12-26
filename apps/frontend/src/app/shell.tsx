@@ -8,6 +8,7 @@
 // is kept in the same 'catalog' state (nav), so it stays open across pages. It starts closed.
 import type { Child } from "hono/jsx";
 import { render } from "hono/jsx/dom";
+import { byId, detailString } from "./dom.ts";
 import { stories } from "./stories.tsx";
 import type { Props } from "./stories.tsx";
 import "./shell.css";
@@ -149,8 +150,7 @@ type Options = {
 /** Wires the header and the side panel rendered by Bar and Nav. Returns the functions the page needs. */
 export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   const root = document.documentElement;
-  const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-    document.getElementById(id) as T;
+  const $ = byId;
   // A preset kept from an older version of the catalog may be gone: fall back to the default.
   if (!ACCENTS.some((a) => a[0] === st.accent)) {
     st.accent = "cyan";
@@ -274,12 +274,19 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
       setNav(false);
     }
   };
-  $("list").addEventListener("mk-change", (e) =>
-    pick({ story: (e as CustomEvent).detail.value }),
-  );
+  $("list").addEventListener("mk-change", (e) => {
+    const story = detailString(e, "value");
+    if (typeof story === "string") {
+      pick({ story });
+    }
+  });
   $("tlist").addEventListener("mk-change", () => pick({ view: "tokens" }));
   $("mode").addEventListener("mk-select", (e) => {
-    st.mode = (e as CustomEvent).detail.value as Theme;
+    const mode = detailString(e, "value");
+    if (mode !== "" && mode !== "light" && mode !== "dark") {
+      return;
+    }
+    st.mode = mode;
     saveState(st);
     applyTheme();
   });

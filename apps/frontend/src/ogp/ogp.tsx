@@ -5,6 +5,7 @@
 import { render } from "hono/jsx/dom";
 import "mono-kit";
 import "mono-kit/tokens.css";
+import { byId, detailElement } from "../app/dom.ts";
 import { Bar, Nav, loadState, setupShell } from "../app/shell.tsx";
 import "./ogp.css";
 
@@ -34,19 +35,51 @@ type Ogp = {
   cardType: string;
 };
 type Result = { ok: true; ogp: Ogp } | { ok: false; message: string };
+
+// A string field of the JSON answer (undefined when it is missing or not a string).
+function textField(body: unknown, key: string): string | undefined {
+  if (typeof body !== "object" || body === null) {
+    return undefined;
+  }
+  const value: unknown = Object.getOwnPropertyDescriptor(body, key)?.value;
+  return typeof value === "string" ? value : undefined;
+}
+
+// The answer of /api/ogp as an Ogp; undefined when a field is missing or not a string.
+function toOgp(body: unknown): Ogp | undefined {
+  const title = textField(body, "title");
+  const description = textField(body, "description");
+  const image = textField(body, "image");
+  const url = textField(body, "url");
+  const cardType = textField(body, "cardType");
+  if (
+    title === undefined ||
+    description === undefined ||
+    image === undefined ||
+    url === undefined ||
+    cardType === undefined
+  ) {
+    return undefined;
+  }
+  return { title, description, image, url, cardType };
+}
 type Item = { href: string; result?: Result };
 
 async function fetchOgp(href: string): Promise<Result> {
   try {
     const res = await fetch(`${API}?url=${encodeURIComponent(href)}`);
-    const body = await res.json().catch(() => ({}));
+    const body: unknown = await res.json().catch(() => ({}));
     if (!res.ok) {
       return {
         ok: false,
-        message: body.message ?? body.error ?? String(res.status),
+        message:
+          textField(body, "message") ??
+          textField(body, "error") ??
+          String(res.status),
       };
     }
-    return { ok: true, ogp: body as Ogp };
+    const ogp = toOgp(body);
+    return ogp ? { ok: true, ogp } : { ok: false, message: "invalid response" };
   } catch {
     return { ok: false, message: "network error" };
   }
@@ -122,8 +155,7 @@ const Frame = () => (
 render(<Frame />, document.body);
 setupShell(loadState());
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
+const $ = byId;
 const cards = $("cards");
 const items: Array<Item> = [];
 const draw = () =>
@@ -158,8 +190,10 @@ $("form").addEventListener("submit", (e) => {
 });
 $("add").addEventListener("click", submit);
 $("width").addEventListener("mk-change", (e) => {
-  const tab = (e as CustomEvent<{ tab: HTMLElement }>).detail.tab;
-  cards.style.setProperty("--w", `${tab.dataset.w}px`);
+  const tab = detailElement(e, "tab");
+  if (tab) {
+    cards.style.setProperty("--w", `${tab.dataset.w}px`);
+  }
 });
 
 for (const href of SAMPLES) {

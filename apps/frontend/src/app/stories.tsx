@@ -3,7 +3,18 @@
 // from the URL (tests/visual/cases.ts), so control names and values are part of that contract.
 import type { Child } from "hono/jsx";
 import { samples } from "./markdown-samples.ts";
-import markdownSource from "./markdown.ts?raw";
+
+// The source of markdown.ts, shown under the Markdown story. import.meta.glob with ?raw gives the
+// same string as `import x from "./markdown.ts?raw"`, which the import plugin reads as a missing
+// default export of markdown.ts.
+const markdownSource =
+  Object.values(
+    import.meta.glob<string>("./markdown.ts", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  )[0] ?? "";
 
 export type Control =
   | [key: string, kind: "seg", options: Array<string>]
@@ -231,7 +242,7 @@ export const stories: Array<Story> = [
       ["text", "text", "D1 と KV の使い分け"],
     ],
     r: (p) => {
-      const H = p.level as "h1" | "h2" | "h3";
+      const H = p.level === "h2" || p.level === "h3" ? p.level : "h1";
       return (
         <mk-heading variant={p.style}>
           <H>{p.text}</H>
