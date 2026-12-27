@@ -190,6 +190,9 @@ test("GET /api/ogp returns the values in mk-link-card shape, cacheable", async (
   expect(res.headers.get("cache-control")).toMatch(/max-age=3600/);
   expect(seen.length).toBe(1);
   expect(seen[0].init.redirect).toBe("manual");
+  expect(seen[0].init.headers["User-Agent"]).toBe(
+    "mono-kit-ogp/1.0 (+https://api.example.org)",
+  );
 });
 
 test("GET /api/ogp without url is 400", async () => {

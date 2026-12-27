@@ -62,6 +62,7 @@ app.get("/api/ogp", async (c) => {
     }
     console.error(
       "Error fetching OGP data:",
+      target.hostname,
       error instanceof Error ? error.message : error,
     );
     return c.json(
