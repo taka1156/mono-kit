@@ -142,7 +142,7 @@ const Frame = () => (
       <div class="tabs">
         <mk-tabs id="width" label="カードを並べる幅">
           {WIDTHS.map(([label, px], i) => (
-            <mk-tab selected={i === 0} data-w={String(px)}>
+            <mk-tab key={label} selected={i === 0} data-w={String(px)}>
               {label}（{px}px）
             </mk-tab>
           ))}
@@ -161,8 +161,8 @@ const items: Array<Item> = [];
 const draw = () =>
   render(
     <>
-      {items.map((item) => (
-        <Card item={item} />
+      {items.map((item, i) => (
+        <Card key={i} item={item} />
       ))}
     </>,
     cards,

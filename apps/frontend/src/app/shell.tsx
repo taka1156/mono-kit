@@ -32,7 +32,11 @@ const MODES: Array<[id: Theme, name: string, icon: Child]> = [
       <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
     </>,
   ],
-  ["dark", "ダーク", <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />],
+  [
+    "dark",
+    "ダーク",
+    <path key="dark" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
+  ],
 ];
 const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
   <svg
@@ -42,8 +46,8 @@ const Icon = ({ d, slot }: { d: Child; slot?: string }) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
+    strokeWidth="2"
+    strokeLinecap="round"
     aria-hidden="true"
   >
     {d}
@@ -107,7 +111,7 @@ export const Bar = () => (
           id="mode-now"
         ></mk-button>
         {MODES.map(([id, name, icon]) => (
-          <mk-menu-item value={id}>
+          <mk-menu-item key={id} value={id}>
             <Icon d={icon} />
             {name}
           </mk-menu-item>
@@ -193,6 +197,7 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     <>
       {ACCENTS.map(([id, name, dark, light]) => (
         <button
+          key={id}
           class="sw"
           type="button"
           data-a={id}
@@ -208,7 +213,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   render(
     <>
       {stories.map((s) => (
-        <mk-list-item value={s.id}>{s.name}</mk-list-item>
+        <mk-list-item key={s.id} value={s.id}>
+          {s.name}
+        </mk-list-item>
       ))}
     </>,
     $("list"),

@@ -117,7 +117,7 @@ const LinkIcon = () => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
+    strokeWidth="2"
     aria-hidden="true"
   >
     <circle cx="12" cy="12" r="8" />
@@ -147,8 +147,8 @@ const Empty = (p: Props) => (
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
-        stroke-linejoin="round"
+        strokeWidth="2"
+        strokeLinejoin="round"
       >
         <path d="M3 13l3-8h12l3 8v6H3z" />
         <path d="M3 13h5l1 3h6l1-3h5" />
@@ -193,8 +193,8 @@ export const stories: Array<Story> = [
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
+            strokeWidth="2"
+            strokeLinecap="round"
           >
             <path d="M12 5v14M5 12h14" />
           </svg>
@@ -214,10 +214,10 @@ export const stories: Array<Story> = [
     r: (p) =>
       p.icon === "only" ? (
         spaced([
-          <mk-link href="#" label={p.text}>
+          <mk-link key="text" href="#" label={p.text}>
             <LinkIcon />
           </mk-link>,
-          <mk-link href="#" label="サンプルのサービス">
+          <mk-link key="service" href="#" label="サンプルのサービス">
             <LinkIcon />
           </mk-link>,
         ])
@@ -288,14 +288,14 @@ export const stories: Array<Story> = [
           const icon = p.icon === "on" && <LinkIcon />;
           const name = p.icon === "on" ? t : `#${t}`;
           return p.link === "on" ? (
-            <mk-tag>
+            <mk-tag key={t}>
               {icon}
               <a href="#" aria-current={when(cur, "page")}>
                 {name}
               </a>
             </mk-tag>
           ) : (
-            <mk-tag selected={cur}>
+            <mk-tag key={t} selected={cur}>
               {icon}
               {name}
             </mk-tag>
@@ -353,6 +353,7 @@ export const stories: Array<Story> = [
           .slice(0, +p.count)
           .map((t, i, a) => (
             <mk-tab
+              key={t}
               selected={i === 0}
               disabled={p.disabled === "on" && i === a.length - 1}
             >
@@ -458,12 +459,16 @@ export const stories: Array<Story> = [
     r: (p) => (
       <mk-feed>
         {FEED.slice(0, +p.count).map((f) => (
-          <mk-feed-item href="#">
+          <mk-feed-item key={f[0]} href="#">
             {f[0]}
             <span slot="source">{f[1]}</span>
             <span slot="date">{f[2]}</span>
             {p.tags === "on" &&
-              f[3].map((t) => <mk-tag slot="tags">#{t}</mk-tag>)}
+              f[3].map((t) => (
+                <mk-tag key={t} slot="tags">
+                  #{t}
+                </mk-tag>
+              ))}
           </mk-feed-item>
         ))}
         <mk-empty slot="empty">
@@ -488,7 +493,7 @@ export const stories: Array<Story> = [
         variant={when(p.variant === "plain", "plain")}
       >
         {["一覧", "クイズ", "ロードマップ", "設定"].map((t) => (
-          <a href="#" aria-current={when(t === p.current, "page")}>
+          <a key={t} href="#" aria-current={when(t === p.current, "page")}>
             {t}
           </a>
         ))}
@@ -525,7 +530,7 @@ export const stories: Array<Story> = [
         </a>
         <mk-nav variant="plain">
           {["ホーム", "記事", "概要"].map((t) => (
-            <a href="#" aria-current={when(t === p.current, "page")}>
+            <a key={t} href="#" aria-current={when(t === p.current, "page")}>
               {t}
             </a>
           ))}
@@ -564,6 +569,7 @@ export const stories: Array<Story> = [
           p.levels === "2-3" || l === 2
             ? [
                 <a
+                  key={t}
                   href={`#toc-${t}`}
                   data-level={when(l === 3, "3")}
                   aria-current={when(t === p.current, "location")}
@@ -588,6 +594,7 @@ export const stories: Array<Story> = [
       <mk-list label="表示する項目">
         {["概要", "メンバー", "履歴", "アーカイブ"].map((t, i) => (
           <mk-list-item
+            key={t}
             value={`item-${i + 1}`}
             selected={t === p.selected}
             disabled={p.disabled === "on" && i === 3}
@@ -647,17 +654,17 @@ export const stories: Array<Story> = [
           <>
             <span class="k">import</span>
             {" { Hono } "}
-            <span class="k">from</span> <span class="s">'hono'</span>
+            <span class="k">from</span> <span class="s">{"'hono'"}</span>
             {"\n"}
             <span class="k">const</span>
             {" app = "}
             <span class="k">new</span>
             {" Hono()\napp.get("}
-            <span class="s">'/'</span>
+            <span class="s">{"'/'"}</span>
             {", (c) => c.text("}
-            <span class="s">'ok'</span>
+            <span class="s">{"'ok'"}</span>
             {")) "}
-            <span class="m">// ヘルスチェック</span>
+            <span class="m">{"// ヘルスチェック"}</span>
             {"\n"}
             <span class="k">export default</span>
             {" app"}
@@ -709,7 +716,7 @@ export const stories: Array<Story> = [
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr>
+                <tr key={r[0]}>
                   <td>{r[0]}</td>
                   <td>{r[1]}</td>
                   {num && <td data-num>{r[3].toLocaleString("en-US")}</td>}
@@ -721,10 +728,10 @@ export const stories: Array<Story> = [
                   {act && (
                     <td data-actions>
                       {spaced([
-                        <mk-button size="sm" variant="secondary">
+                        <mk-button key="edit" size="sm" variant="secondary">
                           編集
                         </mk-button>,
-                        <mk-button size="sm" variant="ghost">
+                        <mk-button key="delete" size="sm" variant="ghost">
                           削除
                         </mk-button>,
                       ])}
@@ -936,6 +943,7 @@ export const stories: Array<Story> = [
           ["データを消すには", "設定画面の「データを消す」から消せます。"],
         ].map((q, i) => (
           <details
+            key={q[0]}
             name={when(p.exclusive === "on", "demo-acc")}
             open={p.open === "all" || (p.open === "first" && i === 0)}
           >
@@ -968,7 +976,7 @@ export const stories: Array<Story> = [
             </thead>
             <tbody>
               <tr>
-                <td colspan={3}>
+                <td colSpan={3}>
                   <Empty {...p} />
                 </td>
               </tr>
@@ -1005,11 +1013,15 @@ export const stories: Array<Story> = [
             ["3 つ目のカード", ["note"], "短い説明。"],
           ] as Array<[string, Array<string>, string]>
         ).map((c) => (
-          <mk-card>
+          <mk-card key={c[0]}>
             {p.image === "on" && <span slot="image">IMG</span>}
             <h3 slot="title">{c[0]}</h3>
             {p.meta === "on" &&
-              c[1].map((t) => <mk-tag slot="meta">#{t}</mk-tag>)}
+              c[1].map((t) => (
+                <mk-tag key={t} slot="meta">
+                  #{t}
+                </mk-tag>
+              ))}
             {c[2]}
             {p.actions === "on" && (
               <mk-button slot="actions" size="sm" variant="secondary">
@@ -1123,7 +1135,7 @@ export const stories: Array<Story> = [
             aria-invalid={when(p.state === "error", "true")}
           >
             {["新しい順", "古い順", "名前順"].map((o) => (
-              <option>{o}</option>
+              <option key={o}>{o}</option>
             ))}
           </select>
         </mk-select>
@@ -1170,7 +1182,7 @@ export const stories: Array<Story> = [
       <mk-radio-group direction={p.direction}>
         <span slot="legend">{p.legend}</span>
         {["10 件", "20 件", "50 件"].map((o, i) => (
-          <mk-radio>
+          <mk-radio key={o}>
             <input
               type="radio"
               name="demo-radio"
