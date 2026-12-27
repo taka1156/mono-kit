@@ -189,7 +189,10 @@ export async function fetchPage(
     const res = await fetch(url, {
       redirect: "manual",
       signal,
-      headers: { Accept: "text/html,application/xhtml+xml" },
+      headers: {
+        Accept: "text/html,application/xhtml+xml",
+        "User-Agent": `mono-kit-ogp/1.0 (+https://${selfHost})`,
+      },
     });
     if (res.status >= 300 && res.status < 400) {
       await res.body?.cancel();
