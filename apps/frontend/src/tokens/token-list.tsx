@@ -67,7 +67,9 @@ const Sample = ({ kind, name }: { kind: Kind; name: string }) => {
 // A value written as in the file, with a line-break opportunity after each comma and '('.
 const Value = ({ v }: { v: string }) => (
   <code>
-    {v.split(/(?<=[,(])/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))}
+    {v
+      .split(/(?<=[,(])/)
+      .flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]))}
   </code>
 );
 
@@ -83,15 +85,15 @@ const Table = ({
       <thead>
         <tr>
           {head.map((h) => (
-            <th>{h}</th>
+            <th key={h}>{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr>
-            {r.map((c) => (
-              <td>{c}</td>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            {r.map((c, j) => (
+              <td key={j}>{c}</td>
             ))}
           </tr>
         ))}
@@ -105,16 +107,16 @@ export const TokenList = () => (
     {GROUPS.map(([kind, label]) => {
       const list = tokens.filter((t) => kindOf(t.name) === kind);
       return list.length ? (
-        <section>
+        <section key={kind}>
           <mk-heading variant="under">
             <h2>{label}</h2>
           </mk-heading>
           <Table
             head={["トークン", "値", "見本"]}
             rows={list.map((t) => [
-              <code>{t.name}</code>,
-              <Value v={t.value} />,
-              <Sample kind={kind} name={t.name} />,
+              <code key="name">{t.name}</code>,
+              <Value key="value" v={t.value} />,
+              <Sample key="sample" kind={kind} name={t.name} />,
             ])}
           />
         </section>
@@ -128,11 +130,15 @@ export const TokenList = () => (
         <Table
           head={["data-accent", ...presets[0].props.map((p) => p.name), "見本"]}
           rows={presets.map((p) => [
-            <code>{p.id}</code>,
-            ...p.props.map((t) => <Value v={t.value} />),
-            <span class="tl-presets">
+            <code key="id">{p.id}</code>,
+            ...p.props.map((t) => <Value key={t.name} v={t.value} />),
+            <span key="sample" class="tl-presets">
               {p.props.map((t) => (
-                <i class="tl-swatch" style={`background:${t.value}`}></i>
+                <i
+                  key={t.name}
+                  class="tl-swatch"
+                  style={`background:${t.value}`}
+                ></i>
               ))}
             </span>,
           ])}

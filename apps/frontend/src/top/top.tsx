@@ -69,9 +69,9 @@ const Arrow = () => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
     aria-hidden="true"
   >
     <path d="M7 17 17 7M9 7h8v8" />
@@ -110,7 +110,7 @@ const Frame = () => (
         </mk-heading>
         <div class="grid">
           {PRINCIPLES.map(([title, text]) => (
-            <mk-card>
+            <mk-card key={title}>
               <h3 slot="title">{title}</h3>
               {text}
             </mk-card>
@@ -123,7 +123,7 @@ const Frame = () => (
         </mk-heading>
         <div class="grid fit">
           {ENTRIES.map(([title, text, href, id]) => (
-            <a class="entry" id={id} href={href}>
+            <a key={id} class="entry" id={id} href={href}>
               <mk-card>
                 <h3 slot="title">
                   <span>{title}</span>

@@ -48,14 +48,12 @@ export default defineConfig({
         rules: { "no-console": "off" },
       },
       {
-        // The preset's React rules don't fit hono/jsx (class, for, and so on).
+        // React rules on hono/jsx, which uses the HTML attribute names.
         files: ["**/*.tsx"],
         rules: {
+          // React's controlled inputs; hono/jsx has none.
           "react/checked-requires-onchange-or-readonly": "off",
-          "react/jsx-key": "off",
-          "react/jsx-no-comment-textnodes": "off",
-          "react/no-unescaped-entities": "off",
-          "react/no-unknown-property": "off",
+          "react/no-unknown-property": ["error", { ignore: ["class", "for"] }],
         },
       },
       {

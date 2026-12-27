@@ -131,7 +131,7 @@ const props = (): Props => ({ ...defaults(story()), ...st.props[story().id] });
 const Tokens = () => (
   <>
     {TOKENS.map((k) => (
-      <div class="tk" style={`--c:var(${k})`}>
+      <div key={k} class="tk" style={`--c:var(${k})`}>
         <i></i>
         <span>{k}</span>
       </div>
@@ -144,11 +144,12 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
     <>
       {s.c.map(([k, t, o]) =>
         t === "seg" ? (
-          <div class="ctl">
+          <div key={k} class="ctl">
             <label>{k}</label>
             <div class="seg">
               {o.map((v) => (
                 <button
+                  key={v}
                   type="button"
                   aria-pressed={String(p[k] === v)}
                   onClick={() => {
@@ -162,7 +163,7 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
             </div>
           </div>
         ) : (
-          <div class="ctl">
+          <div key={k} class="ctl">
             <label for={`c-${k}`}>{k}</label>
             <input
               id={`c-${k}`}
@@ -185,7 +186,7 @@ const Controls = ({ s, p }: { s: Story; p: Props }) =>
 const Extra = ({ s, p }: { s: Story; p: Props }) => (
   <>
     {(s.extra?.(p) ?? []).map(({ title, text }) => (
-      <div class="code">
+      <div key={title} class="code">
         <div class="code-head">
           <h2 class="sub">{title}</h2>
         </div>
