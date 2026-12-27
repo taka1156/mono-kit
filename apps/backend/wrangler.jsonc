@@ -19,6 +19,9 @@
   // says (/api/ogp: 1 hour on success, errors are no-store; Vary: Origin keeps CORS per origin).
   // The cache is per deployed version, so a deploy starts empty.
   "cache": { "enabled": true },
+  // Workers Logs: an invocation log per request, with uncaught exceptions and console output
+  // (console.error of caught errors). Shown in the dashboard under the Worker's Observability tab.
+  "observability": { "enabled": true },
   "workers_dev": false,
   "preview_urls": false,
   // Settings for Worker Previews; Workers Builds uses them to build pull requests

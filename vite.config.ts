@@ -43,9 +43,10 @@ export default defineConfig({
     },
     overrides: [
       {
-        // Workers write logs only through console, so the Worker's error log stays.
+        // Workers Logs records only what goes through console, so the Worker may call console.error
+        // (caught errors); console.log and the rest stay banned.
         files: ["apps/backend/src/index.ts"],
-        rules: { "no-console": "off" },
+        rules: { "no-console": ["error", { allow: ["error"] }] },
       },
       {
         // React rules on hono/jsx, which uses the HTML attribute names.
