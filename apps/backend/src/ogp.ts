@@ -2,7 +2,8 @@
 // values as JSON, in the shape mk-link-card takes (title, description, image, url, cardType).
 // It fetches on behalf of anyone who calls it, so the target is checked before every request:
 // only http(s), no loopback / private / link-local / reserved addresses, not this Worker's own
-// host, and every redirect is checked the same way (redirects are followed by hand).
+// host, and every redirect is checked the same way (redirects are followed by hand). A page on
+// this Worker's own host is read from its static assets instead (ownPage, readOwnPage).
 import { load } from "cheerio/slim";
 
 export type Ogp = {
@@ -203,17 +204,81 @@ export async function fetchPage(
       url = next;
       continue;
     }
-    if (!res.ok) {
-      await res.body?.cancel();
-      throw new Error(`status ${res.status}`);
-    }
-    const type = res.headers.get("Content-Type") ?? "";
-    if (type && !/html/i.test(type)) {
-      await res.body?.cancel();
-      throw new Error("not an HTML page");
-    }
-    return { html: await readCapped(res), url };
+    return { html: await readHtml(res), url };
   }
+}
+
+/**
+ * This Worker's own page (same host as selfHost, outside /api/), or null. Such a URL is not
+ * fetched over the network but read from the static assets with readOwnPage, so the Worker never
+ * calls itself.
+ */
+export function ownPage(raw: string, selfHost: string): URL | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return null;
+  }
+  if (url.username || url.password) {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (host !== selfHost.toLowerCase().replace(/\.$/, "")) {
+    return null;
+  }
+  if (url.pathname.startsWith("/api/")) {
+    return null;
+  }
+  return url;
+}
+
+/**
+ * Reads one of this Worker's own pages from its static assets (the ASSETS binding, which does not
+ * run the Worker). Redirects from the assets (such as /catalog.html to /catalog) are followed only
+ * to another own page.
+ */
+export async function readOwnPage(
+  assets: { fetch(request: Request): Promise<Response> },
+  start: URL,
+): Promise<{ html: string; url: URL }> {
+  let url = start;
+  for (let hop = 0; ; hop++) {
+    const res = await assets.fetch(
+      new Request(url, { headers: { Accept: "text/html" } }),
+    );
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel();
+      const location = res.headers.get("Location");
+      if (!location || hop >= MAX_REDIRECTS) {
+        throw new Error("too many or broken redirects");
+      }
+      const next = ownPage(new URL(location, url).href, start.hostname);
+      if (!next) {
+        throw new BlockedTarget("redirect to a URL that is not allowed");
+      }
+      url = next;
+      continue;
+    }
+    return { html: await readHtml(res), url };
+  }
+}
+
+/** The HTML of a successful response (an error for other statuses and types). */
+async function readHtml(res: Response): Promise<string> {
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`status ${res.status}`);
+  }
+  const type = res.headers.get("Content-Type") ?? "";
+  if (type && !/html/i.test(type)) {
+    await res.body?.cancel();
+    throw new Error("not an HTML page");
+  }
+  return readCapped(res);
 }
 
 /** Reads at most MAX_BYTES of the body (the head with the meta tags comes first). */
