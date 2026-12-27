@@ -2,7 +2,7 @@
 // stub per test, so nothing goes out to the network.
 import { afterEach, expect, test } from "vite-plus/test";
 import app from "../src/index.ts";
-import { allowedOrigin, checkTarget, parseOgp } from "../src/ogp.ts";
+import { allowedOrigin, checkTarget, ownPage, parseOgp } from "../src/ogp.ts";
 
 const SELF = "https://api.example.org";
 const env = { ASSETS: { fetch: async () => new Response("asset") } };
@@ -290,6 +290,98 @@ test("GET /api/ogp: CORS only for origins in OGP_ALLOWED_ORIGINS", async () => {
     Origin: "https://blog.example.com",
   });
   expect(unset.headers.get("access-control-allow-origin")).toBeNull();
+});
+
+/** Bindings whose ASSETS answers from a table of path -> Response factory; records the URLs asked. */
+function assets(pages) {
+  const asked = [];
+  return {
+    asked,
+    env: {
+      ASSETS: {
+        fetch: async (request) => {
+          asked.push(request.url);
+          const page = pages[new URL(request.url).pathname];
+          return page ? page() : new Response("not found", { status: 404 });
+        },
+      },
+    },
+  };
+}
+
+const OWN_PAGE = `<!doctype html><html><head>
+<meta property="og:title" content="Own title">
+<meta property="og:description" content="Own description">
+<meta property="og:image" content="/ogp.png">
+</head><body></body></html>`;
+
+test("ownPage takes http(s) URLs on the Worker's own host, outside /api/", () => {
+  for (const u of [
+    "https://api.example.org/",
+    "https://API.example.org./catalog",
+    "http://api.example.org/ogp?x=1",
+  ]) {
+    expect(ownPage(u, "api.example.org"), u).toBeTruthy();
+  }
+  for (const u of [
+    "https://example.com/",
+    "https://sub.api.example.org/",
+    "https://api.example.org/api/ogp?url=x",
+    "https://user:pass@api.example.org/",
+    "ftp://api.example.org/",
+    "not a url",
+  ]) {
+    expect(ownPage(u, "api.example.org"), u).toBeNull();
+  }
+});
+
+test("GET /api/ogp reads the Worker's own pages from the assets, not over the network", async () => {
+  const seen = stub({});
+  const own = assets({ "/": html(OWN_PAGE) });
+  const res = await api(`${SELF}/`, {}, own.env);
+  expect(res.status).toBe(200);
+  expect(await res.json()).toStrictEqual({
+    title: "Own title",
+    description: "Own description",
+    image: `${SELF}/ogp.png`,
+    url: `${SELF}/`,
+    cardType: "summary",
+    error: "",
+  });
+  expect(res.headers.get("cache-control")).toMatch(/max-age=3600/);
+  expect(own.asked).toStrictEqual([`${SELF}/`]);
+  expect(seen.length).toBe(0);
+});
+
+test("GET /api/ogp follows the assets' redirects only within the own host", async () => {
+  stub({});
+  const ok = assets({
+    "/catalog.html": redirect("/catalog"),
+    "/catalog": html(OWN_PAGE),
+  });
+  const res = await api(`${SELF}/catalog.html`, {}, ok.env);
+  expect(res.status).toBe(200);
+  expect((await res.json()).url).toBe(`${SELF}/catalog`);
+  expect(ok.asked).toStrictEqual([`${SELF}/catalog.html`, `${SELF}/catalog`]);
+
+  const away = assets({ "/go": redirect("https://example.com/") });
+  expect((await api(`${SELF}/go`, {}, away.env)).status).toBe(400);
+  expect(away.asked).toStrictEqual([`${SELF}/go`]);
+});
+
+test("GET /api/ogp: a missing own page is 502, and a redirect from elsewhere to the own host stays refused", async () => {
+  stub({});
+  const own = assets({});
+  const missing = await api(`${SELF}/nothing`, {}, own.env);
+  expect(missing.status).toBe(502);
+  expect(missing.headers.get("cache-control")).toBe("no-store");
+
+  const seen = stub({ "https://example.com/go": redirect(`${SELF}/`) });
+  const into = assets({ "/": html(OWN_PAGE) });
+  const res = await api("https://example.com/go", {}, into.env);
+  expect(res.status).toBe(400);
+  expect(seen.map((s) => s.url)).toStrictEqual(["https://example.com/go"]);
+  expect(into.asked.length).toBe(0);
 });
 
 test("other paths go to the static assets", async () => {

@@ -9,7 +9,9 @@ import {
   checkTarget,
   fetchPage,
   isBlockedTarget,
+  ownPage,
   parseOgp,
+  readOwnPage,
 } from "./ogp.ts";
 import type { Ogp } from "./ogp.ts";
 
@@ -39,7 +41,8 @@ app.get("/api/ogp", async (c) => {
     return c.json({ error: "URL parameter is required" }, 400, NO_STORE);
   }
   const selfHost = new URL(c.req.url).hostname;
-  const target = checkTarget(raw, selfHost);
+  const own = ownPage(raw, selfHost);
+  const target = own ?? checkTarget(raw, selfHost);
   if (!target) {
     return c.json(
       { status: "error", message: "url not allowed" },
@@ -50,7 +53,9 @@ app.get("/api/ogp", async (c) => {
 
   let data: Ogp;
   try {
-    const page = await fetchPage(target, selfHost);
+    const page = own
+      ? await readOwnPage(c.env.ASSETS, own)
+      : await fetchPage(target, selfHost);
     data = parseOgp(page.html, page.url);
   } catch (error) {
     if (isBlockedTarget(error)) {
