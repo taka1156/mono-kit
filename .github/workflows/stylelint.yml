@@ -1,7 +1,6 @@
 name: Stylelint
 
 on:
-  push:
   pull_request:
 
 permissions:
