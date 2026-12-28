@@ -35,6 +35,7 @@
   align-items: center;
 }
 .swatches {
+  display: flex;
   margin-left: auto;
 }
 /* 狭い幅でもメニューボタン・ロゴ・アクセント 7 色・表示モードを 1 行に収める（色見本は shell.tsx が size="sm" にする） */
