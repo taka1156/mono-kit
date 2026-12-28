@@ -83,3 +83,9 @@ export class MkAccordion extends LitElement {
 }
 
 customElements.define("mk-accordion", MkAccordion);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-accordion": MkAccordion;
+  }
+}

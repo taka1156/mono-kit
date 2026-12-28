@@ -155,3 +155,10 @@ export class MkToast extends LitElement {
 
 customElements.define("mk-toast-region", MkToastRegion);
 customElements.define("mk-toast", MkToast);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-toast-region": MkToastRegion;
+    "mk-toast": MkToast;
+  }
+}

@@ -293,3 +293,9 @@ export class MkProse extends LitElement {
 }
 
 customElements.define("mk-prose", MkProse);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-prose": MkProse;
+  }
+}

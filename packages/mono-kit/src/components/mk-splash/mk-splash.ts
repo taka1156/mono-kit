@@ -126,3 +126,9 @@ export class MkSplash extends LitElement {
 }
 
 customElements.define("mk-splash", MkSplash);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-splash": MkSplash;
+  }
+}

@@ -40,3 +40,9 @@ export class MkInput extends LitElement {
 }
 
 customElements.define("mk-input", MkInput);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-input": MkInput;
+  }
+}

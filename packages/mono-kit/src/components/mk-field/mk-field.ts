@@ -53,3 +53,9 @@ export class MkField extends LitElement {
 }
 
 customElements.define("mk-field", MkField);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-field": MkField;
+  }
+}

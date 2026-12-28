@@ -41,3 +41,9 @@ export class MkTextarea extends LitElement {
 }
 
 customElements.define("mk-textarea", MkTextarea);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-textarea": MkTextarea;
+  }
+}

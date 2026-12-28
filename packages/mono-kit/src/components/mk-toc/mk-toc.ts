@@ -125,3 +125,9 @@ export class MkToc extends LitElement {
 }
 
 customElements.define("mk-toc", MkToc);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-toc": MkToc;
+  }
+}

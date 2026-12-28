@@ -198,3 +198,10 @@ export class MkTab extends LitElement {
 
 customElements.define("mk-tabs", MkTabs);
 customElements.define("mk-tab", MkTab);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-tabs": MkTabs;
+    "mk-tab": MkTab;
+  }
+}

@@ -81,3 +81,9 @@ export class MkNav extends LitElement {
 }
 
 customElements.define("mk-nav", MkNav);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-nav": MkNav;
+  }
+}

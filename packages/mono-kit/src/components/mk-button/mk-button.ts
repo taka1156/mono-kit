@@ -188,3 +188,9 @@ export class MkButton extends LitElement {
 }
 
 customElements.define("mk-button", MkButton);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-button": MkButton;
+  }
+}

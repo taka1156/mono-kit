@@ -51,3 +51,9 @@ export class MkCallout extends LitElement {
 }
 
 customElements.define("mk-callout", MkCallout);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-callout": MkCallout;
+  }
+}

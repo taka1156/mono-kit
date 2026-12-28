@@ -56,3 +56,9 @@ export class MkSwitch extends MkChoice {
 }
 
 customElements.define("mk-switch", MkSwitch);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-switch": MkSwitch;
+  }
+}

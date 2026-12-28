@@ -101,3 +101,9 @@ export class MkLoading extends LitElement {
 }
 
 customElements.define("mk-loading", MkLoading);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-loading": MkLoading;
+  }
+}

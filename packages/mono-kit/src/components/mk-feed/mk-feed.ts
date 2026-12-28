@@ -106,3 +106,10 @@ export class MkFeedItem extends LitElement {
 
 customElements.define("mk-feed", MkFeed);
 customElements.define("mk-feed-item", MkFeedItem);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-feed": MkFeed;
+    "mk-feed-item": MkFeedItem;
+  }
+}

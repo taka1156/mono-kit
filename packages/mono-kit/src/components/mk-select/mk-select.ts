@@ -47,3 +47,9 @@ export class MkSelect extends LitElement {
 }
 
 customElements.define("mk-select", MkSelect);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-select": MkSelect;
+  }
+}

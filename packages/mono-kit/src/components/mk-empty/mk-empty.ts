@@ -73,3 +73,9 @@ export class MkEmpty extends LitElement {
 }
 
 customElements.define("mk-empty", MkEmpty);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-empty": MkEmpty;
+  }
+}

@@ -54,3 +54,9 @@ export class MkPanel extends LitElement {
 }
 
 customElements.define("mk-panel", MkPanel);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-panel": MkPanel;
+  }
+}

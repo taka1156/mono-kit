@@ -96,3 +96,9 @@ export class MkMenuButton extends LitElement {
 }
 
 customElements.define("mk-menu-button", MkMenuButton);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-menu-button": MkMenuButton;
+  }
+}

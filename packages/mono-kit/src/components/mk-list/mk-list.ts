@@ -210,3 +210,10 @@ export class MkListItem extends LitElement {
 
 customElements.define("mk-list", MkList);
 customElements.define("mk-list-item", MkListItem);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-list": MkList;
+    "mk-list-item": MkListItem;
+  }
+}

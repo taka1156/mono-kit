@@ -212,3 +212,10 @@ export class MkAccent extends LitElement {
 
 customElements.define("mk-accent-picker", MkAccentPicker);
 customElements.define("mk-accent", MkAccent);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-accent-picker": MkAccentPicker;
+    "mk-accent": MkAccent;
+  }
+}

@@ -45,3 +45,9 @@ export class MkHeading extends LitElement {
 }
 
 customElements.define("mk-heading", MkHeading);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-heading": MkHeading;
+  }
+}

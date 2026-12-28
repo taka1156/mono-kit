@@ -101,3 +101,9 @@ export class MkLink extends LitElement {
 }
 
 customElements.define("mk-link", MkLink);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-link": MkLink;
+  }
+}

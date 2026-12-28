@@ -16,7 +16,7 @@
   "publishConfig": {
     "exports": {
       ".": {
-        "types": "./dist-types/index.d.ts",
+        "types": "./dist-types/components.d.ts",
         "default": "./dist/components.js"
       },
       "./hono": {

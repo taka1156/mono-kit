@@ -103,3 +103,9 @@ export class MkMeter extends LitElement {
 }
 
 customElements.define("mk-meter", MkMeter);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-meter": MkMeter;
+  }
+}

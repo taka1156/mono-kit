@@ -58,3 +58,9 @@ export class MkPill extends LitElement {
 }
 
 customElements.define("mk-pill", MkPill);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-pill": MkPill;
+  }
+}

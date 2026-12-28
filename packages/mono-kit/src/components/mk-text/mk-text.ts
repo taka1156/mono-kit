@@ -35,3 +35,9 @@ export class MkText extends LitElement {
 }
 
 customElements.define("mk-text", MkText);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-text": MkText;
+  }
+}

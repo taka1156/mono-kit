@@ -60,3 +60,9 @@ export class MkThemeToggle extends LitElement {
 }
 
 customElements.define("mk-theme-toggle", MkThemeToggle);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-theme-toggle": MkThemeToggle;
+  }
+}

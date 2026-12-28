@@ -91,3 +91,9 @@ export class MkTable extends LitElement {
 }
 
 customElements.define("mk-table", MkTable);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-table": MkTable;
+  }
+}

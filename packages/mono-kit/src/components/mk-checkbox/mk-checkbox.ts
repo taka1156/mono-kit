@@ -67,3 +67,9 @@ export class MkCheckbox extends MkChoice {
 }
 
 customElements.define("mk-checkbox", MkCheckbox);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-checkbox": MkCheckbox;
+  }
+}

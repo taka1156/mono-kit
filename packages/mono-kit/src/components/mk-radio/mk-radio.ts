@@ -53,3 +53,9 @@ export class MkRadio extends MkChoice {
 }
 
 customElements.define("mk-radio", MkRadio);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-radio": MkRadio;
+  }
+}

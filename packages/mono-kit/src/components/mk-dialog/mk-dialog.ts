@@ -210,3 +210,9 @@ export class MkDialog extends LitElement {
 }
 
 customElements.define("mk-dialog", MkDialog);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-dialog": MkDialog;
+  }
+}

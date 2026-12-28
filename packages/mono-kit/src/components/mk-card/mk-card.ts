@@ -107,3 +107,9 @@ export class MkCard extends LitElement {
 }
 
 customElements.define("mk-card", MkCard);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-card": MkCard;
+  }
+}

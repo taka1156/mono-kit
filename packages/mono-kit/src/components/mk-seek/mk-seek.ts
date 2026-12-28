@@ -153,3 +153,9 @@ export class MkSeek extends LitElement {
 }
 
 customElements.define("mk-seek", MkSeek);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-seek": MkSeek;
+  }
+}

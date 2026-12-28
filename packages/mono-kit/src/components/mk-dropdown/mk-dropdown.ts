@@ -183,3 +183,10 @@ export class MkMenuItem extends LitElement {
 
 customElements.define("mk-dropdown", MkDropdown);
 customElements.define("mk-menu-item", MkMenuItem);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-dropdown": MkDropdown;
+    "mk-menu-item": MkMenuItem;
+  }
+}

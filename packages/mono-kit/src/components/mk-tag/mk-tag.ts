@@ -168,3 +168,9 @@ export class MkTag extends LitElement {
 }
 
 customElements.define("mk-tag", MkTag);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-tag": MkTag;
+  }
+}

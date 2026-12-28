@@ -74,3 +74,9 @@ export class MkCode extends LitElement {
 }
 
 customElements.define("mk-code", MkCode);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-code": MkCode;
+  }
+}

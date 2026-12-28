@@ -55,3 +55,9 @@ export class MkAvatar extends LitElement {
 }
 
 customElements.define("mk-avatar", MkAvatar);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-avatar": MkAvatar;
+  }
+}

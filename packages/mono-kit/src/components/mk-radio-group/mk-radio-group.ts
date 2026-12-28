@@ -49,3 +49,9 @@ export class MkRadioGroup extends LitElement {
 }
 
 customElements.define("mk-radio-group", MkRadioGroup);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-radio-group": MkRadioGroup;
+  }
+}

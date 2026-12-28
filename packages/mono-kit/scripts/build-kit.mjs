@@ -1,7 +1,8 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
 // site serves at /cp/ (apps/backend copies it there): components.js, tokens.css, catalog.md,
 // examples.md, custom-elements.json, data.json (the docs data). The type declarations go to
-// dist-types/ (not in Git, not served); the release package holds dist/ and dist-types/.
+// dist-types/ (not in Git, not served): components.d.ts from vp pack and hono.d.ts; the release
+// package holds dist/ and dist-types/.
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -31,7 +32,8 @@ const baseUrl = `${site}cp`;
 rmSync(cp, { recursive: true, force: true });
 rmSync(typesDir, { recursive: true, force: true });
 
-// components.js: every component (Lit included) in one ES module, built by vp pack (vite.config.ts).
+// components.js (every component, Lit included, in one ES module) and dist-types/components.d.ts,
+// built by vp pack (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 
 const tokensCss = readFileSync(join(root, "src/tokens.css"), "utf8");
@@ -72,5 +74,5 @@ const write = (dir, out) => {
 write(cp, files);
 write(typesDir, types);
 process.stdout.write(
-  `build:kit: dist/ (${Object.keys(files).length + 2} files) + dist-types/ (${Object.keys(types).length} files, ${data.components.length} components, ${data.patterns.length} patterns)\n`,
+  `build:kit: dist/ (${Object.keys(files).length + 2} files) + dist-types/ (${Object.keys(types).length + 1} files, ${data.components.length} components, ${data.patterns.length} patterns)\n`,
 );

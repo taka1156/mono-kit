@@ -109,3 +109,9 @@ export class MkAppBar extends LitElement {
 }
 
 customElements.define("mk-app-bar", MkAppBar);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-app-bar": MkAppBar;
+  }
+}

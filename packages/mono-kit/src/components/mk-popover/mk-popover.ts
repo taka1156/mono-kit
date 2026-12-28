@@ -15,3 +15,9 @@ export class MkPopover extends MkPopoverBase {
 }
 
 customElements.define("mk-popover", MkPopover);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-popover": MkPopover;
+  }
+}
