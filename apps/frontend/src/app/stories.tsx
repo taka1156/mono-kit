@@ -662,10 +662,14 @@ export const stories: Array<Story> = [
   {
     id: "accent",
     name: "Accent picker",
-    desc: "アクセント色のプリセットを選ぶ色見本の並び。押すか左右の矢印キー・Home・End で選ぶと mk-change を出し、このページはそれを受けてアクセントを切り替える。",
-    c: [],
-    r: (_p, env) => (
-      <mk-accent-picker id="demo-accent" label="アクセント色">
+    desc: "アクセント色のプリセットを選ぶ色見本の並び。押すか左右の矢印キー・Home・End で選ぶと mk-change を出し、このページはそれを受けてアクセントを切り替える。size=sm は狭いヘッダー向けの小さい色見本。",
+    c: [["size", "seg", ["md", "sm"]]],
+    r: (p, env) => (
+      <mk-accent-picker
+        id="demo-accent"
+        label="アクセント色"
+        size={when(p.size === "sm", "sm")}
+      >
         {ACCENT_NAMES.map(([id, name]) => (
           <mk-accent key={id} value={id} selected={id === env.accent}>
             {name}

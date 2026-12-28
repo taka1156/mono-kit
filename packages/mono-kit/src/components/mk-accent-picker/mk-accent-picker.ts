@@ -15,24 +15,34 @@ const isAccent = (n: unknown): n is MkAccent =>
  * Clicking a swatch selects it and fires `mk-change` with { index, value, item }. Only the
  * selected swatch is in the Tab order; ArrowLeft / ArrowRight, Home and End move to and select
  * another swatch. Switching the page (data-accent on <html>) and keeping the choice is the
- * consumer's job.
+ * consumer's job. size="sm" makes the swatches smaller (a 22px swatch in a 26px × 36px target) for a
+ * narrow bar, such as a header on a phone; choosing when to set it is the consumer's job.
  */
 export class MkAccentPicker extends LitElement {
   static events = ["mk-change"] as const;
 
-  static properties = { label: {} };
+  static properties = { label: {}, size: { reflect: true } };
   static styles = [
     base,
     css`
+      :host {
+        --ag: var(--space-3);
+      }
+      :host([size='sm']) {
+        --ag: 0;
+        --aw: 26px;
+        --ad: 22px;
+      }
       div {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--space-3);
+        gap: var(--ag);
       }
     `,
   ];
 
   declare label?: string;
+  declare size?: "sm";
 
   // Internal (called by mk-accent): recomputes which swatch is in the Tab order after a change from outside.
   _requestRoving(): void {
@@ -135,7 +145,7 @@ export class MkAccent extends LitElement {
       button {
         display: grid;
         place-items: center;
-        width: 36px;
+        width: var(--aw, 36px);
         height: 36px;
         padding: 0;
         border: 0;
@@ -144,8 +154,8 @@ export class MkAccent extends LitElement {
         cursor: pointer;
       }
       .dot {
-        width: 30px;
-        height: 30px;
+        width: var(--ad, 30px);
+        height: var(--ad, 30px);
         border: 2px solid var(--line);
         border-radius: var(--radius-full);
         background: linear-gradient(135deg, var(--ac-d) 50%, var(--ac-l) 50%);
