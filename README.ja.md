@@ -202,15 +202,15 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`list.spec.ts` は、`mk-list` のキーボード操作と選択、カタログの Menu button がサイドパネル（ヘッダーの下の左、モーダルではない）を開け閉めし、部品を選ぶと閉じることを確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `packages/mono-kit/dist/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは配布物もビルドします）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
-- CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。`master` への push では、基準画像がまだない組み合わせだけを撮り（`--update-snapshots=missing`。既存の基準画像とは普通に比べます）、撮れた画像を `master` にコミットします。部品を足したときに基準画像を手で入れる必要はありません。
+- CI：`.github/workflows/visual.yml` が、push と pull request のたびに Playwright 公式の Docker イメージ（`mcr.microsoft.com/playwright`、`@playwright/test` と同じバージョン）の中でテストを回します。失敗すると差分のレポートを artifact `playwright-report` に出します。CI は比べるだけです。基準画像がない組み合わせや、基準画像と違う組み合わせがあると失敗します。CI が基準画像を撮ったりコミットしたりすることはありません。
 - 手元で回す：`pnpm test:visual`。フォントと描画はマシンごとに違うので、同じイメージの中で回します（イメージに vp も pnpm も入っていないので、`packageManager` と同じ版を入れてから回します）。
 
 ```
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm i -g pnpm@12.30.1 && pnpm install --frozen-lockfile && pnpm test:visual"
 ```
 
-- 見た目を意図して変えたときの基準画像の更新は、次のどちらかです。
-  - ワークフローを手動実行して `update` にチェックを入れ、artifact `visual-baselines` を `apps/frontend/tests/visual/__screenshots__/` に展開してコミットする
-  - 上のイメージの中で `pnpm test:visual --update-snapshots` を回し、変わったファイルをコミットする
+- 基準画像は、組み合わせを足したり変えたりした人が上のイメージの中で手元で撮り、同じ pull request でコミットします。
+  - 組み合わせを足したとき：`pnpm test:visual --update-snapshots=missing` を回し（その組み合わせだけ撮るなら `-g <ケース名>` を付ける）、増えたファイルをコミットする
+  - 見た目を意図して変えたとき：`pnpm test:visual --update-snapshots` を回し、変わったファイルをコミットする
 
 `@playwright/test` を上げるときは、ワークフローと上のコマンドのイメージのタグも同じバージョンにします。pnpm を上げるときは、`packageManager` と上のコマンドの版を変えます。

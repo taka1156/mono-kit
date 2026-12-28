@@ -202,15 +202,15 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. `list.spec.ts` checks the keyboard and selection of `mk-list`, and that the catalog's menu button opens and closes its side panel (left, below the header, not modal) and that a pick closes it. `kit-examples.spec.ts` renders each example of the distribution with the built `packages/mono-kit/dist/` files and checks that it uses only existing tags, attributes, values and slots and logs no errors (no screenshots; the test server also builds the distribution). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
-- CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact. On a push to `master` it also takes the cases that have no baseline yet (`--update-snapshots=missing`; existing baselines are compared as usual) and commits the new images to `master`, so a new component needs no manual baseline step.
+- CI: `.github/workflows/visual.yml` runs the test on every push and pull request inside the official Playwright Docker image (`mcr.microsoft.com/playwright`, same version as `@playwright/test`). On failure the diff report is uploaded as the `playwright-report` artifact. CI only compares: a case without a baseline, or one that differs from its baseline, fails the run. CI never takes or commits baselines.
 - Run locally: `pnpm test:visual`. Run it inside the same image, because fonts and rendering differ between machines (the image has neither vp nor pnpm, so the command installs the version from `packageManager`):
 
 ```
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm i -g pnpm@12.30.1 && pnpm install --frozen-lockfile && pnpm test:visual"
 ```
 
-- Update the baselines after an intended change, either:
-  - run the workflow by hand with `update` checked, download the `visual-baselines` artifact into `apps/frontend/tests/visual/__screenshots__/` and commit it, or
-  - run `pnpm test:visual --update-snapshots` inside the image above and commit the changed files.
+- Baselines are taken locally inside the image above by whoever adds or changes a case, and committed in the same pull request:
+  - a new case: run `pnpm test:visual --update-snapshots=missing` (add `-g <case name>` to take only that case) and commit the new files
+  - an intended change to existing cases: run `pnpm test:visual --update-snapshots` and commit the changed files
 
 When you upgrade `@playwright/test`, change the image tag in the workflow and in the command above to the same version. When you upgrade pnpm, change `packageManager` and the version in the command above.
