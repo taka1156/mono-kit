@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A loading indicator. kind: spinner (default), dots or skeleton. size sets the spinner size
@@ -100,4 +101,10 @@ export class MkLoading extends LitElement {
   }
 }
 
-customElements.define("mk-loading", MkLoading);
+defineElement("mk-loading", MkLoading);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-loading": MkLoading;
+  }
+}

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Site navigation. Put the links inside; aria-current="page" marks the current page.
@@ -80,4 +81,10 @@ export class MkNav extends LitElement {
   }
 }
 
-customElements.define("mk-nav", MkNav);
+defineElement("mk-nav", MkNav);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-nav": MkNav;
+  }
+}

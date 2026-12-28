@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A table of contents for the headings of the page.
@@ -124,4 +125,10 @@ export class MkToc extends LitElement {
   }
 }
 
-customElements.define("mk-toc", MkToc);
+defineElement("mk-toc", MkToc);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-toc": MkToc;
+  }
+}

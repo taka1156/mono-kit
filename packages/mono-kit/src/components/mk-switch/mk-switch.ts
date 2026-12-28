@@ -1,5 +1,6 @@
 import { css, html } from "lit";
 import { MkChoice } from "../_shared/choice";
+import { defineElement } from "../_shared/define";
 
 /**
  * An on/off switch for a setting that applies at once. Put the native input and its label inside:
@@ -55,4 +56,10 @@ export class MkSwitch extends MkChoice {
   }
 }
 
-customElements.define("mk-switch", MkSwitch);
+defineElement("mk-switch", MkSwitch);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-switch": MkSwitch;
+  }
+}

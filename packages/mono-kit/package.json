@@ -1,21 +1,43 @@
 {
   "name": "mono-kit",
+  "version": "0.1.0",
   "private": true,
+  "files": [
+    "dist",
+    "dist-types"
+  ],
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./dist/components.js",
+    "./src/components/**"
+  ],
   "exports": {
     ".": "./src/components/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist-types/components.d.ts",
+        "default": "./dist/components.js"
+      },
+      "./hono": {
+        "types": "./dist-types/hono.d.ts",
+        "default": "./dist/components.js"
+      },
+      "./tokens.css": "./dist/tokens.css",
+      "./package.json": "./package.json"
+    }
+  },
   "scripts": {
     "build": "node scripts/build-kit.mjs"
   },
-  "dependencies": {
-    "lit": "^3.3.3"
-  },
   "devDependencies": {
+    "lit": "^3.3.3",
     "typescript": "^7.1.2",
-    "vite": "catalog:"
+    "vite-plus": "catalog:"
   }
 }

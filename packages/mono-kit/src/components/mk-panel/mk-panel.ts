@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A framed section with a header. variant="accent" adds an accent line on top.
@@ -53,4 +54,10 @@ export class MkPanel extends LitElement {
   }
 }
 
-customElements.define("mk-panel", MkPanel);
+defineElement("mk-panel", MkPanel);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-panel": MkPanel;
+  }
+}

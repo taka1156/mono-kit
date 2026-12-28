@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Styles for the consumer's own <table>. Styles in a shadow root cannot reach the rows and
@@ -90,4 +91,10 @@ export class MkTable extends LitElement {
   }
 }
 
-customElements.define("mk-table", MkTable);
+defineElement("mk-table", MkTable);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-table": MkTable;
+  }
+}

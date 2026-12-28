@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Lays out a label, a control, a hint and an error. The label and the native control are
@@ -52,4 +53,10 @@ export class MkField extends LitElement {
   }
 }
 
-customElements.define("mk-field", MkField);
+defineElement("mk-field", MkField);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-field": MkField;
+  }
+}

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { activeElement } from "../_shared/focus";
 import { isHTMLElement, isShadowRoot } from "../_shared/guards";
 import { MkPopoverBase } from "../_shared/popover";
@@ -181,5 +182,12 @@ export class MkMenuItem extends LitElement {
   }
 }
 
-customElements.define("mk-dropdown", MkDropdown);
-customElements.define("mk-menu-item", MkMenuItem);
+defineElement("mk-dropdown", MkDropdown);
+defineElement("mk-menu-item", MkMenuItem);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-dropdown": MkDropdown;
+    "mk-menu-item": MkMenuItem;
+  }
+}

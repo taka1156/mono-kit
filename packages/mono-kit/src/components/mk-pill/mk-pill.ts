@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /** A status pill. level: ok, warn, danger, muted (default) or accent. */
 export class MkPill extends LitElement {
@@ -57,4 +58,10 @@ export class MkPill extends LitElement {
   }
 }
 
-customElements.define("mk-pill", MkPill);
+defineElement("mk-pill", MkPill);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-pill": MkPill;
+  }
+}

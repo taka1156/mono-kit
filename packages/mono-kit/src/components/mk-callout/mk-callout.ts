@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A note set apart from the text. kind: point (accent, default), info, warn or danger.
@@ -50,4 +51,10 @@ export class MkCallout extends LitElement {
   }
 }
 
-customElements.define("mk-callout", MkCallout);
+defineElement("mk-callout", MkCallout);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-callout": MkCallout;
+  }
+}

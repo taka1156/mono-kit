@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotNodes } from "../_shared/guards";
 
 /**
@@ -72,4 +73,10 @@ export class MkEmpty extends LitElement {
   }
 }
 
-customElements.define("mk-empty", MkEmpty);
+defineElement("mk-empty", MkEmpty);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-empty": MkEmpty;
+  }
+}

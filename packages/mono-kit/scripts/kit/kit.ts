@@ -121,13 +121,57 @@ export function buildKit(
   const registered = new Set(
     [
       ...(sources["src/components/index.ts"] ?? "").matchAll(
-        /import ['"]\.\/(mk-[a-z-]+)\//g,
+        /(?:import|from) ['"]\.\/(mk-[a-z-]+)\//g,
       ),
     ].map((m) => m[1]),
   );
   for (const dir of new Set(apis.map((a) => a.path.split("/")[2]))) {
     if (!registered.has(dir)) {
       errors.push(`${dir} は src/components/index.ts で読み込まれていない`);
+    }
+  }
+  // Each tag is declared in HTMLElementTagNameMap (in its own file) with its class, and index.ts
+  // exports the class, so the type declarations of the package match the registered tags.
+  const exported = new Set(
+    [
+      ...(sources["src/components/index.ts"] ?? "").matchAll(
+        /export \{([^}]*)\}/g,
+      ),
+    ].flatMap((m) => m[1].split(",").map((x) => x.trim())),
+  );
+  const tagMap = new Map<string, string>();
+  for (const file of Object.values(sources)) {
+    const body = /interface HTMLElementTagNameMap \{([^}]*)\}/.exec(file)?.[1];
+    for (const m of (body ?? "").matchAll(/['"](mk-[a-z-]+)['"]: (\w+);/g)) {
+      tagMap.set(m[1], m[2]);
+    }
+  }
+  for (const a of apis) {
+    if (tagMap.get(a.tag) !== a.className) {
+      errors.push(
+        `${a.tag} は HTMLElementTagNameMap に ${a.className} として宣言されていない`,
+      );
+    }
+    if (!exported.has(a.className)) {
+      errors.push(
+        `${a.className} は src/components/index.ts から export されていない`,
+      );
+    }
+  }
+  // Components register through defineElement, which skips a tag that is already taken.
+  for (const [path, file] of Object.entries(sources)) {
+    if (
+      path !== "src/components/_shared/define.ts" &&
+      /customElements\.define\(/.test(file)
+    ) {
+      errors.push(
+        `${path} が customElements.define を直接呼んでいる（defineElement を使う）`,
+      );
+    }
+  }
+  for (const t of tagMap.keys()) {
+    if (!byTag.has(t)) {
+      errors.push(`HTMLElementTagNameMap の ${t} は登録されていない`);
     }
   }
 

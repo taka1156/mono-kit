@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { adoptLightSheet } from "../_shared/light-sheet";
 
 // A <picture> puts its <img> one level down, out of reach of ::slotted(), so this sheet is
@@ -125,4 +126,10 @@ export class MkSplash extends LitElement {
   }
 }
 
-customElements.define("mk-splash", MkSplash);
+defineElement("mk-splash", MkSplash);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-splash": MkSplash;
+  }
+}

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /** A paragraph of body text. tone="muted" for secondary text; <strong> inside uses the accent. */
 export class MkText extends LitElement {
@@ -34,4 +35,10 @@ export class MkText extends LitElement {
   }
 }
 
-customElements.define("mk-text", MkText);
+defineElement("mk-text", MkText);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-text": MkText;
+  }
+}

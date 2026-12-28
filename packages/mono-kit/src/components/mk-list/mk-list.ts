@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { isHTMLElement, isNode } from "../_shared/guards";
 
 // mk-list and mk-list-item are told by their tag names (instanceof is not used).
@@ -208,5 +209,12 @@ export class MkListItem extends LitElement {
   }
 }
 
-customElements.define("mk-list", MkList);
-customElements.define("mk-list-item", MkListItem);
+defineElement("mk-list", MkList);
+defineElement("mk-list-item", MkListItem);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-list": MkList;
+    "mk-list-item": MkListItem;
+  }
+}

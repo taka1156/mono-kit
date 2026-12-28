@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Groups mk-radio options under a legend. direction: column (default) or row.
@@ -48,4 +49,10 @@ export class MkRadioGroup extends LitElement {
   }
 }
 
-customElements.define("mk-radio-group", MkRadioGroup);
+defineElement("mk-radio-group", MkRadioGroup);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-radio-group": MkRadioGroup;
+  }
+}

@@ -1,5 +1,6 @@
 import { css, html } from "lit";
 import { MkChoice } from "../_shared/choice";
+import { defineElement } from "../_shared/define";
 
 /**
  * A checkbox. Put the native input and its label inside:
@@ -66,4 +67,10 @@ export class MkCheckbox extends MkChoice {
   }
 }
 
-customElements.define("mk-checkbox", MkCheckbox);
+defineElement("mk-checkbox", MkCheckbox);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-checkbox": MkCheckbox;
+  }
+}

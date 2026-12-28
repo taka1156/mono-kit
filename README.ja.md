@@ -161,6 +161,25 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 文書は日本語だけです。属性・property・イベント・slot・part は部品のコードから読み取り（`packages/mono-kit/scripts/kit/api.ts`）、コードにない判断の情報（用途・使う場面・作例・注意）は `packages/mono-kit/src/catalog/components.ts`、画面パターンは `packages/mono-kit/src/catalog/patterns.ts` に書きます。登録されたタグにメタデータがないときや、作例が存在しないタグ・属性・値・イベントを使っているときはビルドが失敗します。`.github/workflows/kit.yml` が push のたびに回します。公開先は既定で `https://mono-kit.taka1156.site/` で、`SITE_URL` で変えられます。TypeScript のファイルをそのまま実行するので、Node 22.18 以降が要ります。
 
+### パッケージ（GitHub Release）
+
+タグ `vX.Y.Z` を push すると `.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する。パッケージの中身は `/cp/` と同じ `components.js` と `tokens.css` に、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、API のデータから `packages/mono-kit/scripts/kit/types.ts` で生成する `hono.d.ts`。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
+
+ビルドのあるプロジェクトは、リリースの URL を依存に書く。
+
+```json
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
+```
+
+ブラウザ側のエントリーでだけ import する（読み込むと `mk-*` 要素が登録されるので、SSG のサーバー側では import しない）。
+
+```ts
+import "mono-kit/hono";
+import "mono-kit/tokens.css";
+```
+
+`mono-kit/hono` は hono/jsx の `mk-*` タグにも型を付ける。hono/jsx を使わないなら `import "mono-kit"` で `querySelector("mk-…")` と要素のプロパティ・メソッドに型が付く。素の HTML のページは今まで通り `/cp/` を読み込む。
+
 ### Worker と OGP 取得 API
 
 `apps/backend/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/backend/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/backend/src/` の Hono アプリは `/api/*` だけに答えます。

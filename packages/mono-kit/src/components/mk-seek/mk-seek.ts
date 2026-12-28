@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { isTag } from "../_shared/guards";
 
 /**
@@ -152,4 +153,10 @@ export class MkSeek extends LitElement {
   }
 }
 
-customElements.define("mk-seek", MkSeek);
+defineElement("mk-seek", MkSeek);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-seek": MkSeek;
+  }
+}

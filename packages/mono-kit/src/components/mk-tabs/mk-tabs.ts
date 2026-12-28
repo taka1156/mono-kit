@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { isHTMLElement } from "../_shared/guards";
 
 // mk-tabs and mk-tab are told by their tag names (instanceof is not used).
@@ -196,5 +197,12 @@ export class MkTab extends LitElement {
   }
 }
 
-customElements.define("mk-tabs", MkTabs);
-customElements.define("mk-tab", MkTab);
+defineElement("mk-tabs", MkTabs);
+defineElement("mk-tab", MkTab);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-tabs": MkTabs;
+    "mk-tab": MkTab;
+  }
+}

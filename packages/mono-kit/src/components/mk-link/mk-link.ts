@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotNodes } from "../_shared/guards";
 
 /**
@@ -100,4 +101,10 @@ export class MkLink extends LitElement {
   }
 }
 
-customElements.define("mk-link", MkLink);
+defineElement("mk-link", MkLink);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mk-link": MkLink;
+  }
+}
