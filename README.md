@@ -161,6 +161,25 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 
 The docs are in Japanese. Attributes, properties, events, slots and parts are read from the component code (`packages/mono-kit/scripts/kit/api.ts`); what the code cannot say (purpose, when to use, examples, pitfalls) is in `packages/mono-kit/src/catalog/components.ts`, and the screen examples are in `packages/mono-kit/src/catalog/patterns.ts`. The build fails when a registered tag has no metadata or the examples use a tag, attribute, value or event that does not exist; `.github/workflows/kit.yml` runs it on every push. The public site defaults to `https://mono-kit.taka1156.site/` and can be changed with `SITE_URL`. The build needs Node 22.18 or later (it runs TypeScript files directly).
 
+### Package (GitHub Release)
+
+Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release. The package holds the same `components.js` and `tokens.css` as `/cp/` and the type declarations (`dist-types/`, generated from the same API data by `packages/mono-kit/scripts/kit/types.ts`); its `publishConfig.exports` point at them, while the workspace keeps using the sources.
+
+A project with a build puts the release URL in its dependencies:
+
+```json
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
+```
+
+and imports it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
+
+```ts
+import "mono-kit/hono";
+import "mono-kit/tokens.css";
+```
+
+`mono-kit/hono` also types the `mk-*` tags in hono/jsx; without hono/jsx, `import "mono-kit"` types `querySelector("mk-…")` and the element properties and methods. Plain HTML pages keep loading `/cp/`.
+
 ### Worker and OGP API
 
 One Cloudflare Worker serves `apps/backend/dist-site/` (`apps/backend/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/backend/src/` answers only `/api/*`.
