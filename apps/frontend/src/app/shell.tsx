@@ -102,7 +102,11 @@ export const Bar = () => (
       <a href="./">MonoKit</a>
     </h1>
     <div class="tools">
-      <div class="swatches" id="sw" aria-label="アクセント色"></div>
+      <mk-accent-picker
+        class="swatches"
+        id="sw"
+        label="アクセント色"
+      ></mk-accent-picker>
       <mk-dropdown id="mode">
         <mk-button
           slot="trigger"
@@ -181,9 +185,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
     render(<Icon slot="icon" d={mode[2]} />, $("mode-now"));
     $("mode-now").setAttribute("label", `表示モード：${mode[1]}`);
     $("sw")
-      .querySelectorAll("button")
-      .forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.a === st.accent)),
+      .querySelectorAll("mk-accent")
+      .forEach((a) =>
+        a.toggleAttribute("selected", a.getAttribute("value") === st.accent),
       );
     onTheme?.();
   }
@@ -195,21 +199,31 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
 
   render(
     <>
-      {ACCENTS.map(([id, name, dark, light]) => (
-        <button
-          key={id}
-          class="sw"
-          type="button"
-          data-a={id}
-          style={`--d:${dark};--l:${light}`}
-          title={name}
-          aria-label={name}
-          onClick={() => setAccent(id)}
-        ></button>
+      {ACCENTS.map(([id, name]) => (
+        <mk-accent key={id} value={id}>
+          {name}
+        </mk-accent>
       ))}
     </>,
     $("sw"),
   );
+  $("sw").addEventListener("mk-change", (e) => {
+    const accent = detailString(e, "value");
+    if (typeof accent === "string") {
+      setAccent(accent);
+    }
+  });
+  // 狭い幅では色見本を小さくして、ロゴ・アクセント 7 色・表示モードを 1 行に収める
+  const narrow = matchMedia("(max-width:760px)");
+  const fitSwatches = () => {
+    if (narrow.matches) {
+      $("sw").setAttribute("size", "sm");
+    } else {
+      $("sw").removeAttribute("size");
+    }
+  };
+  fitSwatches();
+  narrow.addEventListener("change", fitSwatches);
   render(
     <>
       {stories.map((s) => (

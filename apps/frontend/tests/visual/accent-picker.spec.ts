@@ -14,14 +14,15 @@ test("mk-accent-picker selects on click and the catalog switches its accent", as
   await page.waitForFunction(
     () => customElements.get("mk-accent-picker") !== undefined,
   );
-  await page.locator('mk-accent[value="pink"] button').click();
+  await page.locator('#demo-accent mk-accent[value="pink"] button').click();
   const result = await page.evaluate(() => ({
     page: document.documentElement.dataset.accent,
-    selected: [...document.querySelectorAll("mk-accent[selected]")].map((a) =>
-      a.getAttribute("value"),
-    ),
-    own: document.querySelector<HTMLElement>('mk-accent[value="teal"]')!.dataset
-      .accent,
+    selected: [
+      ...document.querySelectorAll("#demo-accent mk-accent[selected]"),
+    ].map((a) => a.getAttribute("value")),
+    own: document.querySelector<HTMLElement>(
+      '#demo-accent mk-accent[value="teal"]',
+    )!.dataset.accent,
   }));
   expect(result).toEqual({ page: "pink", selected: ["pink"], own: "teal" });
 });
@@ -40,7 +41,7 @@ test("mk-accent-picker moves the selection with the arrow keys, Home and End", a
     window.changes = [];
     // Kept from the catalog, which would switch its accent and render the story again.
     document
-      .querySelector("mk-accent-picker")!
+      .querySelector("#demo-accent")!
       .addEventListener("mk-change", (e) => {
         e.stopPropagation();
         const d: unknown = "detail" in e ? e.detail : undefined;
@@ -49,7 +50,7 @@ test("mk-accent-picker moves the selection with the arrow keys, Home and End", a
         }
       });
   });
-  await page.locator('mk-accent[value="cyan"] button').focus();
+  await page.locator('#demo-accent mk-accent[value="cyan"] button').focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
