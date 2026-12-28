@@ -168,7 +168,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 ビルドのあるプロジェクトは、リリースの URL を依存に書く。
 
 ```json
-"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.1/mono-kit-0.1.1.tgz"
 ```
 
 ブラウザ側のエントリーでだけ import する（読み込むと `mk-*` 要素が登録されるので、SSG のサーバー側では import しない）。

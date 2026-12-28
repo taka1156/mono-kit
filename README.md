@@ -168,7 +168,7 @@ Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on G
 A project with a build puts the release URL in its dependencies:
 
 ```json
-"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.1/mono-kit-0.1.1.tgz"
 ```
 
 and imports it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
