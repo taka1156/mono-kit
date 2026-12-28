@@ -10,10 +10,12 @@
   "sideEffects": [
     "*.css",
     "./dist/components.js",
+    "./dist/mk-*.js",
     "./src/components/**"
   ],
   "exports": {
     ".": "./src/components/index.ts",
+    "./mk-*": "./src/components/mk-*/mk-*.ts",
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"
@@ -24,6 +26,10 @@
         "types": "./dist-types/components.d.ts",
         "default": "./dist/components.js"
       },
+      "./mk-*": {
+        "types": "./dist-types/mk-*.d.ts",
+        "default": "./dist/mk-*.js"
+      },
       "./hono": {
         "types": "./dist-types/hono.d.ts",
         "default": "./dist/components.js"
@@ -33,10 +39,12 @@
     }
   },
   "scripts": {
-    "build": "node scripts/build-kit.mjs"
+    "build": "node scripts/build-kit.mjs",
+    "check:package": "node scripts/check-kit.mjs"
   },
   "devDependencies": {
     "lit": "^3.3.3",
+    "publint": "^0.3.25",
     "typescript": "^7.1.2",
     "vite-plus": "catalog:"
   }
