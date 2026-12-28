@@ -22,6 +22,11 @@ export default defineConfig({
   ]),
   // Relative asset URLs, so the built catalog works under any path.
   base: "./",
+  oxc: {
+    jsx: {
+      importSource: "hono/jsx",
+    },
+  },
   build: {
     outDir: "../dist",
     emptyOutDir: true,
