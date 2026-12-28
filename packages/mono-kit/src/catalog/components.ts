@@ -555,6 +555,7 @@ export const components: Array<ComponentMeta> = [
       "色見本を押すか左右の矢印キー・Home・End で選ぶと mk-change（detail.index・detail.value・detail.item）を出す。ページのアクセント（html 要素の data-accent）を切り替えるのは使う側",
       "最初の selected はページの今のアクセントに合わせて使う側が付ける。選んだ色を保存するかどうかも使う側が決める",
       "色見本の色は mk-accent が自分の data-accent に value を入れて tokens.css から取る（左上がダーク、右下がライトの色）。value はプリセット名（teal・cyan・sky・indigo・lavender・orchid・pink）にする",
+      'size="sm" で色見本を小さくする（丸 22px、押せる範囲は幅 26px・高さ 36px）。スマホのヘッダーのような狭い場所で 7 色を 1 行に並べるときに使う。いつ付けるかは使う側が決める',
     ],
   },
   {

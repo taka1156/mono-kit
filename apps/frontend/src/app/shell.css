@@ -35,34 +35,12 @@
   align-items: center;
 }
 .swatches {
-  display: flex;
-  gap: 6px;
   margin-left: auto;
 }
-.sw {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  cursor: pointer;
-  padding: 0;
-  background: linear-gradient(135deg, var(--d) 50%, var(--l) 50%);
-}
-.sw[aria-pressed="true"] {
-  border-color: var(--fg);
-  box-shadow: 0 0 0 2px var(--bg) inset;
-}
-/* 狭い幅でもメニューボタン・ロゴ・アクセント 7 色・表示モードを 1 行に収める（丸を小さく、間を詰める） */
+/* 狭い幅でもメニューボタン・ロゴ・アクセント 7 色・表示モードを 1 行に収める（色見本は shell.tsx が size="sm" にする） */
 @media (max-width: 760px) {
   .bar {
     column-gap: var(--space-3);
-  }
-  .swatches {
-    gap: var(--space-2);
-  }
-  .sw {
-    width: 22px;
-    height: 22px;
   }
 }
 /* サイドパネル（メニュー）：ヘッダー（.bar）の下に左から出す。モーダルではなく、開いている間もページは操作できる。

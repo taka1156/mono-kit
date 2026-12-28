@@ -224,6 +224,7 @@ export const cases: Array<Case> = [
 
   { name: "toggle", component: "toggle" },
   { name: "accent", component: "accent" },
+  { name: "accent-sm", component: "accent", params: { size: "sm" } },
 
   { name: "code-header", component: "code", params: { header: "on" } },
   { name: "code-no-header", component: "code", params: { header: "off" } },
