@@ -20,7 +20,7 @@ export type Control =
   | [key: string, kind: "seg", options: Array<string>]
   | [key: string, kind: "text" | "number", initial: string];
 export type Props = Record<string, string>;
-export type Env = { dark: boolean };
+export type Env = { dark: boolean; accent: string };
 export type Story = {
   id: string;
   name: string;
@@ -36,6 +36,16 @@ export type Story = {
   roomy?: boolean;
 };
 
+// Accent picker の作例に並べるプリセット（tokens.css の data-accent の値と、読み上げ用の名前）
+const ACCENT_NAMES: Array<[id: string, name: string]> = [
+  ["teal", "ティール"],
+  ["cyan", "シアン"],
+  ["sky", "スカイ"],
+  ["indigo", "インディゴ"],
+  ["lavender", "ラベンダー"],
+  ["orchid", "オーキッド"],
+  ["pink", "ピンク"],
+];
 // Avatar・Splash の作例用の画像（外部の画像は読み込まない）
 const AVATAR_IMG =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='25' r='12' fill='%23888'/><path d='M10 62c2-14 11-21 22-21s20 7 22 21z' fill='%23888'/></svg>";
@@ -377,6 +387,25 @@ export const stories: Array<Story> = [
     r: (p) => <Meter {...p} />,
   },
   {
+    id: "seek",
+    name: "Seek bar",
+    desc: "動画のシークバーのような位置のバー。押すかドラッグして飛ぶ。矢印キー・Home・End でも動く。動かしている間は値が変わるたびに mk-input、手を離したときに mk-change を出す。値が指す先（ページ・時間）を出し分けるのは使う側。",
+    c: [
+      ["value", "number", "3"],
+      ["min", "number", "1"],
+      ["max", "number", "7"],
+    ],
+    r: (p) => (
+      <mk-seek
+        value={p.value}
+        min={p.min}
+        max={p.max}
+        label="スライドの位置"
+      ></mk-seek>
+    ),
+    wrap: (_p, view) => <div class="demo-wide">{view}</div>,
+  },
+  {
     id: "linkcard",
     name: "Link card",
     desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。ogp-origin に mono-kit のサーバーのオリジンを渡すと、部品が /api/ogp から OGP を読んで中身を入れる（読んでいる間は骨組み、読めなければ中に書いた URL のカード）。',
@@ -628,6 +657,21 @@ export const stories: Array<Story> = [
         theme={env.dark ? "dark" : "light"}
         label="表示モードを切り替える"
       ></mk-theme-toggle>
+    ),
+  },
+  {
+    id: "accent",
+    name: "Accent picker",
+    desc: "アクセント色のプリセットを選ぶ色見本の並び。押すか左右の矢印キー・Home・End で選ぶと mk-change を出し、このページはそれを受けてアクセントを切り替える。",
+    c: [],
+    r: (_p, env) => (
+      <mk-accent-picker id="demo-accent" label="アクセント色">
+        {ACCENT_NAMES.map(([id, name]) => (
+          <mk-accent key={id} value={id} selected={id === env.accent}>
+            {name}
+          </mk-accent>
+        ))}
+      </mk-accent-picker>
     ),
   },
   {
