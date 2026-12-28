@@ -2,7 +2,6 @@ name: Distribution kit
 
 # 配布物（packages/mono-kit/dist/）とサイト（apps/backend/dist-site/）を生成する。部品のコードとメタデータ（packages/mono-kit/src/catalog/）が食い違うと失敗する
 on:
-  push:
   pull_request:
 
 permissions:

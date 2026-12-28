@@ -29,6 +29,12 @@ jobs:
       - run: vp run --filter mono-kit build
       - run: vp pm pack --pack-destination "$RUNNER_TEMP/pack"
         working-directory: packages/mono-kit
-      - run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/pack/*.tgz --verify-tag --generate-notes
+      - name: Attach the package to the release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/pack/*.tgz --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/pack/*.tgz --verify-tag --generate-notes
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

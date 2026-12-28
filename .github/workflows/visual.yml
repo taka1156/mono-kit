@@ -2,7 +2,6 @@ name: Visual snapshots
 
 # カタログの部品を Playwright でスクリーンショットし、基準画像との差分を見る
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
