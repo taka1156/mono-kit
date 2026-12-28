@@ -163,7 +163,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ### パッケージ（GitHub Release）
 
-タグ `vX.Y.Z` を push すると `.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する。パッケージの中身は `/cp/` と同じ `components.js` と `tokens.css` に、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、API のデータから `packages/mono-kit/scripts/kit/types.ts` で生成する `hono.d.ts`。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
+タグ `vX.Y.Z` を push すると（git からでも、GitHub で新しいタグのリリースを公開してもよい）`.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する（リリースがまだなければ作る）。パッケージの中身は `/cp/` と同じ `components.js` と `tokens.css` に、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、API のデータから `packages/mono-kit/scripts/kit/types.ts` で生成する `hono.d.ts`。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
 
 ビルドのあるプロジェクトは、リリースの URL を依存に書く。
 
