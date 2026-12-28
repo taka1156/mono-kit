@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
 import { codeColors } from "../_shared/code-colors";
+import { defineElement } from "../_shared/define";
 import { slotNodes } from "../_shared/guards";
 
 /**
@@ -73,7 +74,7 @@ export class MkCode extends LitElement {
   }
 }
 
-customElements.define("mk-code", MkCode);
+defineElement("mk-code", MkCode);
 
 declare global {
   interface HTMLElementTagNameMap {

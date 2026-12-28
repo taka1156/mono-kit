@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * The header bar of a site: the site name, the navigation and actions in one row.
@@ -108,7 +109,7 @@ export class MkAppBar extends LitElement {
   }
 }
 
-customElements.define("mk-app-bar", MkAppBar);
+defineElement("mk-app-bar", MkAppBar);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotNodes } from "../_shared/guards";
 import { closeIcon } from "../_shared/icons";
 
@@ -153,8 +154,8 @@ export class MkToast extends LitElement {
   }
 }
 
-customElements.define("mk-toast-region", MkToastRegion);
-customElements.define("mk-toast", MkToast);
+defineElement("mk-toast-region", MkToastRegion);
+defineElement("mk-toast", MkToast);
 
 declare global {
   interface HTMLElementTagNameMap {

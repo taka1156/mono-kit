@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotElements } from "../_shared/guards";
 
 /**
@@ -104,8 +105,8 @@ export class MkFeedItem extends LitElement {
   }
 }
 
-customElements.define("mk-feed", MkFeed);
-customElements.define("mk-feed-item", MkFeedItem);
+defineElement("mk-feed", MkFeed);
+defineElement("mk-feed-item", MkFeedItem);
 
 declare global {
   interface HTMLElementTagNameMap {

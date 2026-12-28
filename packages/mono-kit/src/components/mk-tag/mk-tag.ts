@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotElements, slotNodes } from "../_shared/guards";
 
 /**
@@ -167,7 +168,7 @@ export class MkTag extends LitElement {
   }
 }
 
-customElements.define("mk-tag", MkTag);
+defineElement("mk-tag", MkTag);
 
 declare global {
   interface HTMLElementTagNameMap {

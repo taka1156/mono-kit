@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { activeElement } from "../_shared/focus";
 import { slotNodes } from "../_shared/guards";
 import { closeIcon } from "../_shared/icons";
@@ -209,7 +210,7 @@ export class MkDialog extends LitElement {
   }
 }
 
-customElements.define("mk-dialog", MkDialog);
+defineElement("mk-dialog", MkDialog);
 
 declare global {
   interface HTMLElementTagNameMap {

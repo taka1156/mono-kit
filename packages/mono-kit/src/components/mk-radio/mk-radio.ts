@@ -1,5 +1,6 @@
 import { css, html } from "lit";
 import { MkChoice } from "../_shared/choice";
+import { defineElement } from "../_shared/define";
 
 /**
  * One radio option. Put the native input and its label inside:
@@ -52,7 +53,7 @@ export class MkRadio extends MkChoice {
   }
 }
 
-customElements.define("mk-radio", MkRadio);
+defineElement("mk-radio", MkRadio);
 
 declare global {
   interface HTMLElementTagNameMap {

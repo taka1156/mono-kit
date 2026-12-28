@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { slotNodes } from "../_shared/guards";
 
 /**
@@ -187,7 +188,7 @@ export class MkButton extends LitElement {
   }
 }
 
-customElements.define("mk-button", MkButton);
+defineElement("mk-button", MkButton);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,4 +1,5 @@
 import { html } from "lit";
+import { defineElement } from "../_shared/define";
 import { MkPopoverBase } from "../_shared/popover";
 
 /**
@@ -14,7 +15,7 @@ export class MkPopover extends MkPopoverBase {
   }
 }
 
-customElements.define("mk-popover", MkPopover);
+defineElement("mk-popover", MkPopover);
 
 declare global {
   interface HTMLElementTagNameMap {

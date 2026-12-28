@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Styles a native select written in the light DOM: <mk-select><select id="a">…</select></mk-select>.
@@ -46,7 +47,7 @@ export class MkSelect extends LitElement {
   }
 }
 
-customElements.define("mk-select", MkSelect);
+defineElement("mk-select", MkSelect);
 
 declare global {
   interface HTMLElementTagNameMap {

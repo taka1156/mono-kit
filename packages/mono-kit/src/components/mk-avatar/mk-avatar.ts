@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A round image, such as a profile picture. The <img> goes inside, written by the consumer,
@@ -54,7 +55,7 @@ export class MkAvatar extends LitElement {
   }
 }
 
-customElements.define("mk-avatar", MkAvatar);
+defineElement("mk-avatar", MkAvatar);
 
 declare global {
   interface HTMLElementTagNameMap {

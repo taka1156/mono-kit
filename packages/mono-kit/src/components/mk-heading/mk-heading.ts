@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Styles a heading written in the light DOM: <mk-heading variant="bar"><h2>Title</h2></mk-heading>.
@@ -44,7 +45,7 @@ export class MkHeading extends LitElement {
   }
 }
 
-customElements.define("mk-heading", MkHeading);
+defineElement("mk-heading", MkHeading);
 
 declare global {
   interface HTMLElementTagNameMap {

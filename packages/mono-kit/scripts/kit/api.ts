@@ -2,7 +2,7 @@
 // custom-elements.json come from the code itself (no JSDoc parsing, no extra dependency).
 // It relies on the conventions in src/components: `static properties`, `declare` fields,
 // defaults set in the constructor, `static events`, `<slot>` / `part="…"` in templates,
-// `:host([attr])` selectors and `customElements.define(tag, Class)`.
+// `:host([attr])` selectors and `defineElement(tag, Class)` (src/components/_shared/define.ts).
 
 export type ApiAttribute = {
   name: string;
@@ -266,7 +266,7 @@ export function readApi(
       blocks.set(b.name, b);
     }
     for (const m of file.matchAll(
-      /customElements\.define\(['"]([a-z-]+)['"], (\w+)\)/g,
+      /defineElement\(['"]([a-z-]+)['"], (\w+)\)/g,
     )) {
       defines.push({ tag: m[1], className: m[2] });
     }

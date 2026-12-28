@@ -158,6 +158,17 @@ export function buildKit(
       );
     }
   }
+  // Components register through defineElement, which skips a tag that is already taken.
+  for (const [path, file] of Object.entries(sources)) {
+    if (
+      path !== "src/components/_shared/define.ts" &&
+      /customElements\.define\(/.test(file)
+    ) {
+      errors.push(
+        `${path} が customElements.define を直接呼んでいる（defineElement を使う）`,
+      );
+    }
+  }
   for (const t of tagMap.keys()) {
     if (!byTag.has(t)) {
       errors.push(`HTMLElementTagNameMap の ${t} は登録されていない`);

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { adoptLightSheet } from "../_shared/light-sheet";
 
 // Styles for the consumer's own <details> (see adoptLightSheet).
@@ -82,7 +83,7 @@ export class MkAccordion extends LitElement {
   }
 }
 
-customElements.define("mk-accordion", MkAccordion);
+defineElement("mk-accordion", MkAccordion);
 
 declare global {
   interface HTMLElementTagNameMap {

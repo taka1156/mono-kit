@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * Styles a native textarea written in the light DOM: <mk-textarea><textarea id="a"></textarea></mk-textarea>.
@@ -40,7 +41,7 @@ export class MkTextarea extends LitElement {
   }
 }
 
-customElements.define("mk-textarea", MkTextarea);
+defineElement("mk-textarea", MkTextarea);
 
 declare global {
   interface HTMLElementTagNameMap {

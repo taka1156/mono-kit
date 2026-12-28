@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 
 /**
  * A menu button with a three-line (hamburger) icon, to open a menu or a side drawer.
@@ -95,7 +96,7 @@ export class MkMenuButton extends LitElement {
   }
 }
 
-customElements.define("mk-menu-button", MkMenuButton);
+defineElement("mk-menu-button", MkMenuButton);
 
 declare global {
   interface HTMLElementTagNameMap {

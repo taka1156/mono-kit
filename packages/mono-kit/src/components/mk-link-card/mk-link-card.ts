@@ -1,6 +1,7 @@
 import { LitElement, css, html } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { base } from "../_shared/base";
+import { defineElement } from "../_shared/define";
 import { isTag, slotElements } from "../_shared/guards";
 import { adoptLightSheet } from "../_shared/light-sheet";
 
@@ -426,7 +427,7 @@ export class MkLinkCard extends LitElement {
   }
 }
 
-customElements.define("mk-link-card", MkLinkCard);
+defineElement("mk-link-card", MkLinkCard);
 
 declare global {
   interface HTMLElementTagNameMap {
