@@ -10,6 +10,8 @@ description: Rules for creating or changing a mono-kit UI component so it matche
 - Never write a literal color (no hex, rgb, named colors) inside a component.
 - Make tints with `color-mix()` from a token: backgrounds 8–14%, borders 35–40%.
 - Status colors (`--ok`, `--warn`, `--ng`) stay separate from the accent.
+- A component's colors change only by switching the presets that `tokens.css` defines: `data-theme` (light / dark) and `data-accent` (one of the accent presets). Switching them is the consuming site's job, e.g. from a settings page; a component that offers the choice (`mk-theme-toggle`, `mk-accent-picker`) only reports the pick. A component never sets a color any other way.
+- `mk-accent` is the one component that reads a preset pair (`--ac-d` / `--ac-l`): it puts its `value` in its own `data-accent` so `tokens.css` colors the swatch.
 
 ## Accent usage
 - One emphasis per component.

@@ -90,6 +90,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` with `mk-tab` |
 | Meter | `mk-meter` |
+| Seek bar | `mk-seek` (a seek bar on a range input; `mk-input` while it moves, `mk-change` when let go) |
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` with `mk-feed-item` (`slot="empty"` is shown while there are no items) |
 | Nav | `mk-nav` (wraps links; `variant="plain"` drops the frame inside a header or drawer) |
@@ -99,6 +100,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | List | `mk-list` with `mk-list-item` |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
+| Accent picker | `mk-accent-picker` with `mk-accent` (swatches of the `data-accent` presets; switching the page is the consumer's job) |
 | Code block | `mk-code` (colors from the `--code-*` variables; Shiki's inline output can go inside) |
 | Table | `mk-table` (wraps a table element; `aria-sort` on a `th` draws the sort arrow, `data-num` right-aligns numbers, `data-actions` on the last cell lines up row buttons at the right) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |

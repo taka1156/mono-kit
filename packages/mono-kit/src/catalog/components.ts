@@ -250,6 +250,32 @@ export const components: Array<ComponentMeta> = [
     ],
   },
   {
+    tag: "mk-seek",
+    name: "Seek bar",
+    category: "navigation",
+    purpose:
+      "動画のシークバーのような位置のバー。押すかドラッグして、範囲の中の好きな位置へ飛ぶ。",
+    useWhen: [
+      "スライドのページや動画の時間など、順に並んだ位置の中を行き来させるとき",
+    ],
+    avoidWhen: [
+      "使用量や進み具合を見せるだけで動かさないとき（mk-meter を使う）",
+      "数個の中から選ぶとき（mk-tabs や mk-radio-group を使う）",
+    ],
+    alternatives: ["mk-meter: 動かさない、上限に対する量のバー"],
+    example: `<mk-seek value="3" min="1" max="7" label="スライドの位置"></mk-seek>
+<script type="module">
+  document.querySelector('mk-seek').addEventListener('mk-input', (e) => {
+    showSlide(e.detail.value);
+  });
+</script>`,
+    notes: [
+      "刻みは 1。動かしている間は値が変わるたびに mk-input、手を離したとき（キーなら押すたび）に mk-change を出す（どちらも detail.value）",
+      "値が指す先（ページ・時間）を出し分けるのは使う側。ほかの操作で位置が変わったら value を入れ直す",
+      'label は読み上げ用の名前。既定値は英語の "Position" なので、日本語の画面では付ける',
+    ],
+  },
+  {
     tag: "mk-link-card",
     name: "Link card",
     category: "content",
@@ -495,6 +521,40 @@ export const components: Array<ComponentMeta> = [
       "押すと自分の theme を切り替えて mk-change（detail.theme は新しい値）を出す。ページの表示モード（html 要素の data-theme）を切り替えるのは使う側",
       "最初の theme はページの今の表示モードに合わせて使う側が付ける。選んだモードを保存するかどうかも使う側が決める",
       'label の既定値は英語の "Toggle dark mode" なので、日本語の画面では付ける',
+    ],
+  },
+  {
+    tag: "mk-accent-picker",
+    name: "Accent picker",
+    category: "form",
+    purpose:
+      "アクセント色のプリセットを色見本の丸から 1 つ選ぶ。設定ページでアクセントを切り替えさせるときに使う。",
+    useWhen: ["利用者がサイトのアクセント色を選べるようにするとき"],
+    avoidWhen: [
+      "プリセット以外の色を選ばせるとき（tokens.css の data-accent にない色は出せない）",
+      "色ではない選択肢（mk-tabs や mk-radio-group を使う）",
+    ],
+    children: [
+      {
+        tag: "mk-accent",
+        purpose:
+          "色見本 1 つ。value にプリセット名、中の文字が読み上げ用の名前。selected で選択中",
+      },
+    ],
+    example: `<mk-accent-picker label="アクセント色">
+  <mk-accent value="teal">ティール</mk-accent>
+  <mk-accent value="cyan" selected>シアン</mk-accent>
+  <mk-accent value="pink">ピンク</mk-accent>
+</mk-accent-picker>
+<script type="module">
+  document.querySelector('mk-accent-picker').addEventListener('mk-change', (e) => {
+    document.documentElement.dataset.accent = e.detail.value;
+  });
+</script>`,
+    notes: [
+      "色見本を押すか左右の矢印キー・Home・End で選ぶと mk-change（detail.index・detail.value・detail.item）を出す。ページのアクセント（html 要素の data-accent）を切り替えるのは使う側",
+      "最初の selected はページの今のアクセントに合わせて使う側が付ける。選んだ色を保存するかどうかも使う側が決める",
+      "色見本の色は mk-accent が自分の data-accent に value を入れて tokens.css から取る（左上がダーク、右下がライトの色）。value はプリセット名（teal・cyan・sky・indigo・lavender・orchid・pink）にする",
     ],
   },
   {

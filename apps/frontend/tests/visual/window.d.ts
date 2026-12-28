@@ -5,7 +5,7 @@ declare global {
     closes: Array<string>;
     /** detail.value of each mk-select (dropdown.spec.ts). */
     picks: Array<string>;
-    /** detail.value / detail.href (list, toc) or detail.index (tabs) of each mk-change. */
+    /** detail.value / detail.href (list, toc, accent picker) or detail.index (tabs) of each mk-change; "mk-input:4"-style entries (seek). */
     changes: Array<string | number>;
   }
 }

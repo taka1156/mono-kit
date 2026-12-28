@@ -255,7 +255,7 @@ function renderStage() {
   render(<></>, $("tokenview"));
   const s = story(),
     p = props(),
-    view = () => s.r(p, { dark: isDark() });
+    view = () => s.r(p, { dark: isDark(), accent: st.accent });
   $("sname").textContent = s.name;
   $("sdesc").textContent = s.desc;
   $("canvas").classList.toggle("roomy", !!s.roomy);
@@ -325,6 +325,19 @@ $("canvas").addEventListener("mk-change", (e) => {
   const theme = detailString(e, "theme");
   if (theme === "light" || theme === "dark") {
     st.mode = theme;
+  }
+  save();
+  applyTheme();
+  renderStage();
+});
+// Accent picker は選んだプリセットを mk-change で知らせるだけなので、カタログはページのアクセントを合わせる
+$("canvas").addEventListener("mk-change", (e) => {
+  if (!isElement(e.target) || e.target.id !== "demo-accent") {
+    return;
+  }
+  const accent = detailString(e, "value");
+  if (accent && ACCENTS.some((a) => a[0] === accent)) {
+    st.accent = accent;
   }
   save();
   applyTheme();

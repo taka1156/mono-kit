@@ -90,6 +90,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | Panel | `mk-panel` |
 | Tabs | `mk-tabs` と `mk-tab` |
 | Meter | `mk-meter` |
+| Seek bar | `mk-seek`（range の入力でできた位置のバー。動かしている間は `mk-input`、手を離すと `mk-change`） |
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` と `mk-feed-item`（項目がないときは `slot="empty"` の中身を出す） |
 | Nav | `mk-nav`（リンクを包む。ヘッダーやドロワーの中では `variant="plain"` で枠を外す） |
@@ -99,6 +100,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | List | `mk-list` と `mk-list-item` |
 | Loading | `mk-loading` |
 | Theme toggle | `mk-theme-toggle` |
+| Accent picker | `mk-accent-picker` と `mk-accent`（`data-accent` のプリセットの色見本。ページを切り替えるのは使う側） |
 | Code block | `mk-code`（色は `--code-*` 変数。Shiki の inline の出力をそのまま入れられる） |
 | Table | `mk-table`（table 要素を包む。`th` の `aria-sort` で並び順の矢印、`data-num` で数値を右寄せ、最後のセルの `data-actions` で行の操作ボタンを右端に並べる） |
 | Field | `mk-field`（ラベル・入力欄・補足・エラーを並べる。`required` で必須の印） |

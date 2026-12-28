@@ -123,6 +123,10 @@ export const cases: Array<Case> = [
     params: { value: "58", max: "60", tone: "accent" },
   },
 
+  { name: "seek-start", component: "seek", params: { value: "1" } },
+  { name: "seek-middle", component: "seek", params: { value: "4" } },
+  { name: "seek-end", component: "seek", params: { value: "7" } },
+
   { name: "linkcard-row", component: "linkcard", params: { layout: "row" } },
   { name: "linkcard-vert", component: "linkcard", params: { layout: "vert" } },
   {
@@ -219,6 +223,7 @@ export const cases: Array<Case> = [
   },
 
   { name: "toggle", component: "toggle" },
+  { name: "accent", component: "accent" },
 
   { name: "code-header", component: "code", params: { header: "on" } },
   { name: "code-no-header", component: "code", params: { header: "off" } },
