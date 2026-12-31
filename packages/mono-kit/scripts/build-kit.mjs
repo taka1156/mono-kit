@@ -1,8 +1,8 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
-// site serves at /cp/ (apps/backend copies it there): components.js, mk-*.js, react/, chunks/,
-// tokens.css, catalog.md, examples.md, custom-elements.json, data.json (the docs data). The type
-// declarations go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts, react/ and
-// chunks/ from vp pack, and hono.d.ts; the release package holds dist/ and dist-types/. It also
+// site serves at /cp/ (apps/backend copies it there): components.js, mk-*.js, react/, hono/,
+// chunks/, tokens.css, catalog.md, examples.md, custom-elements.json, data.json (the docs data).
+// The type declarations go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts,
+// react/, hono/ and chunks/ from vp pack, and hono.d.ts; the release package holds dist/ and dist-types/. It also
 // checks src/react/ and src/hono/ (the React and Hono wrappers, in Git; files starting with _ are
 // written by hand) against the same data, and rewrites them with --write.
 // The docs are generated from the component code and src/catalog/; the build fails when they
@@ -110,9 +110,10 @@ if (errors.length) {
   process.exit(1);
 }
 // components.js (registers every component), mk-*.js (one component each, from src/entries/),
-// react/ and react/server/ (the React wrappers, from src/react/), the chunks they share in chunks/
-// (Lit, @lit/react and _shared included, once; React itself stays outside), and their .d.ts in
-// dist-types/, built by vp pack (vite.config.ts).
+// react/ and react/server/ (the React wrappers, from src/react/), hono/ and hono/server/ (the Hono
+// wrappers, from src/hono/), the chunks they share in chunks/ (Lit, @lit/react and _shared
+// included, once; React itself stays outside), and their .d.ts in dist-types/, built by vp pack
+// (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 cpSync(join(root, "src/tokens.css"), join(cp, "tokens.css"));
 

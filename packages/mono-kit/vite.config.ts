@@ -15,12 +15,12 @@ const componentEntries = Object.fromEntries(
     .map((name) => [name, `src/entries/${name}.ts`]),
 );
 
-const reactEntries = Object.fromEntries(
-  ["", "server/"].flatMap((dir) =>
-    readdirSync(new URL(`../react/${dir}`, componentsDir))
+const wrapperEntries = Object.fromEntries(
+  ["react/", "react/server/", "hono/", "hono/server/"].flatMap((dir) =>
+    readdirSync(new URL(`../${dir}`, componentsDir))
       .filter((name) => name.endsWith(".ts") && !name.startsWith("_"))
       .map((name) => {
-        const entry = `react/${dir}${name.slice(0, -3)}`;
+        const entry = `${dir}${name.slice(0, -3)}`;
         return [entry, `src/${entry}.ts`];
       }),
   ),
@@ -30,7 +30,7 @@ const base = {
   entry: {
     components: "src/components/index.ts",
     ...componentEntries,
-    ...reactEntries,
+    ...wrapperEntries,
   },
   platform: "browser" as const,
   fixedExtension: false,

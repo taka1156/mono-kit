@@ -11,7 +11,8 @@
     "*.css",
     "./dist/components.js",
     "./dist/mk-*.js",
-    "./src/components/**"
+    "./src/components/**",
+    "./src/entries/*"
   ],
   "exports": {
     ".": "./src/components/index.ts",
