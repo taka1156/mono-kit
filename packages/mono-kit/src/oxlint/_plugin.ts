@@ -125,6 +125,54 @@ const tagsNamed = (method: string, value: string): Array<string> => {
   return [];
 };
 
+// Edits (insert, delete, replace, swap two neighbours) that turn `a` into `b`.
+const distance = (a: string, b: string): number => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) =>
+      i === 0 ? j : j === 0 ? i : 0,
+    ),
+  );
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(
+        d[i - 1][j] + 1,
+        d[i][j - 1] + 1,
+        d[i - 1][j - 1] + cost,
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+};
+
+// "（mk-button のこと？）" for the nearest candidate within two edits, or "".
+const hint = (name: string, candidates: Array<string>): string => {
+  let best: { name: string; d: number } | undefined;
+  for (const c of candidates) {
+    const d = distance(name, c);
+    if (d <= 2 && d < name.length / 2 && (!best || d < best.d)) {
+      best = { name: c, d };
+    }
+  }
+  return best ? `（${best.name} のこと？）` : "";
+};
+
+const wrapperNames = (entry: string | undefined) =>
+  Object.values(tags).flatMap((t) =>
+    !entry || t.entry === entry ? [t.wrapper] : [],
+  );
+
+const attributeNames = (target: Target) =>
+  target.wrapper
+    ? [
+        ...Object.values(target.data.attributes).map((a) => a.prop),
+        ...target.data.properties,
+      ]
+    : Object.keys(target.data.attributes);
+
 const exportName = (name: ESTree.ModuleExportName) =>
   name.type === "Identifier" ? name.name : name.value;
 
@@ -137,14 +185,14 @@ const validUsage: Rule = {
     },
     schema: [],
     messages: {
-      unknownTag: "{{name}} というタグはない",
-      unknownWrapper: "{{name}} は {{source}} にない",
-      unknownEntry: "{{source}} という入口はない",
-      unknownAttribute: "{{element}} に {{name}} 属性はない",
+      unknownTag: "{{name}} というタグはない{{hint}}",
+      unknownWrapper: "{{name}} は {{source}} にない{{hint}}",
+      unknownEntry: "{{source}} という入口はない{{hint}}",
+      unknownAttribute: "{{element}} に {{name}} 属性はない{{hint}}",
       unknownValue: '{{element}} の {{name}}="{{value}}" はない（{{values}}）',
       notNumber:
         '{{element}} の {{name}} は数値（{{name}}="{{value}}" は数値ではない）',
-      unknownEvent: "{{name}} というイベントはない",
+      unknownEvent: "{{name}} というイベントはない{{hint}}",
       unknownSlot: "{{element}} に {{slot}} という slot はない（{{slots}}）",
       falseString:
         '{{element}} の {{name}}="false" はオンになる（外すか {{name}}={false} にする）',
@@ -169,7 +217,13 @@ const validUsage: Rule = {
         context.report({
           node: node.source,
           messageId: "unknownEntry",
-          data: { source },
+          data: {
+            source,
+            hint: hint(
+              source,
+              [...entries].map((e) => source.replace(entry, e)),
+            ),
+          },
         });
         return;
       }
@@ -185,7 +239,7 @@ const validUsage: Rule = {
             context.report({
               node: s.imported,
               messageId: "unknownWrapper",
-              data: { name, source },
+              data: { name, source, hint: hint(name, wrapperNames(entry)) },
             });
           }
         }
@@ -213,7 +267,7 @@ const validUsage: Rule = {
         context.report({
           node: name,
           messageId: "unknownTag",
-          data: { name: name.name },
+          data: { name: name.name, hint: hint(name.name, Object.keys(tags)) },
         });
         return undefined;
       }
@@ -228,7 +282,11 @@ const validUsage: Rule = {
           context.report({
             node: name.property,
             messageId: "unknownWrapper",
-            data: { name: name.property.name, source: ns.source },
+            data: {
+              name: name.property.name,
+              source: ns.source,
+              hint: hint(name.property.name, wrapperNames(ns.entry)),
+            },
           });
         }
         return target;
@@ -277,7 +335,7 @@ const validUsage: Rule = {
           context.report({
             node: arg.node,
             messageId: "unknownTag",
-            data: { name },
+            data: { name, hint: hint(name, Object.keys(tags)) },
           });
         }
         if (
@@ -288,7 +346,7 @@ const validUsage: Rule = {
           context.report({
             node: arg.node,
             messageId: "unknownEvent",
-            data: { name: arg.value },
+            data: { name: arg.value, hint: hint(arg.value, [...events]) },
           });
         }
       },
@@ -315,7 +373,7 @@ const validUsage: Rule = {
             context.report({
               node: attr.name,
               messageId: "unknownAttribute",
-              data: { element, name },
+              data: { element, name, hint: hint(name, attributeNames(target)) },
             });
           } else if (def !== "property" && attr.value?.type === "Literal") {
             const problem = valueProblem(def, attr.value.value);

@@ -44,12 +44,20 @@ describe("valid-usage: tags and wrappers exist", () => {
     ],
     invalid: [
       {
+        ...tsx("<mk-zzzz />"),
+        errors: [{ message: "mk-zzzz というタグはない" }],
+      },
+      {
         ...tsx("<mk-buton>保存</mk-buton>"),
-        errors: [{ message: "mk-buton というタグはない" }],
+        errors: [
+          { message: "mk-buton というタグはない（mk-button のこと？）" },
+        ],
       },
       {
         ...tsx('import { MkButon } from "mono-kit/react";'),
-        errors: [{ message: "MkButon は mono-kit/react にない" }],
+        errors: [
+          { message: "MkButon は mono-kit/react にない（MkButton のこと？）" },
+        ],
       },
       {
         ...tsx('import { MkButton } from "mono-kit/hono/mk-tabs";'),
@@ -57,11 +65,18 @@ describe("valid-usage: tags and wrappers exist", () => {
       },
       {
         ...tsx('import { MkTab } from "mono-kit/react/mk-tab";'),
-        errors: [{ message: "mono-kit/react/mk-tab という入口はない" }],
+        errors: [
+          {
+            message:
+              "mono-kit/react/mk-tab という入口はない（mono-kit/react/mk-tabs のこと？）",
+          },
+        ],
       },
       {
         ...tsx('import * as mk from "mono-kit/hono"; <mk.MkButon />;'),
-        errors: [{ message: "MkButon は mono-kit/hono にない" }],
+        errors: [
+          { message: "MkButon は mono-kit/hono にない（MkButton のこと？）" },
+        ],
       },
     ],
   });
@@ -84,19 +99,30 @@ describe("valid-usage: attribute names", () => {
     invalid: [
       {
         ...tsx('<mk-button varient="primary" />'),
-        errors: [{ message: "mk-button に varient 属性はない" }],
+        errors: [
+          { message: "mk-button に varient 属性はない（variant のこと？）" },
+        ],
       },
       {
         ...tsx("<mk-link-card cardType='x' />"),
-        errors: [{ message: "mk-link-card に cardType 属性はない" }],
+        errors: [
+          {
+            message:
+              "mk-link-card に cardType 属性はない（card-type のこと？）",
+          },
+        ],
       },
       {
         ...tsx(`${react}<MkLinkCard card-type="x" />`),
-        errors: [{ message: "MkLinkCard に card-type 属性はない" }],
+        errors: [
+          {
+            message: "MkLinkCard に card-type 属性はない（cardType のこと？）",
+          },
+        ],
       },
       {
         ...tsx("<mk-tabs onChange={f} lable='x' />"),
-        errors: [{ message: "mk-tabs に lable 属性はない" }],
+        errors: [{ message: "mk-tabs に lable 属性はない（label のこと？）" }],
       },
     ],
   });
@@ -227,22 +253,24 @@ describe("valid-usage: string APIs", () => {
     invalid: [
       {
         ...ts('document.createElement("mk-tost");'),
-        errors: [{ message: "mk-tost というタグはない" }],
+        errors: [{ message: "mk-tost というタグはない（mk-toast のこと？）" }],
       },
       {
         ...ts('el.querySelector("mk-tabs>mk-tabb:not(mk-buton)");'),
         errors: [
-          { message: "mk-tabb というタグはない" },
-          { message: "mk-buton というタグはない" },
+          { message: "mk-tabb というタグはない（mk-tabs のこと？）" },
+          { message: "mk-buton というタグはない（mk-button のこと？）" },
         ],
       },
       {
         ...ts("el.querySelectorAll(`mk-lst`);"),
-        errors: [{ message: "mk-lst というタグはない" }],
+        errors: [{ message: "mk-lst というタグはない（mk-list のこと？）" }],
       },
       {
         ...ts('el.addEventListener("mk-chnage", f);'),
-        errors: [{ message: "mk-chnage というイベントはない" }],
+        errors: [
+          { message: "mk-chnage というイベントはない（mk-change のこと？）" },
+        ],
       },
     ],
   });
