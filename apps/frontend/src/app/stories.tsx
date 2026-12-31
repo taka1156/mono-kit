@@ -2,6 +2,55 @@
 // preview built from the control values. The snapshot tests open a story with its controls set
 // from the URL (tests/visual/cases.ts), so control names and values are part of that contract.
 import type { Child } from "hono/jsx";
+import {
+  MkAccent,
+  MkAccentPicker,
+  MkAccordion,
+  MkAppBar,
+  MkAvatar,
+  MkButton,
+  MkCallout,
+  MkCard,
+  MkCheckbox,
+  MkCode,
+  MkDialog,
+  MkDropdown,
+  MkEmpty,
+  MkFeed,
+  MkFeedItem,
+  MkField,
+  MkHeading,
+  MkInput,
+  MkLink,
+  MkLinkCard,
+  MkList,
+  MkListItem,
+  MkLoading,
+  MkMenuButton,
+  MkMenuItem,
+  MkMeter,
+  MkNav,
+  MkPanel,
+  MkPill,
+  MkPopover,
+  MkProse,
+  MkRadio,
+  MkRadioGroup,
+  MkSeek,
+  MkSelect,
+  MkSplash,
+  MkSwitch,
+  MkTab,
+  MkTable,
+  MkTabs,
+  MkTag,
+  MkText,
+  MkTextarea,
+  MkThemeToggle,
+  MkToast,
+  MkToastRegion,
+  MkToc,
+} from "mono-kit/hono";
 import { samples } from "./markdown-samples.ts";
 
 // The source of markdown.ts, shown under the Markdown story. import.meta.glob with ?raw gives the
@@ -120,6 +169,15 @@ const spaced = (items: Array<Child>): Array<Child> =>
   items.flatMap((x, i) => (i ? [" ", x] : [x]));
 /** Leaves an attribute out unless the condition holds. */
 const when = <T,>(cond: boolean, value: T) => (cond ? value : undefined);
+/** A control's value as one of the attribute's values, or undefined (the attribute left out). */
+const oneOf = <const T extends string>(
+  value: string,
+  options: ReadonlyArray<T>,
+): T | undefined => options.find((option) => option === value);
+const isNumeric = (value: string): value is `${number}` =>
+  value.trim() !== "" && Number.isFinite(Number(value));
+/** A control's value as a number attribute, or undefined (the attribute left out). */
+const numeric = (value: string) => (isNumeric(value) ? value : undefined);
 
 const LinkIcon = () => (
   <svg
@@ -140,15 +198,20 @@ const Meter = (p: Props) => {
     m = Math.max(1, +p.max || 1),
     pc = Math.round(Math.min(100, (v / m) * 100));
   return (
-    <mk-meter value={p.value} max={p.max} unit={p.unit || ""} tone={p.tone}>
+    <MkMeter
+      value={numeric(p.value)}
+      max={numeric(p.max)}
+      unit={p.unit || ""}
+      tone={oneOf(p.tone, ["auto", "accent"])}
+    >
       {p.label}
       <span slot="legend">バーは上限に対する使用割合（{pc}%）</span>
-    </mk-meter>
+    </MkMeter>
   );
 };
 
 const Empty = (p: Props) => (
-  <mk-empty>
+  <MkEmpty>
     {p.icon === "on" && (
       <svg
         slot="icon"
@@ -167,11 +230,11 @@ const Empty = (p: Props) => (
     <span slot="title">まだ項目がありません</span>
     最初の項目を追加すると、ここに一覧が出ます。
     {p.action === "on" && (
-      <mk-button slot="action" size="sm">
+      <MkButton slot="action" size="sm">
         項目を追加
-      </mk-button>
+      </MkButton>
     )}
-  </mk-empty>
+  </MkEmpty>
 );
 
 export const stories: Array<Story> = [
@@ -188,9 +251,9 @@ export const stories: Array<Story> = [
       ["loading", "seg", ["off", "on"]],
     ],
     r: (p) => (
-      <mk-button
-        variant={p.variant}
-        size={p.size}
+      <MkButton
+        variant={oneOf(p.variant, ["primary", "secondary", "ghost", "danger"])}
+        size={oneOf(p.size, ["sm", "md", "lg"])}
         disabled={p.disabled === "on"}
         loading={p.loading === "on"}
         label={when(p.icon === "only", p.label)}
@@ -210,7 +273,7 @@ export const stories: Array<Story> = [
           </svg>
         )}
         {p.icon === "only" ? "" : p.label}
-      </mk-button>
+      </MkButton>
     ),
   },
   {
@@ -224,22 +287,22 @@ export const stories: Array<Story> = [
     r: (p) =>
       p.icon === "only" ? (
         spaced([
-          <mk-link key="text" href="#" label={p.text}>
+          <MkLink key="text" href="#" label={p.text}>
             <LinkIcon />
-          </mk-link>,
-          <mk-link key="service" href="#" label="サンプルのサービス">
+          </MkLink>,
+          <MkLink key="service" href="#" label="サンプルのサービス">
             <LinkIcon />
-          </mk-link>,
+          </MkLink>,
         ])
       ) : (
-        <mk-text>
+        <MkText>
           詳しくは{" "}
-          <mk-link href="#">
+          <MkLink href="#">
             {p.icon === "on" && <LinkIcon />}
             {p.text}
-          </mk-link>{" "}
+          </MkLink>{" "}
           を見てください。
-        </mk-text>
+        </MkText>
       ),
   },
   {
@@ -254,9 +317,11 @@ export const stories: Array<Story> = [
     r: (p) => {
       const H = p.level === "h2" || p.level === "h3" ? p.level : "h1";
       return (
-        <mk-heading variant={p.style}>
+        <MkHeading
+          variant={oneOf(p.style, ["plain", "accent", "bar", "under"])}
+        >
           <H>{p.text}</H>
-        </mk-heading>
+        </MkHeading>
       );
     },
   },
@@ -266,10 +331,10 @@ export const stories: Array<Story> = [
     desc: "本文と補助テキスト。強調はアクセント。",
     c: [["tone", "seg", ["default", "muted"]]],
     r: (p) => (
-      <mk-text tone={when(p.tone === "muted", "muted")}>
+      <MkText tone={when(p.tone === "muted", "muted")}>
         Workers の無料枠は 1 日 <strong>10 万リクエスト</strong>
         です。超えるとその日はエラーを返すので、通知を早めに出しておくと安心です。
-      </mk-text>
+      </MkText>
     ),
   },
   {
@@ -280,7 +345,13 @@ export const stories: Array<Story> = [
       ["level", "seg", ["ok", "warn", "danger", "muted", "accent"]],
       ["label", "text", "有効"],
     ],
-    r: (p) => <mk-pill level={p.level}>{p.label}</mk-pill>,
+    r: (p) => (
+      <MkPill
+        level={oneOf(p.level, ["ok", "warn", "danger", "muted", "accent"])}
+      >
+        {p.label}
+      </MkPill>
+    ),
   },
   {
     id: "tag",
@@ -298,17 +369,17 @@ export const stories: Array<Story> = [
           const icon = p.icon === "on" && <LinkIcon />;
           const name = p.icon === "on" ? t : `#${t}`;
           return p.link === "on" ? (
-            <mk-tag key={t}>
+            <MkTag key={t}>
               {icon}
               <a href="#" aria-current={when(cur, "page")}>
                 {name}
               </a>
-            </mk-tag>
+            </MkTag>
           ) : (
-            <mk-tag key={t} selected={cur}>
+            <MkTag key={t} selected={cur}>
               {icon}
               {name}
-            </mk-tag>
+            </MkTag>
           );
         }),
       ),
@@ -322,10 +393,10 @@ export const stories: Array<Story> = [
       ["title", "text", "ポイント"],
     ],
     r: (p) => (
-      <mk-callout kind={p.kind}>
+      <MkCallout kind={oneOf(p.kind, ["point", "info", "warn", "danger"])}>
         <span slot="title">{p.title}</span>KV は書き込みが反映されるまで最大 60
         秒かかります。読み直しが必要な処理は D1 を使います。
-      </mk-callout>
+      </MkCallout>
     ),
   },
   {
@@ -337,14 +408,14 @@ export const stories: Array<Story> = [
       ["title", "text", "Workers"],
     ],
     r: (p) => (
-      <mk-panel variant={p.style}>
+      <MkPanel variant={oneOf(p.style, ["plain", "accent"])}>
         <span slot="header">{p.title}</span>
-        <mk-pill slot="header" level="ok">
+        <MkPill slot="header" level="ok">
           正常
-        </mk-pill>
+        </MkPill>
         <Meter label="リクエスト" value="62" max="100" unit="k" tone="auto" />
         <Meter label="CPU 時間" value="91" max="100" unit="%" tone="auto" />
-      </mk-panel>
+      </MkPanel>
     ),
     wide: false,
   },
@@ -358,19 +429,19 @@ export const stories: Array<Story> = [
       ["disabled", "seg", ["off", "on"]],
     ],
     r: (p) => (
-      <mk-tabs variant={p.style}>
+      <MkTabs variant={oneOf(p.style, ["line", "pill"])}>
         {["GitHub", "Cloudflare", "PR", "設定"]
           .slice(0, +p.count)
           .map((t, i, a) => (
-            <mk-tab
+            <MkTab
               key={t}
               selected={i === 0}
               disabled={p.disabled === "on" && i === a.length - 1}
             >
               {t}
-            </mk-tab>
+            </MkTab>
           ))}
-      </mk-tabs>
+      </MkTabs>
     ),
   },
   {
@@ -396,12 +467,12 @@ export const stories: Array<Story> = [
       ["max", "number", "7"],
     ],
     r: (p) => (
-      <mk-seek
-        value={p.value}
-        min={p.min}
-        max={p.max}
+      <MkSeek
+        value={numeric(p.value)}
+        min={numeric(p.min)}
+        max={numeric(p.max)}
         label="スライドの位置"
-      ></mk-seek>
+      ></MkSeek>
     ),
     wrap: (_p, view) => <div class="demo-wide">{view}</div>,
   },
@@ -420,10 +491,10 @@ export const stories: Array<Story> = [
     ],
     r: (p) => {
       const card = (title: string) => (
-        <mk-link-card
+        <MkLinkCard
           href="#"
-          layout={p.layout}
-          card-type={when(p.card !== "summary", p.card)}
+          layout={oneOf(p.layout, ["row", "vert", "auto"])}
+          cardType={when(p.card !== "summary", p.card)}
         >
           {p.image === "placeholder" && <span slot="image">OGP</span>}
           {(p.image === "wide" || p.image === "square") && (
@@ -438,7 +509,7 @@ export const stories: Array<Story> = [
             リンク先ページの説明文が入ります。長いときは 2 行で切ります。
           </span>
           <span slot="url">{p.domain}</span>
-        </mk-link-card>
+        </MkLinkCard>
       );
       const cards =
         p.count === "2" ? (
@@ -451,10 +522,10 @@ export const stories: Array<Story> = [
         );
       // prose: Markdown の本文（mk-prose）の中に置いたとき。mk-prose の img の指定を受けても形が崩れない
       return p.context === "prose" ? (
-        <mk-prose>
+        <MkProse>
           <p>本文の段落。</p>
           {cards}
-        </mk-prose>
+        </MkProse>
       ) : (
         cards
       );
@@ -486,25 +557,25 @@ export const stories: Array<Story> = [
       ["tags", "seg", ["on", "off"]],
     ],
     r: (p) => (
-      <mk-feed>
+      <MkFeed>
         {FEED.slice(0, +p.count).map((f) => (
-          <mk-feed-item key={f[0]} href="#">
+          <MkFeedItem key={f[0]} href="#">
             {f[0]}
             <span slot="source">{f[1]}</span>
             <span slot="date">{f[2]}</span>
             {p.tags === "on" &&
               f[3].map((t) => (
-                <mk-tag key={t} slot="tags">
+                <MkTag key={t} slot="tags">
                   #{t}
-                </mk-tag>
+                </MkTag>
               ))}
-          </mk-feed-item>
+          </MkFeedItem>
         ))}
-        <mk-empty slot="empty">
+        <MkEmpty slot="empty">
           <span slot="title">まだ記事がありません</span>
           新しい記事が届くと、ここに一覧が出ます。
-        </mk-empty>
-      </mk-feed>
+        </MkEmpty>
+      </MkFeed>
     ),
   },
   {
@@ -517,8 +588,8 @@ export const stories: Array<Story> = [
       ["current", "seg", ["一覧", "クイズ", "設定"]],
     ],
     r: (p) => (
-      <mk-nav
-        direction={p.direction}
+      <MkNav
+        direction={oneOf(p.direction, ["row", "vertical"])}
         variant={when(p.variant === "plain", "plain")}
       >
         {["一覧", "クイズ", "ロードマップ", "設定"].map((t) => (
@@ -526,7 +597,7 @@ export const stories: Array<Story> = [
             {t}
           </a>
         ))}
-      </mk-nav>
+      </MkNav>
     ),
   },
   {
@@ -538,10 +609,10 @@ export const stories: Array<Story> = [
       ["label", "text", "メニュー"],
     ],
     r: (p) => (
-      <mk-menu-button
+      <MkMenuButton
         label={p.label}
         expanded={p.expanded === "on"}
-      ></mk-menu-button>
+      ></MkMenuButton>
     ),
   },
   {
@@ -553,24 +624,24 @@ export const stories: Array<Story> = [
       ["current", "seg", ["ホーム", "記事", "概要"]],
     ],
     r: (p, env) => (
-      <mk-app-bar collapse="560">
+      <MkAppBar collapse="560">
         <a slot="brand" href="#">
           サンプルのサイト
         </a>
-        <mk-nav variant="plain">
+        <MkNav variant="plain">
           {["ホーム", "記事", "概要"].map((t) => (
             <a key={t} href="#" aria-current={when(t === p.current, "page")}>
               {t}
             </a>
           ))}
-        </mk-nav>
-        <mk-theme-toggle
+        </MkNav>
+        <MkThemeToggle
           slot="actions"
           theme={env.dark ? "dark" : "light"}
           label="表示モードを切り替える"
-        ></mk-theme-toggle>
-        <mk-menu-button slot="menu" label="メニュー"></mk-menu-button>
-      </mk-app-bar>
+        ></MkThemeToggle>
+        <MkMenuButton slot="menu" label="メニュー"></MkMenuButton>
+      </MkAppBar>
     ),
     wrap: (p, view) => (
       <div class={p.width === "wide" ? "demo-wide" : "demo-narrow"}>{view}</div>
@@ -585,7 +656,7 @@ export const stories: Array<Story> = [
       ["current", "seg", ["はじめに", "手順", "まとめ"]],
     ],
     r: (p) => (
-      <mk-toc label="目次">
+      <MkToc label="目次">
         {(
           [
             ["はじめに", 2],
@@ -608,7 +679,7 @@ export const stories: Array<Story> = [
               ]
             : [],
         )}
-      </mk-toc>
+      </MkToc>
     ),
   },
   {
@@ -620,18 +691,18 @@ export const stories: Array<Story> = [
       ["disabled", "seg", ["off", "on"]],
     ],
     r: (p) => (
-      <mk-list label="表示する項目">
+      <MkList label="表示する項目">
         {["概要", "メンバー", "履歴", "アーカイブ"].map((t, i) => (
-          <mk-list-item
+          <MkListItem
             key={t}
             value={`item-${i + 1}`}
             selected={t === p.selected}
             disabled={p.disabled === "on" && i === 3}
           >
             {t}
-          </mk-list-item>
+          </MkListItem>
         ))}
-      </mk-list>
+      </MkList>
     ),
   },
   {
@@ -643,7 +714,11 @@ export const stories: Array<Story> = [
       ["size", "seg", ["24", "32", "48"]],
     ],
     r: (p) => (
-      <mk-loading kind={p.kind} size={p.size} label="読み込み中"></mk-loading>
+      <MkLoading
+        kind={oneOf(p.kind, ["spinner", "dots", "skeleton"])}
+        size={numeric(p.size)}
+        label="読み込み中"
+      ></MkLoading>
     ),
   },
   {
@@ -652,11 +727,11 @@ export const stories: Array<Story> = [
     desc: "ダーク/ライトの切り替えボタン。押すと自分の theme を切り替えて mk-change を出し、このページはそれを受けて切り替わる。",
     c: [],
     r: (_p, env) => (
-      <mk-theme-toggle
+      <MkThemeToggle
         id="demo-toggle"
         theme={env.dark ? "dark" : "light"}
         label="表示モードを切り替える"
-      ></mk-theme-toggle>
+      ></MkThemeToggle>
     ),
   },
   {
@@ -665,17 +740,17 @@ export const stories: Array<Story> = [
     desc: "アクセント色のプリセットを選ぶ色見本の並び。押すか左右の矢印キー・Home・End で選ぶと mk-change を出し、このページはそれを受けてアクセントを切り替える。size=sm は狭いヘッダー向けの小さい色見本。",
     c: [["size", "seg", ["md", "sm"]]],
     r: (p, env) => (
-      <mk-accent-picker
+      <MkAccentPicker
         id="demo-accent"
         label="アクセント色"
         size={when(p.size === "sm", "sm")}
       >
         {ACCENT_NAMES.map(([id, name]) => (
-          <mk-accent key={id} value={id} selected={id === env.accent}>
+          <MkAccent key={id} value={id} selected={id === env.accent}>
             {name}
-          </mk-accent>
+          </MkAccent>
         ))}
-      </mk-accent-picker>
+      </MkAccentPicker>
     ),
   },
   {
@@ -689,7 +764,7 @@ export const stories: Array<Story> = [
     // Text between the spans is written as strings so the line breaks stay as they are.
     // highlight=shiki leaves the code to the page script, which puts Shiki's inline output in.
     r: (p) => (
-      <mk-code data-highlight={when(p.highlight === "shiki", "typescript")}>
+      <MkCode data-highlight={when(p.highlight === "shiki", "typescript")}>
         {p.header === "on" && (
           <>
             <span slot="header">src/index.ts</span>
@@ -718,7 +793,7 @@ export const stories: Array<Story> = [
             {" app"}
           </>
         )}
-      </mk-code>
+      </MkCode>
     ),
     extra: (p) =>
       p.highlight === "shiki"
@@ -736,7 +811,7 @@ export const stories: Array<Story> = [
       ["actions", "seg", ["off", "on"]],
     ],
     r: (p) => {
-      const rows: Array<[string, string, string, number]> = [
+      const rows: Array<[string, string, "ok" | "warn", number]> = [
         ["Workers", "10万 req/日", "ok", 1204],
         ["D1", "5GB", "ok", 86],
         ["R2", "10GB", "warn", 12_530],
@@ -751,7 +826,7 @@ export const stories: Array<Story> = [
       const num = p.num === "on",
         act = p.actions === "on";
       return (
-        <mk-table variant={p.style}>
+        <MkTable variant={oneOf(p.style, ["plain", "striped"])}>
           <table>
             <thead>
               <tr>
@@ -769,19 +844,19 @@ export const stories: Array<Story> = [
                   <td>{r[1]}</td>
                   {num && <td data-num>{r[3].toLocaleString("en-US")}</td>}
                   <td>
-                    <mk-pill level={r[2]}>
+                    <MkPill level={r[2]}>
                       {r[2] === "ok" ? "余裕" : "注意"}
-                    </mk-pill>
+                    </MkPill>
                   </td>
                   {act && (
                     <td data-actions>
                       {spaced([
-                        <mk-button key="edit" size="sm" variant="secondary">
+                        <MkButton key="edit" size="sm" variant="secondary">
                           編集
-                        </mk-button>,
-                        <mk-button key="delete" size="sm" variant="ghost">
+                        </MkButton>,
+                        <MkButton key="delete" size="sm" variant="ghost">
                           削除
-                        </mk-button>,
+                        </MkButton>,
                       ])}
                     </td>
                   )}
@@ -789,7 +864,7 @@ export const stories: Array<Story> = [
               ))}
             </tbody>
           </table>
-        </mk-table>
+        </MkTable>
       );
     },
   },
@@ -806,9 +881,9 @@ export const stories: Array<Story> = [
       const err = p.state === "error",
         req = p.required === "on";
       return (
-        <mk-field required={req}>
+        <MkField required={req}>
           <label for="demo-fd">{p.label}</label>
-          <mk-input>
+          <MkInput>
             <input
               id="demo-fd"
               type="email"
@@ -816,13 +891,13 @@ export const stories: Array<Story> = [
               required={req}
               aria-invalid={when(err, "true")}
             />
-          </mk-input>
+          </MkInput>
           {err ? (
             <span slot="error">メールアドレスの形になっていません</span>
           ) : (
             <span slot="hint">確認のメールが届きます</span>
           )}
-        </mk-field>
+        </MkField>
       );
     },
   },
@@ -837,25 +912,25 @@ export const stories: Array<Story> = [
     ],
     r: (p) => (
       <>
-        <mk-button variant="secondary" id="demo-open">
+        <MkButton variant="secondary" id="demo-open">
           ダイアログを開く
-        </mk-button>
-        <mk-dialog
+        </MkButton>
+        <MkDialog
           id="demo-dialog"
-          placement={p.placement}
-          size={p.size}
-          close-label="閉じる"
+          placement={oneOf(p.placement, ["center", "start", "end", "bottom"])}
+          size={oneOf(p.size, ["md", "sm", "lg"])}
+          closeLabel="閉じる"
           open={p.open === "on"}
         >
           <span slot="header">変更を保存しますか</span>
-          <mk-text>保存しないで閉じると、入力した内容は消えます。</mk-text>
-          <mk-button slot="footer" variant="secondary" data-close>
+          <MkText>保存しないで閉じると、入力した内容は消えます。</MkText>
+          <MkButton slot="footer" variant="secondary" data-close>
             キャンセル
-          </mk-button>
-          <mk-button slot="footer" data-close>
+          </MkButton>
+          <MkButton slot="footer" data-close>
             保存する
-          </mk-button>
-        </mk-dialog>
+          </MkButton>
+        </MkDialog>
       </>
     ),
   },
@@ -868,12 +943,15 @@ export const stories: Array<Story> = [
       ["placement", "seg", ["bottom", "top", "left", "right"]],
     ],
     r: (p) => (
-      <mk-popover placement={p.placement} open={p.open === "on"}>
-        <mk-button slot="trigger" variant="secondary">
+      <MkPopover
+        placement={oneOf(p.placement, ["bottom", "top", "left", "right"])}
+        open={p.open === "on"}
+      >
+        <MkButton slot="trigger" variant="secondary">
           詳しく
-        </mk-button>
-        <mk-text>数値は毎日 0 時に更新されます。</mk-text>
-      </mk-popover>
+        </MkButton>
+        <MkText>数値は毎日 0 時に更新されます。</MkText>
+      </MkPopover>
     ),
     roomy: true,
   },
@@ -886,20 +964,23 @@ export const stories: Array<Story> = [
       ["placement", "seg", ["bottom", "top", "left", "right"]],
     ],
     r: (p) => (
-      <mk-dropdown placement={p.placement} open={p.open === "on"}>
-        <mk-button slot="trigger" variant="secondary">
+      <MkDropdown
+        placement={oneOf(p.placement, ["bottom", "top", "left", "right"])}
+        open={p.open === "on"}
+      >
+        <MkButton slot="trigger" variant="secondary">
           操作
-        </mk-button>
-        <mk-menu-item value="edit">編集する</mk-menu-item>
-        <mk-menu-item value="copy">複製する</mk-menu-item>
-        <mk-menu-item value="archive" disabled>
+        </MkButton>
+        <MkMenuItem value="edit">編集する</MkMenuItem>
+        <MkMenuItem value="copy">複製する</MkMenuItem>
+        <MkMenuItem value="archive" disabled>
           アーカイブする
-        </mk-menu-item>
+        </MkMenuItem>
         <hr />
-        <mk-menu-item value="delete" danger>
+        <MkMenuItem value="delete" danger>
           削除する
-        </mk-menu-item>
-      </mk-dropdown>
+        </MkMenuItem>
+      </MkDropdown>
     ),
     roomy: true,
   },
@@ -917,11 +998,21 @@ export const stories: Array<Story> = [
       ["action", "seg", ["on", "off"]],
     ],
     r: (p) => (
-      <mk-toast-region placement={p.placement}>
-        <mk-toast close-label="閉じる">
+      <MkToastRegion
+        placement={oneOf(p.placement, [
+          "bottom-end",
+          "bottom-start",
+          "top-end",
+          "top-start",
+        ])}
+      >
+        <MkToast closeLabel="閉じる">
           <span slot="title">同期を始めました</span>終わるまで数分かかります。
-        </mk-toast>
-        <mk-toast tone={p.tone} close-label="閉じる">
+        </MkToast>
+        <MkToast
+          tone={oneOf(p.tone, ["info", "ok", "warn", "danger"])}
+          closeLabel="閉じる"
+        >
           <span slot="title">
             {
               (
@@ -936,12 +1027,12 @@ export const stories: Array<Story> = [
           </span>
           詳しくは履歴で確認できます。
           {p.action === "on" && (
-            <mk-button slot="action" variant="secondary" size="sm">
+            <MkButton slot="action" variant="secondary" size="sm">
               履歴を見る
-            </mk-button>
+            </MkButton>
           )}
-        </mk-toast>
-      </mk-toast-region>
+        </MkToast>
+      </MkToastRegion>
     ),
   },
   {
@@ -951,12 +1042,12 @@ export const stories: Array<Story> = [
     c: [["open", "seg", ["off", "on"]]],
     r: (p) => (
       <>
-        <mk-button variant="secondary" id="demo-splash-open">
+        <MkButton variant="secondary" id="demo-splash-open">
           スプラッシュを出す
-        </mk-button>
-        <mk-splash id="demo-splash" open={p.open === "on"}>
+        </MkButton>
+        <MkSplash id="demo-splash" open={p.open === "on"}>
           <img src={SPLASH_IMG} width="240" height="240" alt="サンプルのロゴ" />
-        </mk-splash>
+        </MkSplash>
       </>
     ),
     // The button that closes the splash in the catalog sits above it; a page closes it from its own logic.
@@ -964,7 +1055,7 @@ export const stories: Array<Story> = [
       <>
         {view}
         <div class="demo-splash-close">
-          <mk-button id="demo-splash-close">スプラッシュを閉じる</mk-button>
+          <MkButton id="demo-splash-close">スプラッシュを閉じる</MkButton>
         </div>
       </>
     ),
@@ -978,7 +1069,7 @@ export const stories: Array<Story> = [
       ["exclusive", "seg", ["off", "on"]],
     ],
     r: (p) => (
-      <mk-accordion>
+      <MkAccordion>
         {[
           [
             "対応しているブラウザは",
@@ -999,7 +1090,7 @@ export const stories: Array<Story> = [
             <p>{q[1]}</p>
           </details>
         ))}
-      </mk-accordion>
+      </MkAccordion>
     ),
   },
   {
@@ -1013,7 +1104,7 @@ export const stories: Array<Story> = [
     ],
     r: (p) =>
       p.place === "table" ? (
-        <mk-table>
+        <MkTable>
           <table>
             <thead>
               <tr>
@@ -1030,7 +1121,7 @@ export const stories: Array<Story> = [
               </tr>
             </tbody>
           </table>
-        </mk-table>
+        </MkTable>
       ) : (
         <Empty {...p} />
       ),
@@ -1061,22 +1152,22 @@ export const stories: Array<Story> = [
             ["3 つ目のカード", ["note"], "短い説明。"],
           ] as Array<[string, Array<string>, string]>
         ).map((c) => (
-          <mk-card key={c[0]}>
+          <MkCard key={c[0]}>
             {p.image === "on" && <span slot="image">IMG</span>}
             <h3 slot="title">{c[0]}</h3>
             {p.meta === "on" &&
               c[1].map((t) => (
-                <mk-tag key={t} slot="meta">
+                <MkTag key={t} slot="meta">
                   #{t}
-                </mk-tag>
+                </MkTag>
               ))}
             {c[2]}
             {p.actions === "on" && (
-              <mk-button slot="actions" size="sm" variant="secondary">
+              <MkButton slot="actions" size="sm" variant="secondary">
                 詳しく見る
-              </mk-button>
+              </MkButton>
             )}
-          </mk-card>
+          </MkCard>
         ))}
       </>
     ),
@@ -1087,7 +1178,7 @@ export const stories: Array<Story> = [
     name: "Prose",
     desc: "Markdown を変換した本文などのリッチな HTML に、トークンだけで見た目を付ける。この作例は GFM の Markdown を marked・marked-alert・Shiki で HTML にして mk-prose に入れている。画像は本文の幅より広がらず、幅の広い表とコードはそれぞれ横にスクロールする。mono-kit は marked も Shiki も含まず、使う側が入れる。Shiki は CSS 変数のテーマ（variablePrefix は --code-）にすると mk-prose と mk-code の色になる。下に Markdown の原文と変換の実装を載せる。画像はサンプルの代わり。",
     c: [["sample", "seg", ["article", "alerts", "code"]]],
-    r: (p) => <mk-prose data-markdown={p.sample}></mk-prose>,
+    r: (p) => <MkProse data-markdown={p.sample}></MkProse>,
     extra: (p) => [
       { title: "Markdown", text: samples[p.sample] },
       {
@@ -1102,9 +1193,9 @@ export const stories: Array<Story> = [
     desc: "中に書いた img を丸く切り抜く（プロフィール画像など）。img と alt は使う側が書く。画像はサンプルの代わり。",
     c: [["size", "seg", ["md", "sm", "lg"]]],
     r: (p) => (
-      <mk-avatar size={p.size}>
+      <MkAvatar size={oneOf(p.size, ["md", "sm", "lg"])}>
         <img src={AVATAR_IMG} alt="サンプルの利用者" />
-      </mk-avatar>
+      </MkAvatar>
     ),
   },
   {
@@ -1118,22 +1209,22 @@ export const stories: Array<Story> = [
     r: (p) => {
       const err = p.state === "error";
       return (
-        <mk-field>
+        <MkField>
           <label for="demo-in">{p.label}</label>
-          <mk-input>
+          <MkInput>
             <input
               id="demo-in"
               type="text"
               value={err ? "owner/" : "owner/repo"}
               aria-invalid={when(err, "true")}
             />
-          </mk-input>
+          </MkInput>
           {err ? (
             <span slot="error">リポジトリ名が空です</span>
           ) : (
             <span slot="hint">owner/name の形で入れます</span>
           )}
-        </mk-field>
+        </MkField>
       );
     },
   },
@@ -1146,9 +1237,9 @@ export const stories: Array<Story> = [
       ["label", "text", "メモ"],
     ],
     r: (p) => (
-      <mk-field>
+      <MkField>
         <label for="demo-ta">{p.label}</label>
-        <mk-textarea>
+        <MkTextarea>
           <textarea
             id="demo-ta"
             disabled={p.state === "disabled"}
@@ -1156,13 +1247,13 @@ export const stories: Array<Story> = [
           >
             {p.state === "error" ? "" : "ここに文章が入ります。"}
           </textarea>
-        </mk-textarea>
+        </MkTextarea>
         {p.state === "error" ? (
           <span slot="error">入力してください</span>
         ) : (
           <span slot="hint">500 文字まで入れられます</span>
         )}
-      </mk-field>
+      </MkField>
     ),
   },
   {
@@ -1174,9 +1265,9 @@ export const stories: Array<Story> = [
       ["label", "text", "並び順"],
     ],
     r: (p) => (
-      <mk-field>
+      <MkField>
         <label for="demo-sel">{p.label}</label>
-        <mk-select>
+        <MkSelect>
           <select
             id="demo-sel"
             disabled={p.state === "disabled"}
@@ -1186,13 +1277,13 @@ export const stories: Array<Story> = [
               <option key={o}>{o}</option>
             ))}
           </select>
-        </mk-select>
+        </MkSelect>
         {p.state === "error" ? (
           <span slot="error">選んでください</span>
         ) : (
           <span slot="hint">一覧の並び順を変えます</span>
         )}
-      </mk-field>
+      </MkField>
     ),
   },
   {
@@ -1205,7 +1296,7 @@ export const stories: Array<Story> = [
       ["label", "text", "通知を受け取る"],
     ],
     r: (p) => (
-      <mk-checkbox>
+      <MkCheckbox>
         <input
           type="checkbox"
           id="demo-cb"
@@ -1214,7 +1305,7 @@ export const stories: Array<Story> = [
           disabled={p.disabled === "on"}
         />
         <label for="demo-cb">{p.label}</label>
-      </mk-checkbox>
+      </MkCheckbox>
     ),
   },
   {
@@ -1227,10 +1318,10 @@ export const stories: Array<Story> = [
       ["legend", "text", "表示する件数"],
     ],
     r: (p) => (
-      <mk-radio-group direction={p.direction}>
+      <MkRadioGroup direction={oneOf(p.direction, ["column", "row"])}>
         <span slot="legend">{p.legend}</span>
         {["10 件", "20 件", "50 件"].map((o, i) => (
-          <mk-radio key={o}>
+          <MkRadio key={o}>
             <input
               type="radio"
               name="demo-radio"
@@ -1239,9 +1330,9 @@ export const stories: Array<Story> = [
               disabled={p.disabled === "on"}
             />
             <label for={`demo-r${i}`}>{o}</label>
-          </mk-radio>
+          </MkRadio>
         ))}
-      </mk-radio-group>
+      </MkRadioGroup>
     ),
   },
   {
@@ -1254,7 +1345,7 @@ export const stories: Array<Story> = [
       ["label", "text", "自動で保存する"],
     ],
     r: (p) => (
-      <mk-switch>
+      <MkSwitch>
         <input
           type="checkbox"
           role="switch"
@@ -1263,7 +1354,7 @@ export const stories: Array<Story> = [
           disabled={p.disabled === "on"}
         />
         <label for="demo-sw">{p.label}</label>
-      </mk-switch>
+      </MkSwitch>
     ),
   },
 ];
