@@ -92,3 +92,55 @@ describe("valid-usage: attribute names", () => {
     ],
   });
 });
+
+describe("valid-usage: literal attribute values", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      tsx('<mk-button variant="primary" size="lg" disabled="" />'),
+      tsx('<mk-meter value="5" max="1.5" unit="%" />'),
+      tsx("<mk-button disabled loading={false} variant={v} />"),
+      tsx('<mk-meter value={"abc"} />'),
+      tsx('<mk-link label="何でも" />'),
+      tsx(`${react}<MkButton variant="ghost" disabled={false} />`),
+    ],
+    invalid: [
+      {
+        ...tsx('<mk-button variant="link" />'),
+        errors: [
+          {
+            message:
+              'mk-button の variant="link" はない（primary / secondary / ghost / danger）',
+          },
+        ],
+      },
+      {
+        ...tsx('<mk-meter value="abc" max="" />'),
+        errors: [
+          {
+            message: 'mk-meter の value は数値（value="abc" は数値ではない）',
+          },
+          { message: 'mk-meter の max は数値（max="" は数値ではない）' },
+        ],
+      },
+      {
+        ...tsx('<mk-button disabled="false" />'),
+        errors: [
+          {
+            message:
+              'mk-button の disabled="false" はオンになる（外すか disabled={false} にする）',
+          },
+        ],
+      },
+      {
+        ...tsx(`${react}<MkButton size="xl" loading="false" />`),
+        errors: [
+          { message: 'MkButton の size="xl" はない（sm / md / lg）' },
+          {
+            message:
+              'MkButton の loading="false" はオンになる（外すか loading={false} にする）',
+          },
+        ],
+      },
+    ],
+  });
+});

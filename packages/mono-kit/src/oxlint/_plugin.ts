@@ -46,6 +46,19 @@ const attributeOf = (
   );
 };
 
+// What is wrong with a literal value written in markup (name="value"), if anything.
+const valueProblem = (def: AttributeData, value: string) => {
+  if (def.type === "boolean") {
+    return value === "false" ? "falseString" : undefined;
+  }
+  if (def.type === "number") {
+    return value.trim() === "" || Number.isNaN(Number(value))
+      ? "notNumber"
+      : undefined;
+  }
+  return def.values && !def.values.includes(value) ? "unknownValue" : undefined;
+};
+
 const exportName = (name: ESTree.ModuleExportName) =>
   name.type === "Identifier" ? name.name : name.value;
 
@@ -62,6 +75,11 @@ const validUsage: Rule = {
       unknownWrapper: "{{name}} は {{source}} にない",
       unknownEntry: "{{source}} という入口はない",
       unknownAttribute: "{{element}} に {{name}} 属性はない",
+      unknownValue: '{{element}} の {{name}}="{{value}}" はない（{{values}}）',
+      notNumber:
+        '{{element}} の {{name}} は数値（{{name}}="{{value}}" は数値ではない）',
+      falseString:
+        '{{element}} の {{name}}="false" はオンになる（外すか {{name}}={false} にする）',
     },
   },
   create: (context) => {
@@ -166,12 +184,30 @@ const validUsage: Rule = {
             continue;
           }
           const name = attr.name.name;
-          if (!standard.test(name) && !attributeOf(target, name)) {
+          if (standard.test(name)) {
+            continue;
+          }
+          const def = attributeOf(target, name);
+          if (!def) {
             context.report({
               node: attr.name,
               messageId: "unknownAttribute",
               data: { element, name },
             });
+          } else if (def !== "property" && attr.value?.type === "Literal") {
+            const problem = valueProblem(def, attr.value.value);
+            if (problem) {
+              context.report({
+                node: attr.value,
+                messageId: problem,
+                data: {
+                  element,
+                  name,
+                  value: attr.value.value,
+                  values: def.values?.join(" / ") ?? "",
+                },
+              });
+            }
           }
         }
       },
