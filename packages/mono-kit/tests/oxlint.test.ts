@@ -275,3 +275,22 @@ describe("valid-usage: string APIs", () => {
     ],
   });
 });
+
+describe("valid-usage: dynamic values pass", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      tsx("<mk-button {...props} />"),
+      tsx(`${react}<MkButton {...props} variant={variant} size={size} />`),
+      tsx(
+        '<mk-button variant={wide ? "primary" : "link"} disabled={"false"} />',
+      ),
+      tsx("<mk-meter value={`${n}`} />"),
+      tsx("<mk-card><img slot={slot} /><b slot={`x${n}`} /></mk-card>"),
+      tsx("<mk-tabs onMkChange={f} onChnage={g} onclick={h} />"),
+      tsx(`${react}<MkButton className="wide" onClick={f} />`),
+      tsx(`${hono}<MkCard class="wide" onClick={f} />`),
+      tsx('<mk-card class="wide" className="wide" />'),
+    ],
+    invalid: [],
+  });
+});
