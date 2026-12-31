@@ -2,6 +2,7 @@
 // mk-* tags and the Mk* wrappers against the lists in data.ts. A plain object without imports, so
 // both linters load dist/oxlint.js as it is.
 import type { Plugin, Rule } from "vite-plus/lint/plugins";
+import { tags } from "./data";
 
 const validUsage: Rule = {
   meta: {
@@ -11,9 +12,26 @@ const validUsage: Rule = {
         "mono-kit のタグ・ラッパー・属性・slot・イベント名の誤りを止める",
     },
     schema: [],
-    messages: {},
+    messages: {
+      unknownTag: "{{name}} というタグはない",
+    },
   },
-  create: () => ({}),
+  create: (context) => ({
+    JSXOpeningElement(node) {
+      const { name } = node;
+      if (
+        name.type === "JSXIdentifier" &&
+        name.name.startsWith("mk-") &&
+        !Object.hasOwn(tags, name.name)
+      ) {
+        context.report({
+          node: name,
+          messageId: "unknownTag",
+          data: { name: name.name },
+        });
+      }
+    },
+  }),
 };
 
 type Config = {

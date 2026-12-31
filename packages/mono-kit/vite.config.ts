@@ -50,7 +50,12 @@ const base = {
 
 export default defineConfig({
   pack: [
-    { ...base, outDir: "dist", minify: true },
+    {
+      ...base,
+      entry: { ...base.entry, oxlint: "src/oxlint/_plugin.ts" },
+      outDir: "dist",
+      minify: true,
+    },
     {
       ...base,
       outDir: "dist-types",
