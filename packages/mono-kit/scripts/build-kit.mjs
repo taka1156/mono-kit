@@ -2,9 +2,9 @@
 // site serves at /cp/ (apps/backend copies it there): components.js, mk-*.js, react/, hono/,
 // chunks/, tokens.css, catalog.md, examples.md, custom-elements.json, data.json (the docs data).
 // The type declarations go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts,
-// react/, hono/ and chunks/ from vp pack, and hono.d.ts; the release package holds dist/ and dist-types/. It also
-// checks src/react/ and src/hono/ (the React and Hono wrappers, in Git; files starting with _ are
-// written by hand) against the same data, and rewrites them with --write.
+// react/, hono/ and chunks/ from vp pack; the release package holds dist/ and dist-types/. It
+// also checks src/react/ and src/hono/ (the React and Hono wrappers, in Git; files starting with
+// _ are written by hand) against the same data, and rewrites them with --write.
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -24,7 +24,6 @@ import { kitFiles } from "./kit/docs.ts";
 import { honoFiles } from "./kit/hono.ts";
 import { buildKit } from "./kit/kit.ts";
 import { reactFiles } from "./kit/react.ts";
-import { typeFiles } from "./kit/types.ts";
 
 const root = join(import.meta.dirname, "..");
 const cp = join(root, "dist");
@@ -54,8 +53,7 @@ walk(join(root, "src/components"));
 
 const { data, gaps, errors } = buildKit(sources, tokensCss, baseUrl);
 const files = kitFiles(data);
-const types = typeFiles(data);
-errors.push(...checkFiles(data, { ...files, ...types }));
+errors.push(...checkFiles(data, files));
 
 const write = (dir, out) => {
   for (const [path, text] of Object.entries(out)) {
@@ -112,13 +110,12 @@ if (errors.length) {
 // components.js (registers every component), mk-*.js (one component each, from src/entries/),
 // react/ and react/server/ (the React wrappers, from src/react/), hono/ and hono/server/ (the Hono
 // wrappers, from src/hono/), the chunks they share in chunks/ (Lit, @lit/react and _shared
-// included, once; React and Hono themselves stay outside), and their .d.ts in dist-types/, built by vp pack
-// (vite.config.ts).
+// included, once; React and Hono themselves stay outside), and their .d.ts in dist-types/, built
+// by vp pack (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 cpSync(join(root, "src/tokens.css"), join(cp, "tokens.css"));
 
 write(cp, files);
-write(typesDir, types);
 process.stdout.write(
-  `build:kit: dist/ (${Object.keys(files).length + 2} files) + dist-types/ (${Object.keys(types).length + 1} files, ${data.components.length} components, ${data.patterns.length} patterns)\n`,
+  `build:kit: dist/ (${Object.keys(files).length + 2} files) + dist-types/ (${data.components.length} components, ${data.patterns.length} patterns)\n`,
 );
