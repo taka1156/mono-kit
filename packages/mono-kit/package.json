@@ -58,8 +58,14 @@
         "default": "./dist/react/server/mk-*.js"
       },
       "./hono": {
-        "types": "./dist-types/hono.d.ts",
-        "default": "./dist/components.js"
+        "types": "./dist-types/hono/index.d.ts",
+        "browser": "./dist/hono/index.js",
+        "default": "./dist/hono/server/index.js"
+      },
+      "./hono/mk-*": {
+        "types": "./dist-types/hono/mk-*.d.ts",
+        "browser": "./dist/hono/mk-*.js",
+        "default": "./dist/hono/server/mk-*.js"
       },
       "./tokens.css": "./dist/tokens.css",
       "./package.json": "./package.json"
