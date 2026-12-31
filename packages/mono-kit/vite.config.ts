@@ -1,11 +1,37 @@
+import { readdirSync, existsSync } from "node:fs";
 import { defineConfig } from "vite-plus";
+import type { PackUserConfig } from "vite-plus/pack";
+
+const componentsDir = new URL("./src/components/", import.meta.url);
+
+const componentEntries = Object.fromEntries(
+  readdirSync(componentsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith("mk-"))
+    .map((entry) => entry.name)
+    .filter((name) =>
+      existsSync(new URL(`../entries/${name}.ts`, componentsDir)),
+    )
+    .sort()
+    .map((name) => [name, `src/entries/${name}.ts`]),
+);
 
 const base = {
-  entry: { components: "src/components/index.ts" },
+  entry: { components: "src/components/index.ts", ...componentEntries },
   platform: "browser" as const,
   fixedExtension: false,
   deps: { alwaysBundle: [/^@?lit([-/]|$)/], onlyBundle: false as const },
-};
+  outputOptions: {
+    chunkFileNames: "chunks/[name]-[hash].js",
+    codeSplitting: {
+      groups: [
+        {
+          name: "shared",
+          test: /src[\\/]components[\\/]_shared[\\/]/,
+        },
+      ],
+    },
+  },
+} satisfies PackUserConfig;
 
 export default defineConfig({
   pack: [

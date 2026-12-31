@@ -26,9 +26,10 @@ jobs:
             echo "tag $GITHUB_REF_NAME does not match packages/mono-kit/package.json version $version"
             exit 1
           fi
-      - run: vp run --filter mono-kit build
-      - run: vp pm pack --pack-destination "$RUNNER_TEMP/pack"
-        working-directory: packages/mono-kit
+      - run: |
+          vp run --filter mono-kit build
+          vp pm pack --filter mono-kit --pack-destination "$RUNNER_TEMP/pack"
+          vp run --filter mono-kit check:package --pack-destination "$RUNNER_TEMP/pack"
       - name: Attach the package to the release
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
