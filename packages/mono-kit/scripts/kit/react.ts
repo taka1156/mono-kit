@@ -102,7 +102,43 @@ function barrel(dirs: Map<string, Array<ComponentApi>>): string {
   ].join("\n");
 }
 
-/** The modules of src/react/ (file name → text): one per component directory, and index.ts. */
+const serverWrapper = (api: ComponentApi) =>
+  [
+    `export const ${pascal(api.tag)}: typeof Browser${pascal(api.tag)} = serverComponent({`,
+    `  tagName: ${JSON.stringify(api.tag)},`,
+    ...(api.attributes.some((a) => a.field)
+      ? [
+          "  attributes: {",
+          ...api.attributes.flatMap((a) =>
+            a.field ? [`    ${a.field}: ${JSON.stringify(a.name)},`] : [],
+          ),
+          "  },",
+        ]
+      : ["  attributes: {},"]),
+    `  events: [${api.events.map((e) => JSON.stringify(handlerName(e.name))).join(", ")}],`,
+    `  displayName: ${JSON.stringify(pascal(api.tag))},`,
+    "});",
+  ].join("\n");
+
+// server/<dir>.ts: the same wrappers for Node and Workers, typed as the browser ones (a type-only
+// import, so the element classes are never loaded).
+function serverModule(dir: string, apis: Array<ComponentApi>): string {
+  const types = apis
+    .map((a) => `${pascal(a.tag)} as Browser${pascal(a.tag)}`)
+    .sort((a, b) => a.localeCompare(b));
+  return [
+    'import { serverComponent } from "../_server";',
+    named(types, `../${dir}`, "import type"),
+    "",
+    apis.map(serverWrapper).join("\n\n"),
+    "",
+  ].join("\n");
+}
+
+/**
+ * The modules of src/react/ (path → text): one per component directory and index.ts, for the
+ * browser, and the same under server/ for Node and Workers.
+ */
 export function reactFiles(d: KitData): Record<string, string> {
   const dirs = reactDirs(d);
   return {
@@ -110,5 +146,12 @@ export function reactFiles(d: KitData): Record<string, string> {
       [...dirs].map(([dir, apis]) => [`${dir}.ts`, browserModule(dir, apis)]),
     ),
     "index.ts": barrel(dirs),
+    ...Object.fromEntries(
+      [...dirs].map(([dir, apis]) => [
+        `server/${dir}.ts`,
+        serverModule(dir, apis),
+      ]),
+    ),
+    "server/index.ts": barrel(dirs),
   };
 }

@@ -16,8 +16,14 @@
   "exports": {
     ".": "./src/components/index.ts",
     "./mk-*": "./src/entries/mk-*.ts",
-    "./react": "./src/react/index.ts",
-    "./react/mk-*": "./src/react/mk-*.ts",
+    "./react": {
+      "browser": "./src/react/index.ts",
+      "default": "./src/react/server/index.ts"
+    },
+    "./react/mk-*": {
+      "browser": "./src/react/mk-*.ts",
+      "default": "./src/react/server/mk-*.ts"
+    },
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"

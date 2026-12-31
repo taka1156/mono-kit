@@ -56,28 +56,32 @@ const files = kitFiles(data);
 const types = typeFiles(data);
 errors.push(...checkFiles(data, { ...files, ...types }));
 
+const write = (dir, out) => {
+  for (const [path, text] of Object.entries(out)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+};
+
 // src/react/ holds the React wrappers generated from the same data, in Git. With --write the
 // build writes them; without it the build fails when they differ from what the data gives.
+// Files starting with _ are written by hand.
 const reactDir = join(root, "src/react");
 const react = reactFiles(data);
+const reactNow = existsSync(reactDir)
+  ? readdirSync(reactDir, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile() && !e.name.startsWith("_"))
+      .map((e) => relative(reactDir, join(e.parentPath, e.name)))
+  : [];
 if (process.argv.includes("--write")) {
-  mkdirSync(reactDir, { recursive: true });
-  for (const name of readdirSync(reactDir)) {
-    if (!name.startsWith("_") && !(name in react)) {
-      rmSync(join(reactDir, name));
-    }
+  for (const name of reactNow.filter((n) => !(n in react))) {
+    rmSync(join(reactDir, name));
   }
-  for (const [name, text] of Object.entries(react)) {
-    writeFileSync(join(reactDir, name), text);
-  }
+  write(reactDir, react);
 } else {
-  // Files starting with _ are written by hand.
-  const current = (existsSync(reactDir) ? readdirSync(reactDir) : []).filter(
-    (n) => !n.startsWith("_"),
-  );
   for (const name of Object.keys(react)) {
     if (
-      !current.includes(name) ||
+      !reactNow.includes(name) ||
       readFileSync(join(reactDir, name), "utf8") !== react[name]
     ) {
       errors.push(
@@ -85,7 +89,7 @@ if (process.argv.includes("--write")) {
       );
     }
   }
-  for (const name of current.filter((n) => !(n in react))) {
+  for (const name of reactNow.filter((n) => !(n in react))) {
     errors.push(
       `src/react/${name} は抽出データから作られない（--write で消す）`,
     );
@@ -106,12 +110,6 @@ if (errors.length) {
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 cpSync(join(root, "src/tokens.css"), join(cp, "tokens.css"));
 
-const write = (dir, out) => {
-  for (const [path, text] of Object.entries(out)) {
-    mkdirSync(dirname(join(dir, path)), { recursive: true });
-    writeFileSync(join(dir, path), text);
-  }
-};
 write(cp, files);
 write(typesDir, types);
 process.stdout.write(
