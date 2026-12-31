@@ -1,10 +1,12 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
 // site serves at /cp/ (apps/backend copies it there): components.js, mk-*.js, react/, hono/,
-// chunks/, tokens.css, catalog.md, examples.md, custom-elements.json, data.json (the docs data).
+// chunks/, oxlint.js, tokens.css, catalog.md, examples.md, custom-elements.json, data.json (the
+// docs data).
 // The type declarations go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts,
 // react/, hono/ and chunks/ from vp pack; the release package holds dist/ and dist-types/. It
-// also checks src/react/ and src/hono/ (the React and Hono wrappers, in Git; files starting with
-// _ are written by hand) against the same data, and rewrites them with --write.
+// also checks src/react/ and src/hono/ (the React and Hono wrappers) and src/oxlint/data.ts (the
+// lists of the oxlint plugin), in Git (files starting with _ are written by hand), against the
+// same data, and rewrites them with --write.
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -23,6 +25,7 @@ import { checkFiles } from "./kit/check.ts";
 import { kitFiles } from "./kit/docs.ts";
 import { honoFiles } from "./kit/hono.ts";
 import { buildKit } from "./kit/kit.ts";
+import { oxlintFiles } from "./kit/oxlint.ts";
 import { reactFiles } from "./kit/react.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -62,12 +65,14 @@ const write = (dir, out) => {
   }
 };
 
-// src/react/ and src/hono/ hold the React and Hono wrappers generated from the same data, in Git.
-// With --write the build writes them; without it the build fails when they differ from what the
-// data gives. Files starting with _ are written by hand.
+// src/react/ and src/hono/ hold the React and Hono wrappers generated from the same data, and
+// src/oxlint/ the lists of the oxlint plugin, in Git. With --write the build writes them; without
+// it the build fails when they differ from what the data gives. Files starting with _ are written
+// by hand.
 for (const [name, out] of Object.entries({
   react: reactFiles(data),
   hono: honoFiles(data),
+  oxlint: await oxlintFiles(data),
 })) {
   const dir = join(root, "src", name);
   const now = existsSync(dir)
@@ -110,7 +115,8 @@ if (errors.length) {
 // components.js (registers every component), mk-*.js (one component each, from src/entries/),
 // react/ and react/server/ (the React wrappers, from src/react/), hono/ and hono/server/ (the Hono
 // wrappers, from src/hono/), the chunks they share in chunks/ (Lit, @lit/react and _shared
-// included, once; React and Hono themselves stay outside), and their .d.ts in dist-types/, built
+// included, once; React and Hono themselves stay outside), and their .d.ts in dist-types/, and
+// oxlint.js (the oxlint plugin with its lists, from src/oxlint/, one file without imports), built
 // by vp pack (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 cpSync(join(root, "src/tokens.css"), join(cp, "tokens.css"));

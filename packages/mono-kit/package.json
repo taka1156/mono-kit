@@ -68,6 +68,7 @@
         "browser": "./dist/hono/mk-*.js",
         "default": "./dist/hono/server/mk-*.js"
       },
+      "./oxlint": "./dist/oxlint.js",
       "./tokens.css": "./dist/tokens.css",
       "./package.json": "./package.json"
     }
