@@ -2,7 +2,7 @@
 // mk-* tags and the Mk* wrappers against the lists in data.ts. A plain object without imports, so
 // both linters load dist/oxlint.js as it is.
 import type { ESTree, Plugin, Rule } from "vite-plus/lint/plugins";
-import type { TagData } from "./_types";
+import type { AttributeData, TagData } from "./_types";
 import { tags } from "./data";
 
 /** A JSX element the rule checks: an mk-* tag, or an Mk* wrapper imported from mono-kit. */
@@ -16,6 +16,10 @@ const entries = new Set(Object.values(tags).map((t) => t.entry));
 // mono-kit/hono, mono-kit/react and their per-component entries (mono-kit/react/mk-tabs).
 const wrapperSource = /^mono-kit\/(?:hono|react)(?:\/(mk-[a-z-]+))?$/;
 
+// Attributes (and wrapper props) every element takes.
+const standard =
+  /^(?:class|className|for|htmlFor|id|style|slot|part|role|tabindex|tabIndex|hidden|title|key|ref|aria-.+|data-.+|on.+)$/;
+
 // The wrapper `name` exported by mono-kit/hono or mono-kit/react (or by its entry, when given).
 const wrapperIn = (
   name: string,
@@ -25,6 +29,21 @@ const wrapperIn = (
   return found && (!entry || found.data.entry === entry)
     ? { ...found, wrapper: true }
     : undefined;
+};
+
+// A tag takes its attributes by name; a wrapper takes them by prop, and the element properties.
+const attributeOf = (
+  target: Target,
+  name: string,
+): AttributeData | "property" | undefined => {
+  const { attributes, properties } = target.data;
+  if (!target.wrapper) {
+    return Object.hasOwn(attributes, name) ? attributes[name] : undefined;
+  }
+  return (
+    Object.values(attributes).find((a) => a.prop === name) ??
+    (properties.includes(name) ? "property" : undefined)
+  );
 };
 
 const exportName = (name: ESTree.ModuleExportName) =>
@@ -42,6 +61,7 @@ const validUsage: Rule = {
       unknownTag: "{{name}} というタグはない",
       unknownWrapper: "{{name}} は {{source}} にない",
       unknownEntry: "{{source}} という入口はない",
+      unknownAttribute: "{{element}} に {{name}} 属性はない",
     },
   },
   create: (context) => {
@@ -133,7 +153,27 @@ const validUsage: Rule = {
         }
       },
       JSXOpeningElement(node) {
-        targetOf(node.name);
+        const target = targetOf(node.name);
+        if (!target) {
+          return;
+        }
+        const element = target.wrapper ? target.data.wrapper : target.tag;
+        for (const attr of node.attributes) {
+          if (
+            attr.type !== "JSXAttribute" ||
+            attr.name.type !== "JSXIdentifier"
+          ) {
+            continue;
+          }
+          const name = attr.name.name;
+          if (!standard.test(name) && !attributeOf(target, name)) {
+            context.report({
+              node: attr.name,
+              messageId: "unknownAttribute",
+              data: { element, name },
+            });
+          }
+        }
       },
     };
   },

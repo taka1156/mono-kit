@@ -57,3 +57,38 @@ describe("valid-usage: tags and wrappers exist", () => {
     ],
   });
 });
+
+const react = 'import { MkButton, MkLinkCard } from "mono-kit/react";\n';
+
+describe("valid-usage: attribute names", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      tsx('<mk-button variant="primary" disabled label="x" />'),
+      tsx('<mk-link-card card-type="x" ogp-origin="y" />'),
+      tsx(
+        '<mk-button class="a" id="b" style="" slot="icon" part="p" role="r" tabindex="0" hidden title="t" key="k" ref={r} aria-label="l" data-x="1" onClick={f} />',
+      ),
+      tsx(`${react}<MkLinkCard cardType="x" ogpOrigin="y" className="a" />`),
+      tsx(`${react}<MkButton expanded="true" htmlFor="x" tabIndex={0} />`),
+      tsx('import { MkButton } from "./ui"; <MkButton varient="x" />;'),
+    ],
+    invalid: [
+      {
+        ...tsx('<mk-button varient="primary" />'),
+        errors: [{ message: "mk-button に varient 属性はない" }],
+      },
+      {
+        ...tsx("<mk-link-card cardType='x' />"),
+        errors: [{ message: "mk-link-card に cardType 属性はない" }],
+      },
+      {
+        ...tsx(`${react}<MkLinkCard card-type="x" />`),
+        errors: [{ message: "MkLinkCard に card-type 属性はない" }],
+      },
+      {
+        ...tsx("<mk-tabs onChange={f} lable='x' />"),
+        errors: [{ message: "mk-tabs に lable 属性はない" }],
+      },
+    ],
+  });
+});
