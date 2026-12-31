@@ -17,6 +17,10 @@ const pictureStyles = css`
   }
 `;
 
+export type MkSplashEvents = {
+  "mk-close": { reason: "method" };
+};
+
 /**
  * A splash screen: a full-viewport overlay with the page background that centers what goes
  * inside (an img, picture or svg, such as an animated logo) and fits it in the viewport.
@@ -29,6 +33,7 @@ const pictureStyles = css`
  */
 export class MkSplash extends LitElement {
   static events = ["mk-close"] as const;
+  declare static readonly eventTypes: MkSplashEvents;
 
   static properties = {
     open: { type: Boolean, reflect: true },

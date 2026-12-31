@@ -3,6 +3,11 @@ import { base, emit } from "../_shared/base";
 import { defineElement } from "../_shared/define";
 import { isTag } from "../_shared/guards";
 
+export type MkSeekEvents = {
+  "mk-input": { value: number };
+  "mk-change": { value: number };
+};
+
 /**
  * A seek bar on a native range input, like a video player's: click or drag it to jump, or move
  * it with the arrow keys. The part up to the thumb is filled with the accent. The step is 1.
@@ -13,6 +18,7 @@ import { isTag } from "../_shared/guards";
  */
 export class MkSeek extends LitElement {
   static events = ["mk-input", "mk-change"] as const;
+  declare static readonly eventTypes: MkSeekEvents;
 
   static properties = {
     value: { type: Number },

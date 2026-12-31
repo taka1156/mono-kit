@@ -10,6 +10,10 @@ const isPicker = (n: unknown): n is MkAccentPicker =>
 const isAccent = (n: unknown): n is MkAccent =>
   isHTMLElement(n) && n.localName === "mk-accent";
 
+export type MkAccentPickerEvents = {
+  "mk-change": { index: number; value: string | undefined; item: MkAccent };
+};
+
 /**
  * A row of accent swatches to pick one accent preset from, e.g. on a settings page.
  * <mk-accent-picker label="Accent"><mk-accent value="teal" selected>Teal</mk-accent><mk-accent value="cyan">Cyan</mk-accent></mk-accent-picker>
@@ -21,6 +25,7 @@ const isAccent = (n: unknown): n is MkAccent =>
  */
 export class MkAccentPicker extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkAccentPickerEvents;
 
   static properties = { label: {}, size: { reflect: true } };
   static styles = [

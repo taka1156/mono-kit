@@ -1,5 +1,6 @@
 import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 
 export default defineConfig({
   staged: {
@@ -21,7 +22,20 @@ export default defineConfig({
         test: {
           name: "mono-kit",
           include: ["packages/mono-kit/tests/**/*.test.ts"],
+          exclude: ["**/node_modules/**", "packages/mono-kit/tests/browser/**"],
           environment: "happy-dom",
+        },
+      },
+      {
+        test: {
+          name: "mono-kit-browser",
+          include: ["packages/mono-kit/tests/browser/**/*.test.ts"],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: "chromium" }],
+          },
         },
       },
     ],

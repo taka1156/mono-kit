@@ -2,6 +2,10 @@ import { LitElement, css, html } from "lit";
 import { base, emit } from "../_shared/base";
 import { defineElement } from "../_shared/define";
 
+export type MkTocEvents = {
+  "mk-change": { href: string };
+};
+
 /**
  * A table of contents for the headings of the page.
  * <mk-toc label="Contents"><a href="#intro">Intro</a><a href="#setup" data-level="3">Setup</a></mk-toc>
@@ -13,6 +17,7 @@ import { defineElement } from "../_shared/define";
  */
 export class MkToc extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkTocEvents;
   static properties = { label: {}, offset: { type: Number } };
 
   static styles = [

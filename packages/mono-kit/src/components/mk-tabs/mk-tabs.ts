@@ -10,6 +10,10 @@ const isTabs = (n: unknown): n is MkTabs =>
 const isTab = (n: unknown): n is MkTab =>
   isHTMLElement(n) && n.localName === "mk-tab";
 
+export type MkTabsEvents = {
+  "mk-change": { index: number; tab: MkTab };
+};
+
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
  * <mk-tabs label="Views"><mk-tab selected>One</mk-tab><mk-tab>Two</mk-tab></mk-tabs>
@@ -19,6 +23,7 @@ const isTab = (n: unknown): n is MkTab =>
  */
 export class MkTabs extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkTabsEvents;
 
   static properties = { variant: { reflect: true }, label: {} };
   static styles = [

@@ -4,10 +4,15 @@ import { defineElement } from "../_shared/define";
 import { activeElement } from "../_shared/focus";
 import { isHTMLElement, isShadowRoot } from "../_shared/guards";
 import { MkPopoverBase } from "../_shared/popover";
+import type { MkPopoverEvents } from "../_shared/popover";
 
 // An mk-menu-item (told by its tag name: instanceof is not used).
 const isMenuItem = (n: unknown): n is MkMenuItem =>
   isHTMLElement(n) && n.localName === "mk-menu-item";
+
+export type MkDropdownEvents = MkPopoverEvents & {
+  "mk-select": { value: string | undefined; item: MkMenuItem };
+};
 
 /**
  * A menu opened from a trigger, built on the same popover as mk-popover. The trigger goes in
@@ -21,6 +26,7 @@ const isMenuItem = (n: unknown): n is MkMenuItem =>
  */
 export class MkDropdown extends MkPopoverBase {
   static events = [...MkPopoverBase.events, "mk-select"] as const;
+  declare static readonly eventTypes: MkDropdownEvents;
 
   static styles = [
     ...MkPopoverBase.styles,

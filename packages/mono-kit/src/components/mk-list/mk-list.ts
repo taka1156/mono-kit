@@ -10,6 +10,10 @@ const isList = (n: unknown): n is MkList =>
 const isListItem = (n: unknown): n is MkListItem =>
   isHTMLElement(n) && n.localName === "mk-list-item";
 
+export type MkListEvents = {
+  "mk-change": { index: number; value: string | undefined; item: MkListItem };
+};
+
 /**
  * A vertical list to pick one item from, e.g. the views of a page in a side drawer.
  * <mk-list label="Views"><mk-list-item value="a" selected>A</mk-list-item><mk-list-item value="b">B</mk-list-item></mk-list>
@@ -19,6 +23,7 @@ const isListItem = (n: unknown): n is MkListItem =>
  */
 export class MkList extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkListEvents;
 
   static properties = { label: {} };
   static styles = [
