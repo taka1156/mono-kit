@@ -1,8 +1,34 @@
 // The mono-kit plugin for oxlint (and ESLint): one rule, mono-kit/valid-usage, which checks the
 // mk-* tags and the Mk* wrappers against the lists in data.ts. A plain object without imports, so
 // both linters load dist/oxlint.js as it is.
-import type { Plugin, Rule } from "vite-plus/lint/plugins";
+import type { ESTree, Plugin, Rule } from "vite-plus/lint/plugins";
+import type { TagData } from "./_types";
 import { tags } from "./data";
+
+/** A JSX element the rule checks: an mk-* tag, or an Mk* wrapper imported from mono-kit. */
+type Target = { tag: string; data: TagData; wrapper: boolean };
+
+const byWrapper = new Map(
+  Object.entries(tags).map(([tag, data]) => [data.wrapper, { tag, data }]),
+);
+const entries = new Set(Object.values(tags).map((t) => t.entry));
+
+// mono-kit/hono, mono-kit/react and their per-component entries (mono-kit/react/mk-tabs).
+const wrapperSource = /^mono-kit\/(?:hono|react)(?:\/(mk-[a-z-]+))?$/;
+
+// The wrapper `name` exported by mono-kit/hono or mono-kit/react (or by its entry, when given).
+const wrapperIn = (
+  name: string,
+  entry: string | undefined,
+): Target | undefined => {
+  const found = byWrapper.get(name);
+  return found && (!entry || found.data.entry === entry)
+    ? { ...found, wrapper: true }
+    : undefined;
+};
+
+const exportName = (name: ESTree.ModuleExportName) =>
+  name.type === "Identifier" ? name.name : name.value;
 
 const validUsage: Rule = {
   meta: {
@@ -14,24 +40,103 @@ const validUsage: Rule = {
     schema: [],
     messages: {
       unknownTag: "{{name}} というタグはない",
+      unknownWrapper: "{{name}} は {{source}} にない",
+      unknownEntry: "{{source}} という入口はない",
     },
   },
-  create: (context) => ({
-    JSXOpeningElement(node) {
-      const { name } = node;
-      if (
-        name.type === "JSXIdentifier" &&
-        name.name.startsWith("mk-") &&
-        !Object.hasOwn(tags, name.name)
-      ) {
+  create: (context) => {
+    // Local names of the wrappers imported from mono-kit, and of `import * as mk` namespaces.
+    const wrappers = new Map<string, Target>();
+    const namespaces = new Map<
+      string,
+      { entry: string | undefined; source: string }
+    >();
+
+    const imports = (node: ESTree.ImportDeclaration) => {
+      const source = node.source.value;
+      const m = wrapperSource.exec(source);
+      if (!m) {
+        return;
+      }
+      const entry = m[1];
+      if (entry && !entries.has(entry)) {
+        context.report({
+          node: node.source,
+          messageId: "unknownEntry",
+          data: { source },
+        });
+        return;
+      }
+      for (const s of node.specifiers) {
+        if (s.type === "ImportNamespaceSpecifier") {
+          namespaces.set(s.local.name, { entry, source });
+        } else if (s.type === "ImportSpecifier") {
+          const name = exportName(s.imported);
+          const target = wrapperIn(name, entry);
+          if (target) {
+            wrappers.set(s.local.name, target);
+          } else {
+            context.report({
+              node: s.imported,
+              messageId: "unknownWrapper",
+              data: { name, source },
+            });
+          }
+        }
+      }
+    };
+
+    // The tag or wrapper an element names; reports a name that does not exist.
+    const targetOf = (name: ESTree.JSXElementName): Target | undefined => {
+      if (name.type === "JSXIdentifier") {
+        if (wrappers.has(name.name)) {
+          return wrappers.get(name.name);
+        }
+        if (!name.name.startsWith("mk-")) {
+          return undefined;
+        }
+        if (Object.hasOwn(tags, name.name)) {
+          return { tag: name.name, data: tags[name.name], wrapper: false };
+        }
         context.report({
           node: name,
           messageId: "unknownTag",
           data: { name: name.name },
         });
+        return undefined;
       }
-    },
-  }),
+      const ns =
+        name.type === "JSXMemberExpression" &&
+        name.object.type === "JSXIdentifier"
+          ? namespaces.get(name.object.name)
+          : undefined;
+      if (ns && name.type === "JSXMemberExpression") {
+        const target = wrapperIn(name.property.name, ns.entry);
+        if (!target) {
+          context.report({
+            node: name.property,
+            messageId: "unknownWrapper",
+            data: { name: name.property.name, source: ns.source },
+          });
+        }
+        return target;
+      }
+      return undefined;
+    };
+
+    return {
+      Program(node) {
+        for (const statement of node.body) {
+          if (statement.type === "ImportDeclaration") {
+            imports(statement);
+          }
+        }
+      },
+      JSXOpeningElement(node) {
+        targetOf(node.name);
+      },
+    };
+  },
 };
 
 type Config = {
