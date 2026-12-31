@@ -8,6 +8,10 @@ const anchorSupported =
   typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
 let count = 0;
 
+export type MkPopoverEvents = {
+  "mk-toggle": { open: boolean };
+};
+
 // Shared by mk-popover and mk-dropdown. A trigger written by the consumer (slot="trigger")
 // opens a native popover (popover="auto": Esc and a click outside close it) placed next to
 // the trigger with CSS anchor positioning. placement: bottom (default), top, left or right.

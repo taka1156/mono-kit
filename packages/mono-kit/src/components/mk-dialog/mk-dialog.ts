@@ -7,6 +7,10 @@ import { closeIcon } from "../_shared/icons";
 
 type CloseReason = "escape" | "button" | "method";
 
+export type MkDialogEvents = {
+  "mk-close": { reason: CloseReason };
+};
+
 /**
  * A modal dialog on a native <dialog>. Esc and the close button close it; a click on the
  * backdrop does not. Focus goes back to where it was when the dialog opened.

@@ -56,6 +56,10 @@ export class MkToastRegion extends LitElement {
   }
 }
 
+export type MkToastEvents = {
+  "mk-close": Record<string, never>;
+};
+
 /**
  * One toast. tone: info (default), ok, warn or danger. The title goes in slot="title", the
  * text inside, a button in slot="action". The close button fires `mk-close`; remove the toast
