@@ -163,7 +163,7 @@ The docs are in Japanese. Attributes, properties, events, slots and parts are re
 
 ### Package (GitHub Release)
 
-Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the same `components.js` and `tokens.css` as `/cp/` and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and `hono.d.ts`, generated from the API data by `packages/mono-kit/scripts/kit/types.ts`; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
+Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the same `components.js` and `tokens.css` as `/cp/` and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and those of the per-component entries and the React and Hono wrappers (`mk-*.d.ts`, `react/`, `hono/`), also from vp pack; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
 
 A project with a build puts the release URL in its dependencies:
 
@@ -174,11 +174,11 @@ A project with a build puts the release URL in its dependencies:
 and imports it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
 
 ```ts
-import "mono-kit/hono";
+import "mono-kit";
 import "mono-kit/tokens.css";
 ```
 
-`mono-kit/hono` also types the `mk-*` tags in hono/jsx; without hono/jsx, `import "mono-kit"` types `querySelector("mk-…")` and the element properties and methods. Plain HTML pages keep loading `/cp/`.
+`import "mono-kit"` also types `querySelector("mk-…")` and the element properties and methods. In hono/jsx, the wrappers from `mono-kit/hono` (`import { MkButton } from "mono-kit/hono"`) type the props and the event handlers; in the browser (`hono/jsx/dom`) a wrapper registers its elements, and on the server it renders only the tag and its attributes. Plain HTML pages keep loading `/cp/`.
 
 ### Worker and OGP API
 

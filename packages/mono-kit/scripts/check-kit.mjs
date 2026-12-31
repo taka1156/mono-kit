@@ -73,6 +73,15 @@ checkSame(
   "dist-types/react/mk-*.d.ts",
   generatedNames(join(typesDir, "react"), ".d.ts"),
 );
+checkSame("dist/hono/mk-*.js", generatedNames(join(distDir, "hono"), ".js"));
+checkSame(
+  "dist/hono/server/mk-*.js",
+  generatedNames(join(distDir, "hono/server"), ".js"),
+);
+checkSame(
+  "dist-types/hono/mk-*.d.ts",
+  generatedNames(join(typesDir, "hono"), ".d.ts"),
+);
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const expectedExports = {
@@ -86,6 +95,16 @@ const expectedExports = {
     types: "./dist-types/react/mk-*.d.ts",
     browser: "./dist/react/mk-*.js",
     default: "./dist/react/server/mk-*.js",
+  },
+  "./hono": {
+    types: "./dist-types/hono/index.d.ts",
+    browser: "./dist/hono/index.js",
+    default: "./dist/hono/server/index.js",
+  },
+  "./hono/mk-*": {
+    types: "./dist-types/hono/mk-*.d.ts",
+    browser: "./dist/hono/mk-*.js",
+    default: "./dist/hono/server/mk-*.js",
   },
 };
 

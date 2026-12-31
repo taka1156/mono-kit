@@ -11,7 +11,9 @@
     "*.css",
     "./dist/components.js",
     "./dist/mk-*.js",
-    "./src/components/**"
+    "./dist/chunks/*",
+    "./src/components/**",
+    "./src/entries/*"
   ],
   "exports": {
     ".": "./src/components/index.ts",
@@ -23,6 +25,14 @@
     "./react/mk-*": {
       "browser": "./src/react/mk-*.ts",
       "default": "./src/react/server/mk-*.ts"
+    },
+    "./hono": {
+      "browser": "./src/hono/index.ts",
+      "default": "./src/hono/server/index.ts"
+    },
+    "./hono/mk-*": {
+      "browser": "./src/hono/mk-*.ts",
+      "default": "./src/hono/server/mk-*.ts"
     },
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
@@ -49,8 +59,14 @@
         "default": "./dist/react/server/mk-*.js"
       },
       "./hono": {
-        "types": "./dist-types/hono.d.ts",
-        "default": "./dist/components.js"
+        "types": "./dist-types/hono/index.d.ts",
+        "browser": "./dist/hono/index.js",
+        "default": "./dist/hono/server/index.js"
+      },
+      "./hono/mk-*": {
+        "types": "./dist-types/hono/mk-*.d.ts",
+        "browser": "./dist/hono/mk-*.js",
+        "default": "./dist/hono/server/mk-*.js"
       },
       "./tokens.css": "./dist/tokens.css",
       "./package.json": "./package.json"
@@ -65,6 +81,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
+    "hono": "^5.0.5",
     "lit": "^3.3.3",
     "publint": "^0.3.25",
     "react": "^19.3.1",
@@ -73,9 +90,13 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
+    "hono": "^5.0.0",
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }
