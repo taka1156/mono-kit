@@ -112,7 +112,7 @@ if (errors.length) {
 // components.js (registers every component), mk-*.js (one component each, from src/entries/),
 // react/ and react/server/ (the React wrappers, from src/react/), hono/ and hono/server/ (the Hono
 // wrappers, from src/hono/), the chunks they share in chunks/ (Lit, @lit/react and _shared
-// included, once; React itself stays outside), and their .d.ts in dist-types/, built by vp pack
+// included, once; React and Hono themselves stay outside), and their .d.ts in dist-types/, built by vp pack
 // (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 cpSync(join(root, "src/tokens.css"), join(cp, "tokens.css"));
