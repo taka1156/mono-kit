@@ -23,6 +23,7 @@ export type MkDialogEvents = {
  */
 export class MkDialog extends LitElement {
   static events = ["mk-close"] as const;
+  declare static readonly eventTypes: MkDialogEvents;
 
   static properties = {
     open: { type: Boolean, reflect: true },

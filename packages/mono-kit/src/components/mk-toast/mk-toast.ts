@@ -68,6 +68,7 @@ export type MkToastEvents = {
  */
 export class MkToast extends LitElement {
   static events = ["mk-close"] as const;
+  declare static readonly eventTypes: MkToastEvents;
 
   static properties = {
     tone: { reflect: true },

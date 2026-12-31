@@ -26,6 +26,7 @@ export type MkDropdownEvents = MkPopoverEvents & {
  */
 export class MkDropdown extends MkPopoverBase {
   static events = [...MkPopoverBase.events, "mk-select"] as const;
+  declare static readonly eventTypes: MkDropdownEvents;
 
   static styles = [
     ...MkPopoverBase.styles,

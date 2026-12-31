@@ -20,6 +20,7 @@ export type MkPopoverEvents = {
 export abstract class MkPopoverBase extends LitElement {
   // Widened so a subclass can add its own (mk-dropdown adds mk-select).
   static events: ReadonlyArray<`mk-${string}`> = ["mk-toggle"];
+  declare static readonly eventTypes: MkPopoverEvents;
 
   static properties = {
     open: { type: Boolean, reflect: true },

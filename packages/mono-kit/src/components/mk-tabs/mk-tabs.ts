@@ -23,6 +23,7 @@ export type MkTabsEvents = {
  */
 export class MkTabs extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkTabsEvents;
 
   static properties = { variant: { reflect: true }, label: {} };
   static styles = [

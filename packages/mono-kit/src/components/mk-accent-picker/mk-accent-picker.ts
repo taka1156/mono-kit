@@ -25,6 +25,7 @@ export type MkAccentPickerEvents = {
  */
 export class MkAccentPicker extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkAccentPickerEvents;
 
   static properties = { label: {}, size: { reflect: true } };
   static styles = [

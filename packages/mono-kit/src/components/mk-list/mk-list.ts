@@ -23,6 +23,7 @@ export type MkListEvents = {
  */
 export class MkList extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkListEvents;
 
   static properties = { label: {} };
   static styles = [

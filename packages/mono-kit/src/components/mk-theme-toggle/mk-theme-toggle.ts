@@ -17,6 +17,7 @@ export type MkThemeToggleEvents = {
  */
 export class MkThemeToggle extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkThemeToggleEvents;
 
   static properties = { theme: { reflect: true }, label: {} };
   static styles = [

@@ -33,6 +33,7 @@ export type MkSplashEvents = {
  */
 export class MkSplash extends LitElement {
   static events = ["mk-close"] as const;
+  declare static readonly eventTypes: MkSplashEvents;
 
   static properties = {
     open: { type: Boolean, reflect: true },

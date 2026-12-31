@@ -18,6 +18,7 @@ export type MkSeekEvents = {
  */
 export class MkSeek extends LitElement {
   static events = ["mk-input", "mk-change"] as const;
+  declare static readonly eventTypes: MkSeekEvents;
 
   static properties = {
     value: { type: Number },

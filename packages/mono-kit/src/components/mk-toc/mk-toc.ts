@@ -17,6 +17,7 @@ export type MkTocEvents = {
  */
 export class MkToc extends LitElement {
   static events = ["mk-change"] as const;
+  declare static readonly eventTypes: MkTocEvents;
   static properties = { label: {}, offset: { type: Number } };
 
   static styles = [
