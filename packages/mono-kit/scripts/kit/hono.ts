@@ -29,17 +29,30 @@ const eventsType = (api: ComponentApi) => `${api.className}Events`;
 const handlerProp = (api: ComponentApi, event: string) =>
   `  ${handlerName(event)}?: (event: CustomEvent<${eventsType(api)}[${JSON.stringify(event)}]>) => void;`;
 
+const elementType = (api: ComponentApi) => `${api.className}Element`;
+
+/** The element's properties without an attribute: set on the element, never on the tag. */
+const propertyOnly = (api: ComponentApi) =>
+  api.properties.filter((p) => !p.attribute).map((p) => p.name);
+
 function propsDeclaration(api: ComponentApi): string {
+  const standard = `MkProps<${elementType(api)}>`;
   const props = [
     ...api.attributes.map(
       (a) => `  ${key(propName(a))}?: ${attributeType(a)};`,
     ),
+    ...propertyOnly(api).map(
+      (name) =>
+        `  ${key(name)}?: ${elementType(api)}[${JSON.stringify(name)}];`,
+    ),
     ...api.events.map((e) => handlerProp(api, e.name)),
   ];
   if (!props.length) {
-    return `type ${propsType(api)} = MkProps;`;
+    return `type ${propsType(api)} = ${standard};`;
   }
-  return [`type ${propsType(api)} = MkProps & {`, ...props, "};"].join("\n");
+  return [`type ${propsType(api)} = ${standard} & {`, ...props, "};"].join(
+    "\n",
+  );
 }
 
 const attributesOption = (api: ComponentApi) =>
@@ -58,6 +71,9 @@ const wrapper = (api: ComponentApi) =>
     `export const ${pascal(api.tag)} = domComponent<${propsType(api)}>({`,
     `  tagName: ${JSON.stringify(api.tag)},`,
     ...attributesOption(api),
+    `  properties: [${propertyOnly(api)
+      .map((name) => JSON.stringify(name))
+      .join(", ")}],`,
     ...(api.events.length
       ? [
           "  events: {",
@@ -72,12 +88,15 @@ const wrapper = (api: ComponentApi) =>
   ].join("\n");
 
 function domModule(dir: string, apis: Array<ComponentApi>): string {
-  const maps = apis
-    .flatMap((a) => (a.events.length ? [eventsType(a)] : []))
+  const types = apis
+    .flatMap((a) => [
+      elementType(a),
+      ...(a.events.length ? [eventsType(a)] : []),
+    ])
     .sort((a, b) => a.localeCompare(b));
   return [
     `import "../entries/${dir}";`,
-    ...(maps.length ? [named(maps, `../entries/${dir}`, "import type")] : []),
+    named(types, `../entries/${dir}`, "import type"),
     'import { domComponent } from "./_dom";',
     'import type { MkProps } from "./_props";',
     "",

@@ -1,13 +1,17 @@
 import "../entries/mk-toast";
-import type { MkToastEvents } from "../entries/mk-toast";
+import type {
+  MkToastElement,
+  MkToastEvents,
+  MkToastRegionElement,
+} from "../entries/mk-toast";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkToastRegionProps = MkProps & {
+type MkToastRegionProps = MkProps<MkToastRegionElement> & {
   placement?: "bottom-end" | "bottom-start" | "top-end" | "top-start";
 };
 
-type MkToastProps = MkProps & {
+type MkToastProps = MkProps<MkToastElement> & {
   tone?: "info" | "ok" | "warn" | "danger";
   closeLabel?: string;
   onClose?: (event: CustomEvent<MkToastEvents["mk-close"]>) => void;
@@ -18,6 +22,7 @@ export const MkToastRegion = domComponent<MkToastRegionProps>({
   attributes: {
     placement: "placement",
   },
+  properties: [],
   events: {},
   displayName: "MkToastRegion",
 });
@@ -28,6 +33,7 @@ export const MkToast = domComponent<MkToastProps>({
     tone: "tone",
     closeLabel: "close-label",
   },
+  properties: [],
   events: {
     onClose: "mk-close",
   },

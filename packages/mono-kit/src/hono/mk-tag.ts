@@ -1,8 +1,9 @@
 import "../entries/mk-tag";
+import type { MkTagElement } from "../entries/mk-tag";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTagProps = MkProps & {
+type MkTagProps = MkProps<MkTagElement> & {
   selected?: boolean;
 };
 
@@ -11,6 +12,7 @@ export const MkTag = domComponent<MkTagProps>({
   attributes: {
     selected: "selected",
   },
+  properties: [],
   events: {},
   displayName: "MkTag",
 });

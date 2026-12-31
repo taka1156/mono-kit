@@ -1,9 +1,9 @@
 import "../entries/mk-splash";
-import type { MkSplashEvents } from "../entries/mk-splash";
+import type { MkSplashElement, MkSplashEvents } from "../entries/mk-splash";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkSplashProps = MkProps & {
+type MkSplashProps = MkProps<MkSplashElement> & {
   open?: boolean;
   onClose?: (event: CustomEvent<MkSplashEvents["mk-close"]>) => void;
 };
@@ -13,6 +13,7 @@ export const MkSplash = domComponent<MkSplashProps>({
   attributes: {
     open: "open",
   },
+  properties: [],
   events: {
     onClose: "mk-close",
   },

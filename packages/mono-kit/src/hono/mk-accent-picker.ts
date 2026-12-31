@@ -1,15 +1,19 @@
 import "../entries/mk-accent-picker";
-import type { MkAccentPickerEvents } from "../entries/mk-accent-picker";
+import type {
+  MkAccentElement,
+  MkAccentPickerElement,
+  MkAccentPickerEvents,
+} from "../entries/mk-accent-picker";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkAccentPickerProps = MkProps & {
+type MkAccentPickerProps = MkProps<MkAccentPickerElement> & {
   label?: string;
   size?: "sm";
   onChange?: (event: CustomEvent<MkAccentPickerEvents["mk-change"]>) => void;
 };
 
-type MkAccentProps = MkProps & {
+type MkAccentProps = MkProps<MkAccentElement> & {
   value?: string;
   selected?: boolean;
 };
@@ -20,6 +24,7 @@ export const MkAccentPicker = domComponent<MkAccentPickerProps>({
     label: "label",
     size: "size",
   },
+  properties: [],
   events: {
     onChange: "mk-change",
   },
@@ -32,6 +37,7 @@ export const MkAccent = domComponent<MkAccentProps>({
     value: "value",
     selected: "selected",
   },
+  properties: [],
   events: {},
   displayName: "MkAccent",
 });

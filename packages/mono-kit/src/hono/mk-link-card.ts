@@ -1,8 +1,9 @@
 import "../entries/mk-link-card";
+import type { MkLinkCardElement } from "../entries/mk-link-card";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkLinkCardProps = MkProps & {
+type MkLinkCardProps = MkProps<MkLinkCardElement> & {
   layout?: "row" | "vert" | "auto";
   href?: string;
   cardType?: string;
@@ -17,6 +18,7 @@ export const MkLinkCard = domComponent<MkLinkCardProps>({
     cardType: "card-type",
     ogpOrigin: "ogp-origin",
   },
+  properties: [],
   events: {},
   displayName: "MkLinkCard",
 });

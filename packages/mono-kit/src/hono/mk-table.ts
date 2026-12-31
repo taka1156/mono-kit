@@ -1,8 +1,9 @@
 import "../entries/mk-table";
+import type { MkTableElement } from "../entries/mk-table";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTableProps = MkProps & {
+type MkTableProps = MkProps<MkTableElement> & {
   variant?: "plain" | "striped";
 };
 
@@ -11,6 +12,7 @@ export const MkTable = domComponent<MkTableProps>({
   attributes: {
     variant: "variant",
   },
+  properties: [],
   events: {},
   displayName: "MkTable",
 });

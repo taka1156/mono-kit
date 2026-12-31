@@ -1,8 +1,9 @@
 import "../entries/mk-panel";
+import type { MkPanelElement } from "../entries/mk-panel";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkPanelProps = MkProps & {
+type MkPanelProps = MkProps<MkPanelElement> & {
   variant?: "plain" | "accent";
 };
 
@@ -11,6 +12,7 @@ export const MkPanel = domComponent<MkPanelProps>({
   attributes: {
     variant: "variant",
   },
+  properties: [],
   events: {},
   displayName: "MkPanel",
 });

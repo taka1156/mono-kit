@@ -1,8 +1,9 @@
 import "../entries/mk-button";
+import type { MkButtonElement } from "../entries/mk-button";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkButtonProps = MkProps & {
+type MkButtonProps = MkProps<MkButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
@@ -23,6 +24,7 @@ export const MkButton = domComponent<MkButtonProps>({
     expanded: "aria-expanded",
     haspopup: "aria-haspopup",
   },
+  properties: [],
   events: {},
   displayName: "MkButton",
 });

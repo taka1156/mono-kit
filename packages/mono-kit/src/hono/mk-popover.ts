@@ -1,9 +1,9 @@
 import "../entries/mk-popover";
-import type { MkPopoverEvents } from "../entries/mk-popover";
+import type { MkPopoverElement, MkPopoverEvents } from "../entries/mk-popover";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkPopoverProps = MkProps & {
+type MkPopoverProps = MkProps<MkPopoverElement> & {
   open?: boolean;
   placement?: "bottom" | "top" | "left" | "right";
   onToggle?: (event: CustomEvent<MkPopoverEvents["mk-toggle"]>) => void;
@@ -15,6 +15,7 @@ export const MkPopover = domComponent<MkPopoverProps>({
     open: "open",
     placement: "placement",
   },
+  properties: [],
   events: {
     onToggle: "mk-toggle",
   },

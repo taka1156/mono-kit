@@ -1,8 +1,9 @@
 import "../entries/mk-avatar";
+import type { MkAvatarElement } from "../entries/mk-avatar";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkAvatarProps = MkProps & {
+type MkAvatarProps = MkProps<MkAvatarElement> & {
   size?: "sm" | "md" | "lg";
 };
 
@@ -11,6 +12,7 @@ export const MkAvatar = domComponent<MkAvatarProps>({
   attributes: {
     size: "size",
   },
+  properties: [],
   events: {},
   displayName: "MkAvatar",
 });

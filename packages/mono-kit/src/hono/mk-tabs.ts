@@ -1,15 +1,19 @@
 import "../entries/mk-tabs";
-import type { MkTabsEvents } from "../entries/mk-tabs";
+import type {
+  MkTabElement,
+  MkTabsElement,
+  MkTabsEvents,
+} from "../entries/mk-tabs";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTabsProps = MkProps & {
+type MkTabsProps = MkProps<MkTabsElement> & {
   variant?: "line" | "pill";
   label?: string;
   onChange?: (event: CustomEvent<MkTabsEvents["mk-change"]>) => void;
 };
 
-type MkTabProps = MkProps & {
+type MkTabProps = MkProps<MkTabElement> & {
   selected?: boolean;
   disabled?: boolean;
 };
@@ -20,6 +24,7 @@ export const MkTabs = domComponent<MkTabsProps>({
     variant: "variant",
     label: "label",
   },
+  properties: [],
   events: {
     onChange: "mk-change",
   },
@@ -32,6 +37,7 @@ export const MkTab = domComponent<MkTabProps>({
     selected: "selected",
     disabled: "disabled",
   },
+  properties: [],
   events: {},
   displayName: "MkTab",
 });

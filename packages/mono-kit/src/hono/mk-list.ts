@@ -1,14 +1,18 @@
 import "../entries/mk-list";
-import type { MkListEvents } from "../entries/mk-list";
+import type {
+  MkListElement,
+  MkListEvents,
+  MkListItemElement,
+} from "../entries/mk-list";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkListProps = MkProps & {
+type MkListProps = MkProps<MkListElement> & {
   label?: string;
   onChange?: (event: CustomEvent<MkListEvents["mk-change"]>) => void;
 };
 
-type MkListItemProps = MkProps & {
+type MkListItemProps = MkProps<MkListItemElement> & {
   value?: string;
   selected?: boolean;
   disabled?: boolean;
@@ -19,6 +23,7 @@ export const MkList = domComponent<MkListProps>({
   attributes: {
     label: "label",
   },
+  properties: [],
   events: {
     onChange: "mk-change",
   },
@@ -32,6 +37,7 @@ export const MkListItem = domComponent<MkListItemProps>({
     selected: "selected",
     disabled: "disabled",
   },
+  properties: [],
   events: {},
   displayName: "MkListItem",
 });

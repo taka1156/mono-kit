@@ -1,8 +1,16 @@
-import { createElement, flushSync, render, useState } from "hono/jsx/dom";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import {
+  createElement,
+  createRef,
+  flushSync,
+  render,
+  useState,
+} from "hono/jsx/dom";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { MkButtonElement } from "../src/entries/mk-button";
 import type { MkSeekEvents } from "../src/entries/mk-seek";
 import { MkTabElement, MkTabsElement } from "../src/entries/mk-tabs";
+import { domComponent } from "../src/hono/_dom";
+import type { MkProps } from "../src/hono/_props";
 import { MkButton } from "../src/hono/mk-button";
 import { MkSeek } from "../src/hono/mk-seek";
 import { MkTab, MkTabs } from "../src/hono/mk-tabs";
@@ -132,5 +140,71 @@ describe("Hono wrappers in hono/jsx/dom", () => {
     move("6");
     expect(second).toStrictEqual([{ value: 5 }]);
     expect(inputs).toStrictEqual([{ value: 4 }, { value: 5 }]);
+  });
+
+  it("gives the element to a ref object and a ref callback as well as to its own handlers", () => {
+    const object = createRef<HTMLElement>();
+    const called: Array<HTMLElement | null> = [];
+    const changes: Array<MkSeekEvents["mk-change"]> = [];
+    const app: { show?: (shown: boolean) => void } = {};
+    const App = () => {
+      const [shown, set] = useState(true);
+      app.show = set;
+      return createElement(
+        "div",
+        {},
+        shown ? createElement(MkButton, { ref: object }, "Save") : null,
+        shown
+          ? createElement(MkSeek, {
+              ref: (element: HTMLElement | null) => {
+                called.push(element);
+              },
+              onChange: (e: CustomEvent<MkSeekEvents["mk-change"]>) => {
+                changes.push(e.detail);
+              },
+            })
+          : null,
+      );
+    };
+    const host = mount(createElement(App, {}));
+    const button = host.querySelector("mk-button");
+    const seek = host.querySelector("mk-seek");
+    expect(object.current).toBe(button);
+    expect(called).toStrictEqual([seek]);
+    seek?.dispatchEvent(new CustomEvent("mk-change", { detail: { value: 2 } }));
+    expect(changes).toStrictEqual([{ value: 2 }]);
+    flushSync(() => {
+      app.show?.(false);
+    });
+    expect(object.current).toBeNull();
+    expect(called).toStrictEqual([seek, null]);
+  });
+
+  it("sets the element's properties without an attribute on the element, not on the tag", () => {
+    class Fixture extends HTMLElement {
+      items: Array<string> = [];
+      format: (item: string) => string = (item) => item;
+    }
+    customElements.define("mk-hono-fixture", Fixture);
+    const Wrapper = domComponent<
+      MkProps<Fixture> & {
+        items?: Fixture["items"];
+        format?: Fixture["format"];
+      }
+    >({
+      tagName: "mk-hono-fixture",
+      attributes: {},
+      properties: ["items", "format"],
+      events: {},
+      displayName: "Fixture",
+    });
+    const items = ["a", "b"];
+    const format = vi.fn((item: string) => item.toUpperCase());
+    const host = mount(createElement(Wrapper, { items, format }));
+    const fixture = host.querySelector<Fixture>("mk-hono-fixture");
+    expect(fixture).toBeInstanceOf(Fixture);
+    expect(fixture?.items).toBe(items);
+    expect(fixture?.format).toBe(format);
+    expect(fixture?.getAttributeNames()).toStrictEqual([]);
   });
 });

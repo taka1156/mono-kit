@@ -1,8 +1,9 @@
 import "../entries/mk-link";
+import type { MkLinkElement } from "../entries/mk-link";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkLinkProps = MkProps & {
+type MkLinkProps = MkProps<MkLinkElement> & {
   href?: string;
   target?: string;
   rel?: string;
@@ -17,6 +18,7 @@ export const MkLink = domComponent<MkLinkProps>({
     rel: "rel",
     label: "label",
   },
+  properties: [],
   events: {},
   displayName: "MkLink",
 });

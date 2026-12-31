@@ -1,8 +1,9 @@
 import "../entries/mk-meter";
+import type { MkMeterElement } from "../entries/mk-meter";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkMeterProps = MkProps & {
+type MkMeterProps = MkProps<MkMeterElement> & {
   value?: number | `${number}`;
   max?: number | `${number}`;
   unit?: string;
@@ -17,6 +18,7 @@ export const MkMeter = domComponent<MkMeterProps>({
     unit: "unit",
     tone: "tone",
   },
+  properties: [],
   events: {},
   displayName: "MkMeter",
 });

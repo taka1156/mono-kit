@@ -1,8 +1,9 @@
 import "../entries/mk-loading";
+import type { MkLoadingElement } from "../entries/mk-loading";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkLoadingProps = MkProps & {
+type MkLoadingProps = MkProps<MkLoadingElement> & {
   kind?: "spinner" | "dots" | "skeleton";
   size?: number | `${number}`;
   label?: string;
@@ -15,6 +16,7 @@ export const MkLoading = domComponent<MkLoadingProps>({
     size: "size",
     label: "label",
   },
+  properties: [],
   events: {},
   displayName: "MkLoading",
 });
