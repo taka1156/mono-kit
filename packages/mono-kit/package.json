@@ -38,6 +38,16 @@
         "types": "./dist-types/mk-*.d.ts",
         "default": "./dist/mk-*.js"
       },
+      "./react": {
+        "types": "./dist-types/react/index.d.ts",
+        "browser": "./dist/react/index.js",
+        "default": "./dist/react/server/index.js"
+      },
+      "./react/mk-*": {
+        "types": "./dist-types/react/mk-*.d.ts",
+        "browser": "./dist/react/mk-*.js",
+        "default": "./dist/react/server/mk-*.js"
+      },
       "./hono": {
         "types": "./dist-types/hono.d.ts",
         "default": "./dist/components.js"
