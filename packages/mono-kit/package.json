@@ -15,7 +15,7 @@
   ],
   "exports": {
     ".": "./src/components/index.ts",
-    "./mk-*": "./src/components/mk-*/mk-*.ts",
+    "./mk-*": "./src/entries/mk-*.ts",
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"

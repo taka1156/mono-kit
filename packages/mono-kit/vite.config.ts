@@ -8,9 +8,11 @@ const componentEntries = Object.fromEntries(
   readdirSync(componentsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name.startsWith("mk-"))
     .map((entry) => entry.name)
-    .filter((name) => existsSync(new URL(`${name}/${name}.ts`, componentsDir)))
+    .filter((name) =>
+      existsSync(new URL(`../entries/${name}.ts`, componentsDir)),
+    )
     .sort()
-    .map((name) => [name, `src/components/${name}/${name}.ts`]),
+    .map((name) => [name, `src/entries/${name}.ts`]),
 );
 
 const base = {
@@ -19,6 +21,7 @@ const base = {
   fixedExtension: false,
   deps: { alwaysBundle: [/^@?lit([-/]|$)/], onlyBundle: false as const },
   outputOptions: {
+    chunkFileNames: "chunks/[name]-[hash].js",
     codeSplitting: {
       groups: [
         {
