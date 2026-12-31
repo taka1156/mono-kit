@@ -310,6 +310,25 @@ importers:
         specifier: 'catalog:'
         version: 1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)
 
+  sample/hono:
+    dependencies:
+      hono:
+        specifier: ^5.0.5
+        version: 5.0.5
+      mono-kit:
+        specifier: workspace:*
+        version: link:../../packages/mono-kit
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(publint@0.3.25)(typescript@7.1.2)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)
+
   sample/react:
     dependencies:
       mono-kit:
