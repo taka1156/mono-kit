@@ -127,6 +127,7 @@ const expectedExports = {
     browser: "./dist/hono/mk-*.js",
     default: "./dist/hono/server/mk-*.js",
   },
+  "./oxlint": "./dist/oxlint.js",
 };
 
 for (const [key, expected] of Object.entries(expectedExports)) {
