@@ -11,6 +11,7 @@
     "*.css",
     "./dist/components.js",
     "./dist/mk-*.js",
+    "./dist/chunks/*",
     "./src/components/**",
     "./src/entries/*"
   ],
