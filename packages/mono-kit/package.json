@@ -63,10 +63,12 @@
   "devDependencies": {
     "@lit/react": "^1.0.8",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",
     "publint": "^0.3.25",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
     "vite-plus": "catalog:"
   },
