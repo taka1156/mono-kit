@@ -64,18 +64,38 @@ const checkSame = (label, actual) => {
 
 checkSame("dist/mk-*.js", generatedNames(distDir, ".js"));
 checkSame("dist-types/mk-*.d.ts", generatedNames(typesDir, ".d.ts"));
+checkSame("dist/react/mk-*.js", generatedNames(join(distDir, "react"), ".js"));
+checkSame(
+  "dist/react/server/mk-*.js",
+  generatedNames(join(distDir, "react/server"), ".js"),
+);
+checkSame(
+  "dist-types/react/mk-*.d.ts",
+  generatedNames(join(typesDir, "react"), ".d.ts"),
+);
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const actualExports = pkg.publishConfig?.exports?.["./mk-*"];
 const expectedExports = {
-  types: "./dist-types/mk-*.d.ts",
-  default: "./dist/mk-*.js",
+  "./mk-*": { types: "./dist-types/mk-*.d.ts", default: "./dist/mk-*.js" },
+  "./react": {
+    types: "./dist-types/react/index.d.ts",
+    browser: "./dist/react/index.js",
+    default: "./dist/react/server/index.js",
+  },
+  "./react/mk-*": {
+    types: "./dist-types/react/mk-*.d.ts",
+    browser: "./dist/react/mk-*.js",
+    default: "./dist/react/server/mk-*.js",
+  },
 };
 
-if (JSON.stringify(actualExports) !== JSON.stringify(expectedExports)) {
-  errors.push(
-    `publishConfig.exports["./mk-*"] mismatch: ${JSON.stringify(actualExports)}`,
-  );
+for (const [key, expected] of Object.entries(expectedExports)) {
+  const actual = pkg.publishConfig?.exports?.[key];
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    errors.push(
+      `publishConfig.exports["${key}"] mismatch: ${JSON.stringify(actual)}`,
+    );
+  }
 }
 
 if (errors.length) {

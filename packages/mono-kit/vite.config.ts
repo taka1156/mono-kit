@@ -15,8 +15,23 @@ const componentEntries = Object.fromEntries(
     .map((name) => [name, `src/entries/${name}.ts`]),
 );
 
+const reactEntries = Object.fromEntries(
+  ["", "server/"].flatMap((dir) =>
+    readdirSync(new URL(`../react/${dir}`, componentsDir))
+      .filter((name) => name.endsWith(".ts") && !name.startsWith("_"))
+      .map((name) => {
+        const entry = `react/${dir}${name.slice(0, -3)}`;
+        return [entry, `src/${entry}.ts`];
+      }),
+  ),
+);
+
 const base = {
-  entry: { components: "src/components/index.ts", ...componentEntries },
+  entry: {
+    components: "src/components/index.ts",
+    ...componentEntries,
+    ...reactEntries,
+  },
   platform: "browser" as const,
   fixedExtension: false,
   deps: { alwaysBundle: [/^@?lit([-/]|$)/], onlyBundle: false as const },
@@ -36,6 +51,11 @@ const base = {
 export default defineConfig({
   pack: [
     { ...base, outDir: "dist", minify: true },
-    { ...base, outDir: "dist-types", dts: { dtsOnly: true } },
+    {
+      ...base,
+      outDir: "dist-types",
+      dts: { dtsOnly: true },
+      outputOptions: { chunkFileNames: "chunks/[name]-[hash].js" },
+    },
   ],
 });
