@@ -3,7 +3,6 @@
 // rendered here with hono/jsx/dom. Each render builds the preview anew (as innerHTML did before), so a story's
 // first render is the same as opening it from the URL.
 import { render } from "hono/jsx/dom";
-import "mono-kit";
 import "./catalog.css";
 import { TokenList } from "../tokens/token-list.tsx";
 import { byId, detailString, isElement, isTag } from "./dom.ts";

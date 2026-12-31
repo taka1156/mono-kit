@@ -8,6 +8,18 @@
 // is kept in the same 'catalog' state (nav), so it stays open across pages. It starts closed.
 import type { Child } from "hono/jsx";
 import { render } from "hono/jsx/dom";
+import {
+  MkAccent,
+  MkAccentPicker,
+  MkAccordion,
+  MkButton,
+  MkDropdown,
+  MkList,
+  MkListItem,
+  MkMenuButton,
+  MkMenuItem,
+  MkNav,
+} from "mono-kit/hono";
 import { byId, detailString } from "./dom.ts";
 import { stories } from "./stories.tsx";
 import type { Props } from "./stories.tsx";
@@ -96,55 +108,55 @@ export function saveState(st: State) {
 export const Bar = () => (
   <div class="bar">
     <div class="start">
-      <mk-menu-button id="menu" label="メニュー"></mk-menu-button>
+      <MkMenuButton id="menu" label="メニュー"></MkMenuButton>
     </div>
     <h1>
       <a href="./">MonoKit</a>
     </h1>
     <div class="tools">
-      <mk-accent-picker
+      <MkAccentPicker
         class="swatches"
         id="sw"
         label="アクセント色"
-      ></mk-accent-picker>
-      <mk-dropdown id="mode">
-        <mk-button
+      ></MkAccentPicker>
+      <MkDropdown id="mode">
+        <MkButton
           slot="trigger"
           variant="secondary"
           size="sm"
           id="mode-now"
-        ></mk-button>
+        ></MkButton>
         {MODES.map(([id, name, icon]) => (
-          <mk-menu-item key={id} value={id}>
+          <MkMenuItem key={id} value={id}>
             <Icon d={icon} />
             {name}
-          </mk-menu-item>
+          </MkMenuItem>
         ))}
-      </mk-dropdown>
+      </MkDropdown>
     </div>
   </div>
 );
 
 export const Nav = () => (
   <aside class="nav" id="nav" aria-label="メニュー" hidden>
-    <mk-accordion>
+    <MkAccordion>
       <details open>
         <summary>トークン</summary>
-        <mk-list id="tlist" label="トークン">
-          <mk-list-item value="tokens">トークン一覧</mk-list-item>
-        </mk-list>
+        <MkList id="tlist" label="トークン">
+          <MkListItem value="tokens">トークン一覧</MkListItem>
+        </MkList>
       </details>
       <details open>
         <summary>部品</summary>
-        <mk-list id="list" label="部品"></mk-list>
+        <MkList id="list" label="部品"></MkList>
       </details>
       <details open>
         <summary>その他</summary>
-        <mk-nav direction="vertical" variant="plain">
+        <MkNav direction="vertical" variant="plain">
           <a href="./ogp">OGP 取得 API のサンプル</a>
-        </mk-nav>
+        </MkNav>
       </details>
-    </mk-accordion>
+    </MkAccordion>
   </aside>
 );
 
@@ -200,9 +212,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   render(
     <>
       {ACCENTS.map(([id, name]) => (
-        <mk-accent key={id} value={id}>
+        <MkAccent key={id} value={id}>
           {name}
-        </mk-accent>
+        </MkAccent>
       ))}
     </>,
     $("sw"),
@@ -227,9 +239,9 @@ export function setupShell(st: State, { onTheme, onPick }: Options = {}) {
   render(
     <>
       {stories.map((s) => (
-        <mk-list-item key={s.id} value={s.id}>
+        <MkListItem key={s.id} value={s.id}>
           {s.name}
-        </mk-list-item>
+        </MkListItem>
       ))}
     </>,
     $("list"),
