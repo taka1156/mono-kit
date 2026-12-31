@@ -10,7 +10,21 @@ export default defineConfig({
   },
   test: {
     // The visual tests (*.spec.ts) run in Playwright.
-    include: ["apps/backend/tests/**/*.test.mjs"],
+    projects: [
+      {
+        test: {
+          name: "backend",
+          include: ["apps/backend/tests/**/*.test.mjs"],
+        },
+      },
+      {
+        test: {
+          name: "mono-kit",
+          include: ["packages/mono-kit/tests/**/*.test.ts"],
+          environment: "happy-dom",
+        },
+      },
+    ],
   },
   fmt: {
     // tokens.css is parsed and shown as written (scripts/kit, token-list.tsx).
