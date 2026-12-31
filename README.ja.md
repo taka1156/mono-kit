@@ -12,7 +12,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 
 | フォルダ | パッケージ | 中身 |
 | --- | --- | --- |
-| `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、配布物のビルド（`scripts/`）。実行時の依存は `lit` だけ |
+| `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、配布物のビルド（`scripts/`）。Lit と `@lit/react` は同梱し、`react` と `hono` は省略できる peer dependency |
 | `apps/frontend/` | `@mono-kit/frontend` | ページ（Vite、`hono/jsx/dom`）：カタログ（marked、marked-alert、Shiki を使う）と OGP 取得 API のサンプルページ、Playwright のテスト |
 | `apps/backend/` | `@mono-kit/backend` | Cloudflare Worker（Hono、OGP 取得 API `/api/ogp`）と、カタログと配布物をまとめるサイトのビルド |
 
@@ -171,6 +171,10 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
 ```
 
+`react`（17、18、19）と `hono`（5）は省略できる peer dependency なので、使うラッパーのほうを入れる。Lit と `@lit/react` はパッケージに同梱している。
+
+#### 全部の部品
+
 ブラウザ側のエントリーでだけ import する（読み込むと `mk-*` 要素が登録されるので、SSG のサーバー側では import しない）。
 
 ```ts
@@ -178,7 +182,59 @@ import "mono-kit";
 import "mono-kit/tokens.css";
 ```
 
-`import "mono-kit"` で `querySelector("mk-…")` と要素のプロパティ・メソッドにも型が付く。hono/jsx では `mono-kit/hono` のラッパー（`import { MkButton } from "mono-kit/hono"`）が props とイベントハンドラに型を付け、ブラウザ（`hono/jsx/dom`）ではラッパーが要素を登録し、サーバーではタグと属性だけを出す。素の HTML のページは今まで通り `/cp/` を読み込む。
+`import "mono-kit"` で `querySelector("mk-…")` と要素のプロパティ・メソッドにも型が付き、部品のクラスと部品ごとのイベントの対応表（`MkTabsEvents` など。部品が出す `mk-*` イベントごとの `detail`）も export される。
+
+#### 一部の部品だけ
+
+`mono-kit/mk-<部品>` はその部品と子のタグだけを登録し（`mono-kit/mk-tabs` は `mk-tabs` と `mk-tab`）、部品のクラスを `Mk…Element` の名前で、イベントの対応表と一緒に export する。`mono-kit` と同じく、ブラウザ側のエントリーでだけ import する。
+
+```ts
+import "mono-kit/mk-tabs";
+import type { MkTabsElement, MkTabsEvents } from "mono-kit/mk-tabs";
+```
+
+#### Hono（hono/jsx）
+
+`mono-kit/hono` にはタグごとのラッパー（`mk-tabs` → `MkTabs`）が全部あり、`mono-kit/hono/mk-<部品>` には 1 つの部品のラッパーがある。
+
+```tsx
+import { MkTab, MkTabs } from "mono-kit/hono";
+
+<MkTabs label="Views" onChange={(event) => console.log(event.detail.index)}>
+  <MkTab selected>One</MkTab>
+  <MkTab>Two</MkTab>
+</MkTabs>
+```
+
+ラッパーは部品の属性を型の付いた props で、標準の属性（`class`、`slot`、`aria-*` など）をそのまま受け取り、イベントごとにハンドラを 1 つ持つ（`mk-change` → `onChange`）。ハンドラの `event.detail` にはイベントの対応表から型が付く。`browser` 条件で解決したとき（`hono/jsx/dom` を使うブラウザ向けのビルド）はラッパーが要素を登録し、それ以外（Node や Workers）ではタグと属性だけを出して要素のクラスを読み込まないので、サーバー側でも使える。
+
+#### React
+
+`mono-kit/react` と `mono-kit/react/mk-<部品>` には React 向けの同じラッパーがあり、ブラウザでは `@lit/react` で作っている。
+
+```tsx
+import { MkTab, MkTabs } from "mono-kit/react";
+
+<MkTabs label="Views" onChange={(event) => console.log(event.detail.index)}>
+  <MkTab selected>One</MkTab>
+  <MkTab>Two</MkTab>
+</MkTabs>
+```
+
+`class` の代わりに `className` を受け取る。Hono と同じく、`browser` 条件では要素を登録するラッパーに、それ以外の条件ではタグと属性だけを出すサーバー用のラッパーになる。
+
+#### lint（Vite+ の oxlint）
+
+`mono-kit/oxlint` は oxlint のプラグインで、ルールは `mono-kit/valid-usage` の 1 つ。JSX の `mk-*` タグと、`mono-kit/hono`・`mono-kit/react` から import した `Mk*` ラッパーを部品と照らし合わせ、タグとラッパーの名前、属性の名前とリテラルの値、slot の名前、子のタグが親の中にあるかを調べる。`querySelector`、`querySelectorAll`、`createElement`、`addEventListener` に書いたタグとイベントも調べる。`vite.config.ts` の `lint` で登録して、ルールを有効にする。
+
+```ts
+lint: {
+  jsPlugins: [{ name: "mono-kit", specifier: "mono-kit/oxlint" }],
+  rules: { "mono-kit/valid-usage": "error" },
+},
+```
+
+素の HTML のページは今まで通り `/cp/` を読み込む。
 
 ### Worker と OGP 取得 API
 

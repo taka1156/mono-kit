@@ -12,7 +12,7 @@ A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageM
 
 | Folder | Package | Contents |
 | --- | --- | --- |
-| `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) and the distribution build (`scripts/`). Its only runtime dependency is `lit` |
+| `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) and the distribution build (`scripts/`). Lit and `@lit/react` are bundled; `react` and `hono` are optional peer dependencies |
 | `apps/frontend/` | `@mono-kit/frontend` | The pages (Vite, `hono/jsx/dom`): the catalog (with marked, marked-alert, Shiki) and the OGP API sample page, and the Playwright tests |
 | `apps/backend/` | `@mono-kit/backend` | The Cloudflare Worker (Hono, the OGP API `/api/ogp`) and the site build that puts the catalog and the distribution together |
 
@@ -171,14 +171,70 @@ A project with a build puts the release URL in its dependencies:
 "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.1.0/mono-kit-0.1.0.tgz"
 ```
 
-and imports it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
+`react` (17, 18 or 19) and `hono` (5) are optional peer dependencies: install the one whose wrappers you use. Lit and `@lit/react` are bundled in the package.
+
+#### Every component
+
+Import it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
 
 ```ts
 import "mono-kit";
 import "mono-kit/tokens.css";
 ```
 
-`import "mono-kit"` also types `querySelector("mk-…")` and the element properties and methods. In hono/jsx, the wrappers from `mono-kit/hono` (`import { MkButton } from "mono-kit/hono"`) type the props and the event handlers; in the browser (`hono/jsx/dom`) a wrapper registers its elements, and on the server it renders only the tag and its attributes. Plain HTML pages keep loading `/cp/`.
+`import "mono-kit"` also types `querySelector("mk-…")` and the element properties and methods, and exports the component classes and each component's event map (`MkTabsEvents` and the rest: the `detail` of each `mk-*` event it fires).
+
+#### Some components only
+
+`mono-kit/mk-<component>` registers that component and its child tags only (`mono-kit/mk-tabs` registers `mk-tabs` and `mk-tab`), and exports its classes as `Mk…Element` and its event map. Like `mono-kit`, import it in the browser entry only:
+
+```ts
+import "mono-kit/mk-tabs";
+import type { MkTabsElement, MkTabsEvents } from "mono-kit/mk-tabs";
+```
+
+#### Hono (hono/jsx)
+
+`mono-kit/hono` has a wrapper for every tag (`mk-tabs` → `MkTabs`), and `mono-kit/hono/mk-<component>` those of one component:
+
+```tsx
+import { MkTab, MkTabs } from "mono-kit/hono";
+
+<MkTabs label="Views" onChange={(event) => console.log(event.detail.index)}>
+  <MkTab selected>One</MkTab>
+  <MkTab>Two</MkTab>
+</MkTabs>
+```
+
+A wrapper takes the component's attributes as typed props, the standard attributes (`class`, `slot`, `aria-*` and the rest) and one handler per event (`mk-change` → `onChange`), whose `event.detail` is typed from the event map. Resolved with the `browser` condition (a browser build with `hono/jsx/dom`), a wrapper registers its elements; otherwise (Node, Workers) it renders only the tag and its attributes and never loads the element classes, so it can be used on the server side too.
+
+#### React
+
+`mono-kit/react` and `mono-kit/react/mk-<component>` have the same wrappers for React, made with `@lit/react` in the browser:
+
+```tsx
+import { MkTab, MkTabs } from "mono-kit/react";
+
+<MkTabs label="Views" onChange={(event) => console.log(event.detail.index)}>
+  <MkTab selected>One</MkTab>
+  <MkTab>Two</MkTab>
+</MkTabs>
+```
+
+They take `className` instead of `class`. As with Hono, the `browser` condition gives the wrappers that register the elements, and the other condition gives server wrappers that render only the tag and its attributes.
+
+#### Lint (oxlint in Vite+)
+
+`mono-kit/oxlint` is an oxlint plugin with one rule, `mono-kit/valid-usage`. In JSX it checks the `mk-*` tags and the `Mk*` wrappers imported from `mono-kit/hono` and `mono-kit/react` against the components: tag and wrapper names, attribute names and literal values, slot names and child tags inside their parent; it also checks the tags and events named in `querySelector`, `querySelectorAll`, `createElement` and `addEventListener`. Register it and turn the rule on in `lint` of `vite.config.ts`:
+
+```ts
+lint: {
+  jsPlugins: [{ name: "mono-kit", specifier: "mono-kit/oxlint" }],
+  rules: { "mono-kit/valid-usage": "error" },
+},
+```
+
+Plain HTML pages keep loading `/cp/`.
 
 ### Worker and OGP API
 
