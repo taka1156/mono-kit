@@ -12,6 +12,10 @@ const byWrapper = new Map(
   Object.entries(tags).map(([tag, data]) => [data.wrapper, { tag, data }]),
 );
 const entries = new Set(Object.values(tags).map((t) => t.entry));
+const events = new Set(Object.values(tags).flatMap((t) => t.events));
+
+// Type selectors in a selector list: at the start, or after a space, a combinator, a comma or (.
+const selectorTags = /(?:^|[\s>+~,(])(mk-[a-z][a-z0-9-]*)/g;
 
 // mono-kit/hono, mono-kit/react and their per-component entries (mono-kit/react/mk-tabs).
 const wrapperSource = /^mono-kit\/(?:hono|react)(?:\/(mk-[a-z-]+))?$/;
@@ -90,6 +94,37 @@ const literalAttribute = (node: ESTree.JSXOpeningElement, name: string) => {
   return undefined;
 };
 
+// The text of a string argument written as is ("…" or `…` without ${}).
+const stringArgument = (node: ESTree.CallExpression) => {
+  const [arg] = node.arguments;
+  if (arg?.type === "Literal" && typeof arg.value === "string") {
+    return { node: arg, value: arg.value };
+  }
+  if (arg?.type === "TemplateLiteral" && !arg.expressions.length) {
+    return { node: arg, value: arg.quasis[0].value.cooked ?? "" };
+  }
+  return undefined;
+};
+
+// The method a call names (document.querySelector(…) → querySelector).
+const methodOf = (node: ESTree.CallExpression) =>
+  node.callee.type === "MemberExpression" &&
+  !node.callee.computed &&
+  node.callee.property.type === "Identifier"
+    ? node.callee.property.name
+    : undefined;
+
+// The mk-* tags a string passed to `method` names.
+const tagsNamed = (method: string, value: string): Array<string> => {
+  if (method === "createElement") {
+    return value.startsWith("mk-") ? [value] : [];
+  }
+  if (method === "querySelector" || method === "querySelectorAll") {
+    return [...value.matchAll(selectorTags)].flatMap((m) => [m[1]]);
+  }
+  return [];
+};
+
 const exportName = (name: ESTree.ModuleExportName) =>
   name.type === "Identifier" ? name.name : name.value;
 
@@ -109,6 +144,7 @@ const validUsage: Rule = {
       unknownValue: '{{element}} の {{name}}="{{value}}" はない（{{values}}）',
       notNumber:
         '{{element}} の {{name}} は数値（{{name}}="{{value}}" は数値ではない）',
+      unknownEvent: "{{name}} というイベントはない",
       unknownSlot: "{{element}} に {{slot}} という slot はない（{{slots}}）",
       falseString:
         '{{element}} の {{name}}="false" はオンになる（外すか {{name}}={false} にする）',
@@ -226,6 +262,34 @@ const validUsage: Rule = {
           if (statement.type === "ImportDeclaration") {
             imports(statement);
           }
+        }
+      },
+      CallExpression(node) {
+        const method = methodOf(node);
+        const arg = method && stringArgument(node);
+        if (!arg) {
+          return;
+        }
+        const unknown = tagsNamed(method, arg.value).filter(
+          (t) => !Object.hasOwn(tags, t),
+        );
+        for (const name of unknown) {
+          context.report({
+            node: arg.node,
+            messageId: "unknownTag",
+            data: { name },
+          });
+        }
+        if (
+          method === "addEventListener" &&
+          arg.value.startsWith("mk-") &&
+          !events.has(arg.value)
+        ) {
+          context.report({
+            node: arg.node,
+            messageId: "unknownEvent",
+            data: { name: arg.value },
+          });
         }
       },
       JSXOpeningElement(node) {

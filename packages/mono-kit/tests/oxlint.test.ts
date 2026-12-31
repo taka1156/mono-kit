@@ -208,3 +208,42 @@ describe("valid-usage: slot names", () => {
     ],
   });
 });
+
+const ts = (code: string) => ({ code, filename: "test.ts" });
+
+describe("valid-usage: string APIs", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      ts('document.createElement("mk-toast");'),
+      ts('document.createElement("div");'),
+      ts('el.querySelectorAll("mk-tabs > mk-tab, .mk-foo, [data-mk-bar]");'),
+      ts("el?.querySelector(`mk-dialog`);"),
+      ts("el.querySelector(`${tag} mk-buton`);"),
+      ts("el.querySelector(name);"),
+      ts('el.addEventListener("mk-change", f);'),
+      ts('el.addEventListener("click", f);'),
+      ts('createElement("mk-buton");'),
+    ],
+    invalid: [
+      {
+        ...ts('document.createElement("mk-tost");'),
+        errors: [{ message: "mk-tost というタグはない" }],
+      },
+      {
+        ...ts('el.querySelector("mk-tabs>mk-tabb:not(mk-buton)");'),
+        errors: [
+          { message: "mk-tabb というタグはない" },
+          { message: "mk-buton というタグはない" },
+        ],
+      },
+      {
+        ...ts("el.querySelectorAll(`mk-lst`);"),
+        errors: [{ message: "mk-lst というタグはない" }],
+      },
+      {
+        ...ts('el.addEventListener("mk-chnage", f);'),
+        errors: [{ message: "mk-chnage というイベントはない" }],
+      },
+    ],
+  });
+});
