@@ -51,6 +51,11 @@ const base = {
 export default defineConfig({
   pack: [
     { ...base, outDir: "dist", minify: true },
-    { ...base, outDir: "dist-types", dts: { dtsOnly: true } },
+    {
+      ...base,
+      outDir: "dist-types",
+      dts: { dtsOnly: true },
+      outputOptions: { chunkFileNames: "chunks/[name]-[hash].js" },
+    },
   ],
 });
