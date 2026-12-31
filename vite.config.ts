@@ -25,6 +25,7 @@ export default defineConfig({
           exclude: ["**/node_modules/**", "packages/mono-kit/tests/browser/**"],
           environment: "happy-dom",
         },
+        resolve: { conditions: ["browser"] },
       },
       {
         test: {
