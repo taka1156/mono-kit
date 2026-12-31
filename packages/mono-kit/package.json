@@ -24,8 +24,14 @@
       "browser": "./src/react/mk-*.ts",
       "default": "./src/react/server/mk-*.ts"
     },
-    "./hono": "./src/hono/index.ts",
-    "./hono/mk-*": "./src/hono/mk-*.ts",
+    "./hono": {
+      "browser": "./src/hono/index.ts",
+      "default": "./src/hono/server/index.ts"
+    },
+    "./hono/mk-*": {
+      "browser": "./src/hono/mk-*.ts",
+      "default": "./src/hono/server/mk-*.ts"
+    },
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"

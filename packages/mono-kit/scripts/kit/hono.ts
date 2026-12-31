@@ -122,9 +122,37 @@ function barrel(dirs: Map<string, Array<ComponentApi>>): string {
   ].join("\n");
 }
 
+const serverWrapper = (api: ComponentApi) =>
+  [
+    `export const ${pascal(api.tag)}: typeof Browser${pascal(api.tag)} = serverComponent({`,
+    `  tagName: ${JSON.stringify(api.tag)},`,
+    ...attributesOption(api),
+    `  properties: [${propertyOnly(api)
+      .map((name) => JSON.stringify(name))
+      .join(", ")}],`,
+    `  events: [${api.events.map((e) => JSON.stringify(handlerName(e.name))).join(", ")}],`,
+    `  displayName: ${JSON.stringify(pascal(api.tag))},`,
+    "});",
+  ].join("\n");
+
+// server/<dir>.ts: the same wrappers for hono/jsx (Workers and Node), typed as the hono/jsx/dom
+// ones (a type-only import, so the element classes are never loaded).
+function serverModule(dir: string, apis: Array<ComponentApi>): string {
+  const types = apis
+    .map((a) => `${pascal(a.tag)} as Browser${pascal(a.tag)}`)
+    .sort((a, b) => a.localeCompare(b));
+  return [
+    'import { serverComponent } from "../_server";',
+    named(types, `../${dir}`, "import type"),
+    "",
+    apis.map(serverWrapper).join("\n\n"),
+    "",
+  ].join("\n");
+}
+
 /**
  * The modules of src/hono/ (path → text): one per component directory and index.ts, for
- * hono/jsx/dom.
+ * hono/jsx/dom, and the same under server/ for hono/jsx on the server.
  */
 export function honoFiles(d: KitData): Record<string, string> {
   const dirs = componentDirs(d);
@@ -133,5 +161,12 @@ export function honoFiles(d: KitData): Record<string, string> {
       [...dirs].map(([dir, apis]) => [`${dir}.ts`, domModule(dir, apis)]),
     ),
     "index.ts": barrel(dirs),
+    ...Object.fromEntries(
+      [...dirs].map(([dir, apis]) => [
+        `server/${dir}.ts`,
+        serverModule(dir, apis),
+      ]),
+    ),
+    "server/index.ts": barrel(dirs),
   };
 }
