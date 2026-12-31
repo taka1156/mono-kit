@@ -3,7 +3,8 @@
 // catalog.md, examples.md, custom-elements.json, data.json (the docs data). The type declarations
 // go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts and chunks/ from vp pack,
 // and hono.d.ts; the release package holds dist/ and dist-types/. It also checks src/react/ (the
-// React wrappers, in Git) against the same data, and rewrites it with --write.
+// React wrappers, in Git; files starting with _ are written by hand) against the same data, and
+// rewrites it with --write.
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -62,7 +63,7 @@ const react = reactFiles(data);
 if (process.argv.includes("--write")) {
   mkdirSync(reactDir, { recursive: true });
   for (const name of readdirSync(reactDir)) {
-    if (!(name in react)) {
+    if (!name.startsWith("_") && !(name in react)) {
       rmSync(join(reactDir, name));
     }
   }
@@ -70,7 +71,10 @@ if (process.argv.includes("--write")) {
     writeFileSync(join(reactDir, name), text);
   }
 } else {
-  const current = existsSync(reactDir) ? readdirSync(reactDir) : [];
+  // Files starting with _ are written by hand.
+  const current = (existsSync(reactDir) ? readdirSync(reactDir) : []).filter(
+    (n) => !n.startsWith("_"),
+  );
   for (const name of Object.keys(react)) {
     if (
       !current.includes(name) ||

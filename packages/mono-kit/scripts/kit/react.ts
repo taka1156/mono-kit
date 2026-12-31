@@ -35,12 +35,31 @@ const named = (names: Array<string>, from: string, kw = "import") => {
       );
 };
 
+/** The prop of an event's handler: mk-change → onChange (the DOM event keeps its mk- name). */
+export const handlerName = (event: string) =>
+  `on${pascal(event.replace(/^mk-/, ""))}`;
+
+/** The event map a component declares and exports (Ph2), e.g. MkTabsEvents. */
+const eventsType = (api: ComponentApi) => `${api.className}Events`;
+
+const eventLine = (api: ComponentApi, event: string) => {
+  const name = JSON.stringify(event);
+  return `    ${handlerName(event)}: mkEvent<${eventsType(api)}[${name}]>(${name}),`;
+};
+
 const wrapper = (api: ComponentApi) =>
   [
     `export const ${pascal(api.tag)} = createComponent({`,
     `  tagName: ${JSON.stringify(api.tag)},`,
     `  elementClass: ${api.className}Element,`,
     "  react: React,",
+    ...(api.events.length
+      ? [
+          "  events: {",
+          ...api.events.map((e) => eventLine(api, e.name)),
+          "  },",
+        ]
+      : []),
     `  displayName: ${JSON.stringify(pascal(api.tag))},`,
     "});",
   ].join("\n");
@@ -49,10 +68,19 @@ function browserModule(dir: string, apis: Array<ComponentApi>): string {
   const classes = apis
     .map((a) => `${a.className}Element`)
     .sort((a, b) => a.localeCompare(b));
+  const maps = apis
+    .flatMap((a) => (a.events.length ? [eventsType(a)] : []))
+    .sort((a, b) => a.localeCompare(b));
   return [
     'import { createComponent } from "@lit/react";',
     'import React from "react";',
     named(classes, `../entries/${dir}`),
+    ...(maps.length
+      ? [
+          named(maps, `../entries/${dir}`, "import type"),
+          'import { mkEvent } from "./_event";',
+        ]
+      : []),
     "",
     apis.map(wrapper).join("\n\n"),
     "",
