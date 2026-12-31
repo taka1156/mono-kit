@@ -152,7 +152,9 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | パス | 中身 |
 | --- | --- |
 | `/`・`/catalog`・`/ogp` | トップページ・カタログ・OGP 取得 API のサンプルページ（`apps/frontend/dist/` に出るカタログのビルドに `SITE_URL` を付けたもの） |
-| `/cp/components.js` | 全部の部品を 1 つの ES モジュールにしたもの（Lit を含む）。読み込むだけで `mk-*` 要素が全部登録される |
+| `/cp/components.js` | 読み込むだけで `mk-*` 要素が全部登録される。部品は `/cp/chunks/` から import する |
+| `/cp/mk-*.js` | 部品 1 つずつ（`/cp/mk-tabs.js` は `mk-tabs` と `mk-tab` を登録する）。その部品のチャンクと、それが使うチャンクだけを読み込む |
+| `/cp/chunks/` | 上のファイルが import するモジュール。部品ごとに 1 つと、共有のもの（`shared-*.js` に Lit と部品が共有するコード）。名前にビルドごとに変わるハッシュが付くので、チャンクではなく `components.js` か `mk-*.js` を読み込む |
 | `/cp/tokens.css` | `packages/mono-kit/src/tokens.css` の写し |
 | `/cp/catalog.md`・`/cp/examples.md` | 全部品の API と作例、画面パターン（ダッシュボード・フォーム・一覧・設定画面）の完成形 |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
@@ -163,7 +165,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ### パッケージ（GitHub Release）
 
-タグ `vX.Y.Z` を push すると（git からでも、GitHub で新しいタグのリリースを公開してもよい）`.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する（リリースがまだなければ作る）。パッケージの中身は `/cp/` と同じ `components.js` と `tokens.css` に、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、同じく vp pack が出す部品別の入口と React・Hono のラッパーの宣言（`mk-*.d.ts`、`react/`、`hono/`）。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
+タグ `vX.Y.Z` を push すると（git からでも、GitHub で新しいタグのリリースを公開してもよい）`.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する（リリースがまだなければ作る）。パッケージの中身は `/cp/` のファイル（`components.js`、`mk-*.js`、`chunks/`、`tokens.css`、文書）に、React と Hono のラッパー（`react/`、`hono/` と、それらだけが import するチャンク）、`oxlint.js`、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、同じく vp pack が出す部品別の入口と React・Hono のラッパーの宣言（`mk-*.d.ts`、`react/`、`hono/`）。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
 
 ビルドのあるプロジェクトは、リリースの URL を依存に書く。
 

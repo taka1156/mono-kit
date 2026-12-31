@@ -152,7 +152,9 @@ The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, 
 | Path | Contents |
 | --- | --- |
 | `/`, `/catalog`, `/ogp` | The top page, the catalog and the OGP API sample page (the catalog's build in `apps/frontend/dist/`, with `SITE_URL` set) |
-| `/cp/components.js` | Every component in one ES module, Lit included. Loading it registers all `mk-*` elements |
+| `/cp/components.js` | Loading it registers all `mk-*` elements. It imports each component from `/cp/chunks/` |
+| `/cp/mk-*.js` | One component each (`/cp/mk-tabs.js` registers `mk-tabs` and `mk-tab`), loading only its own chunk and the chunks it needs |
+| `/cp/chunks/` | The modules the files above import: one per component, and the shared ones (`shared-*.js` holds Lit and the code the components share). Their names carry a hash that changes between builds, so load `components.js` or `mk-*.js`, not a chunk |
 | `/cp/tokens.css` | Copy of `packages/mono-kit/src/tokens.css` |
 | `/cp/catalog.md`, `/cp/examples.md` | Every component's API and example, and finished screen examples (dashboard, form, list, settings) |
 | `/cp/custom-elements.json` | Custom Elements Manifest |
@@ -163,7 +165,7 @@ The docs are in Japanese. Attributes, properties, events, slots and parts are re
 
 ### Package (GitHub Release)
 
-Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the same `components.js` and `tokens.css` as `/cp/` and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and those of the per-component entries and the React and Hono wrappers (`mk-*.d.ts`, `react/`, `hono/`), also from vp pack; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
+Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the files of `/cp/` (`components.js`, `mk-*.js`, `chunks/`, `tokens.css` and the docs), the React and Hono wrappers (`react/`, `hono/` and the chunks only they import), `oxlint.js` and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and those of the per-component entries and the React and Hono wrappers (`mk-*.d.ts`, `react/`, `hono/`), also from vp pack; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
 
 A project with a build puts the release URL in its dependencies:
 
