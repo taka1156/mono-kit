@@ -3,8 +3,8 @@
 // fades out; ?debug=true shows it on every visit. An old catalog URL (/?component=…) is sent on to
 // /catalog with its query. The header and the side panel are the catalog's (app/shell.tsx).
 import { render } from "hono/jsx/dom";
-import "mono-kit";
 import "mono-kit/tokens.css";
+import { MkButton, MkCard, MkHeading, MkSplash, MkText } from "mono-kit/hono";
 import { Bar, Nav, loadState, saveState, setupShell } from "../app/shell.tsx";
 import { SPLASH_MS, SplashArt } from "./splash.tsx";
 import "./top.css";
@@ -81,9 +81,9 @@ const Arrow = () => (
 const Frame = () => (
   <>
     {splash && (
-      <mk-splash id="splash" open>
+      <MkSplash id="splash" open>
         <SplashArt />
-      </mk-splash>
+      </MkSplash>
     )}
     <Bar />
     <Nav />
@@ -93,44 +93,44 @@ const Frame = () => (
           mono-kit<span aria-hidden="true"></span>
         </h2>
         <p class="tagline">Monochrome + one accent.</p>
-        <mk-text>
+        <MkText>
           汎用の UI 部品のセットです。「モノクロ＋アクセント 1
           色」を土台にしています。部品は Lit の Web Components です（タグは
           mk-*）。
-        </mk-text>
+        </MkText>
         <div class="actions">
-          <mk-button id="to-catalog" variant="primary">
+          <MkButton id="to-catalog" variant="primary">
             カタログを見る
-          </mk-button>
+          </MkButton>
         </div>
       </section>
       <section>
-        <mk-heading variant="bar">
+        <MkHeading variant="bar">
           <h2>方針</h2>
-        </mk-heading>
+        </MkHeading>
         <div class="grid">
           {PRINCIPLES.map(([title, text]) => (
-            <mk-card key={title}>
+            <MkCard key={title}>
               <h3 slot="title">{title}</h3>
               {text}
-            </mk-card>
+            </MkCard>
           ))}
         </div>
       </section>
       <section>
-        <mk-heading variant="bar">
+        <MkHeading variant="bar">
           <h2>機能を確認</h2>
-        </mk-heading>
+        </MkHeading>
         <div class="grid fit">
           {ENTRIES.map(([title, text, href, id]) => (
             <a key={id} class="entry" id={id} href={href}>
-              <mk-card>
+              <MkCard>
                 <h3 slot="title">
                   <span>{title}</span>
                   <Arrow />
                 </h3>
                 {text}
-              </mk-card>
+              </MkCard>
             </a>
           ))}
         </div>

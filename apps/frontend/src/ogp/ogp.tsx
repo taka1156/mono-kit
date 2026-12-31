@@ -3,8 +3,19 @@
 // is rendered again whenever a result arrives. JSX escapes text and sets attributes, so nothing
 // from a fetched page is read as HTML. The header and the side panel are the catalog's (app/shell.tsx).
 import { render } from "hono/jsx/dom";
-import "mono-kit";
 import "mono-kit/tokens.css";
+import {
+  MkButton,
+  MkCallout,
+  MkField,
+  MkHeading,
+  MkInput,
+  MkLinkCard,
+  MkLoading,
+  MkTab,
+  MkTabs,
+  MkText,
+} from "mono-kit/hono";
 import { byId, detailElement } from "../app/dom.ts";
 import { Bar, Nav, loadState, setupShell } from "../app/shell.tsx";
 import "./ogp.css";
@@ -88,24 +99,24 @@ async function fetchOgp(href: string): Promise<Result> {
 const Card = ({ item }: { item: Item }) => {
   const r = item.result;
   if (!r) {
-    return <mk-loading kind="skeleton"></mk-loading>;
+    return <MkLoading kind="skeleton"></MkLoading>;
   }
   if (!r.ok) {
     return (
-      <mk-callout kind="warn">
+      <MkCallout kind="warn">
         <span slot="title">取得できませんでした</span>
         {item.href}（{r.message}）
-      </mk-callout>
+      </MkCallout>
     );
   }
   const { ogp } = r;
   return (
-    <mk-link-card href={ogp.url} layout="auto" card-type={ogp.cardType}>
+    <MkLinkCard href={ogp.url} layout="auto" cardType={ogp.cardType}>
       {ogp.image && <img slot="image" src={ogp.image} alt="" />}
       {ogp.title}
       <span slot="description">{ogp.description}</span>
       <span slot="url">{new URL(ogp.url).hostname}</span>
-    </mk-link-card>
+    </MkLinkCard>
   );
 };
 
@@ -114,18 +125,18 @@ const Frame = () => (
     <Bar />
     <Nav />
     <main>
-      <mk-heading variant="bar">
+      <MkHeading variant="bar">
         <h1>OGP 取得 API のサンプル</h1>
-      </mk-heading>
-      <mk-text>
+      </MkHeading>
+      <MkText>
         <code>{API}?url=…</code> で取った OGP の値を mk-link-card
         で表示します。部品は取得をせず、取得とカードの組み立てはこのページの
         script が行います。
-      </mk-text>
+      </MkText>
       <form id="form">
-        <mk-field>
+        <MkField>
           <label for="url">表示する URL</label>
-          <mk-input>
+          <MkInput>
             <input
               id="url"
               name="url"
@@ -133,20 +144,20 @@ const Frame = () => (
               required
               placeholder="https://example.com/"
             />
-          </mk-input>
-        </mk-field>
-        <mk-button id="add" variant="primary">
+          </MkInput>
+        </MkField>
+        <MkButton id="add" variant="primary">
           カードを追加
-        </mk-button>
+        </MkButton>
       </form>
       <div class="tabs">
-        <mk-tabs id="width" label="カードを並べる幅">
+        <MkTabs id="width" label="カードを並べる幅">
           {WIDTHS.map(([label, px], i) => (
-            <mk-tab key={label} selected={i === 0} data-w={String(px)}>
+            <MkTab key={label} selected={i === 0} data-w={String(px)}>
               {label}（{px}px）
-            </mk-tab>
+            </MkTab>
           ))}
-        </mk-tabs>
+        </MkTabs>
       </div>
       <div id="cards"></div>
     </main>

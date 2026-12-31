@@ -1,3 +1,4 @@
+import { MkHeading, MkTable } from "mono-kit/hono";
 // The token list: every custom property of mono-kit's tokens.css with its value as written and a
 // sample of what it does. The list is read from the file itself (Vite's ?raw import), so it cannot
 // drift from it. The sample kind follows the name: --space-*, --radius*, --text-*, --font / --mono;
@@ -80,7 +81,7 @@ const Table = ({
   head: Array<string>;
   rows: Array<Array<unknown>>;
 }) => (
-  <mk-table>
+  <MkTable>
     <table>
       <thead>
         <tr>
@@ -99,7 +100,7 @@ const Table = ({
         ))}
       </tbody>
     </table>
-  </mk-table>
+  </MkTable>
 );
 
 export const TokenList = () => (
@@ -108,9 +109,9 @@ export const TokenList = () => (
       const list = tokens.filter((t) => kindOf(t.name) === kind);
       return list.length ? (
         <section key={kind}>
-          <mk-heading variant="under">
+          <MkHeading variant="under">
             <h2>{label}</h2>
-          </mk-heading>
+          </MkHeading>
           <Table
             head={["トークン", "値", "見本"]}
             rows={list.map((t) => [
@@ -124,9 +125,9 @@ export const TokenList = () => (
     })}
     {presets.length ? (
       <section>
-        <mk-heading variant="under">
+        <MkHeading variant="under">
           <h2>アクセントのプリセット（data-accent）</h2>
-        </mk-heading>
+        </MkHeading>
         <Table
           head={["data-accent", ...presets[0].props.map((p) => p.name), "見本"]}
           rows={presets.map((p) => [
