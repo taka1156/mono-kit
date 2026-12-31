@@ -11,5 +11,6 @@ export const MkHeading = domComponent<MkHeadingProps>({
   attributes: {
     variant: "variant",
   },
+  events: {},
   displayName: "MkHeading",
 });

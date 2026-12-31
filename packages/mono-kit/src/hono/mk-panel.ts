@@ -11,5 +11,6 @@ export const MkPanel = domComponent<MkPanelProps>({
   attributes: {
     variant: "variant",
   },
+  events: {},
   displayName: "MkPanel",
 });

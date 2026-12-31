@@ -11,5 +11,6 @@ export const MkText = domComponent<MkTextProps>({
   attributes: {
     tone: "tone",
   },
+  events: {},
   displayName: "MkText",
 });

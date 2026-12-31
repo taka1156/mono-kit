@@ -17,5 +17,6 @@ export const MkLink = domComponent<MkLinkProps>({
     rel: "rel",
     label: "label",
   },
+  events: {},
   displayName: "MkLink",
 });

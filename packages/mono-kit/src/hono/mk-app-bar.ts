@@ -13,5 +13,6 @@ export const MkAppBar = domComponent<MkAppBarProps>({
     collapse: "collapse",
     sticky: "sticky",
   },
+  events: {},
   displayName: "MkAppBar",
 });

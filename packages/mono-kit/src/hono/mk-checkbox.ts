@@ -7,5 +7,6 @@ type MkCheckboxProps = MkProps;
 export const MkCheckbox = domComponent<MkCheckboxProps>({
   tagName: "mk-checkbox",
   attributes: {},
+  events: {},
   displayName: "MkCheckbox",
 });

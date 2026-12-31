@@ -11,5 +11,6 @@ export const MkTable = domComponent<MkTableProps>({
   attributes: {
     variant: "variant",
   },
+  events: {},
   displayName: "MkTable",
 });

@@ -7,5 +7,6 @@ type MkTextareaProps = MkProps;
 export const MkTextarea = domComponent<MkTextareaProps>({
   tagName: "mk-textarea",
   attributes: {},
+  events: {},
   displayName: "MkTextarea",
 });

@@ -11,5 +11,6 @@ export const MkPill = domComponent<MkPillProps>({
   attributes: {
     level: "level",
   },
+  events: {},
   displayName: "MkPill",
 });

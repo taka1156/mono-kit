@@ -1,4 +1,5 @@
 import "../entries/mk-seek";
+import type { MkSeekEvents } from "../entries/mk-seek";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
@@ -7,6 +8,8 @@ type MkSeekProps = MkProps & {
   min?: number | `${number}`;
   max?: number | `${number}`;
   label?: string;
+  onInput?: (event: CustomEvent<MkSeekEvents["mk-input"]>) => void;
+  onChange?: (event: CustomEvent<MkSeekEvents["mk-change"]>) => void;
 };
 
 export const MkSeek = domComponent<MkSeekProps>({
@@ -16,6 +19,10 @@ export const MkSeek = domComponent<MkSeekProps>({
     min: "min",
     max: "max",
     label: "label",
+  },
+  events: {
+    onInput: "mk-input",
+    onChange: "mk-change",
   },
   displayName: "MkSeek",
 });

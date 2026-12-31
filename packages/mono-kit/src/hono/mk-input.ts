@@ -7,5 +7,6 @@ type MkInputProps = MkProps;
 export const MkInput = domComponent<MkInputProps>({
   tagName: "mk-input",
   attributes: {},
+  events: {},
   displayName: "MkInput",
 });

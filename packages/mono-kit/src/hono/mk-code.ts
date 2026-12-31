@@ -7,5 +7,6 @@ type MkCodeProps = MkProps;
 export const MkCode = domComponent<MkCodeProps>({
   tagName: "mk-code",
   attributes: {},
+  events: {},
   displayName: "MkCode",
 });

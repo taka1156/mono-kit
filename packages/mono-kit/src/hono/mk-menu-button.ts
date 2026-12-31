@@ -13,5 +13,6 @@ export const MkMenuButton = domComponent<MkMenuButtonProps>({
     expanded: "expanded",
     label: "label",
   },
+  events: {},
   displayName: "MkMenuButton",
 });

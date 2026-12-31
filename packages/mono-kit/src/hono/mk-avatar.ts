@@ -11,5 +11,6 @@ export const MkAvatar = domComponent<MkAvatarProps>({
   attributes: {
     size: "size",
   },
+  events: {},
   displayName: "MkAvatar",
 });

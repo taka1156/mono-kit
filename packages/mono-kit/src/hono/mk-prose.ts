@@ -7,5 +7,6 @@ type MkProseProps = MkProps;
 export const MkProse = domComponent<MkProseProps>({
   tagName: "mk-prose",
   attributes: {},
+  events: {},
   displayName: "MkProse",
 });

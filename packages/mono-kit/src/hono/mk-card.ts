@@ -7,5 +7,6 @@ type MkCardProps = MkProps;
 export const MkCard = domComponent<MkCardProps>({
   tagName: "mk-card",
   attributes: {},
+  events: {},
   displayName: "MkCard",
 });

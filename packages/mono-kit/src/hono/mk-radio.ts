@@ -7,5 +7,6 @@ type MkRadioProps = MkProps;
 export const MkRadio = domComponent<MkRadioProps>({
   tagName: "mk-radio",
   attributes: {},
+  events: {},
   displayName: "MkRadio",
 });

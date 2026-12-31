@@ -13,5 +13,6 @@ export const MkNav = domComponent<MkNavProps>({
     direction: "direction",
     variant: "variant",
   },
+  events: {},
   displayName: "MkNav",
 });

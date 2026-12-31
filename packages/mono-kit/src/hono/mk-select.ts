@@ -7,5 +7,6 @@ type MkSelectProps = MkProps;
 export const MkSelect = domComponent<MkSelectProps>({
   tagName: "mk-select",
   attributes: {},
+  events: {},
   displayName: "MkSelect",
 });

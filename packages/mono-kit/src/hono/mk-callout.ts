@@ -11,5 +11,6 @@ export const MkCallout = domComponent<MkCalloutProps>({
   attributes: {
     kind: "kind",
   },
+  events: {},
   displayName: "MkCallout",
 });

@@ -11,5 +11,6 @@ export const MkField = domComponent<MkFieldProps>({
   attributes: {
     required: "required",
   },
+  events: {},
   displayName: "MkField",
 });

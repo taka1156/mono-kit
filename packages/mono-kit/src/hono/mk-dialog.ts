@@ -1,4 +1,5 @@
 import "../entries/mk-dialog";
+import type { MkDialogEvents } from "../entries/mk-dialog";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
@@ -7,6 +8,7 @@ type MkDialogProps = MkProps & {
   size?: "sm" | "md" | "lg";
   placement?: "center" | "start" | "end" | "bottom";
   closeLabel?: string;
+  onClose?: (event: CustomEvent<MkDialogEvents["mk-close"]>) => void;
 };
 
 export const MkDialog = domComponent<MkDialogProps>({
@@ -16,6 +18,9 @@ export const MkDialog = domComponent<MkDialogProps>({
     size: "size",
     placement: "placement",
     closeLabel: "close-label",
+  },
+  events: {
+    onClose: "mk-close",
   },
   displayName: "MkDialog",
 });

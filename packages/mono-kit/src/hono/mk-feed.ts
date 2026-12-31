@@ -11,6 +11,7 @@ type MkFeedItemProps = MkProps & {
 export const MkFeed = domComponent<MkFeedProps>({
   tagName: "mk-feed",
   attributes: {},
+  events: {},
   displayName: "MkFeed",
 });
 
@@ -19,5 +20,6 @@ export const MkFeedItem = domComponent<MkFeedItemProps>({
   attributes: {
     href: "href",
   },
+  events: {},
   displayName: "MkFeedItem",
 });

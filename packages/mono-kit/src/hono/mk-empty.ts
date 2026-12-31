@@ -7,5 +7,6 @@ type MkEmptyProps = MkProps;
 export const MkEmpty = domComponent<MkEmptyProps>({
   tagName: "mk-empty",
   attributes: {},
+  events: {},
   displayName: "MkEmpty",
 });

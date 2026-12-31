@@ -11,5 +11,6 @@ export const MkTag = domComponent<MkTagProps>({
   attributes: {
     selected: "selected",
   },
+  events: {},
   displayName: "MkTag",
 });

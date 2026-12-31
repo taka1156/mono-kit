@@ -17,5 +17,6 @@ export const MkLinkCard = domComponent<MkLinkCardProps>({
     cardType: "card-type",
     ogpOrigin: "ogp-origin",
   },
+  events: {},
   displayName: "MkLinkCard",
 });

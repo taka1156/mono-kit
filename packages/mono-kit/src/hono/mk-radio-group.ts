@@ -11,5 +11,6 @@ export const MkRadioGroup = domComponent<MkRadioGroupProps>({
   attributes: {
     direction: "direction",
   },
+  events: {},
   displayName: "MkRadioGroup",
 });

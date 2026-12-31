@@ -17,5 +17,6 @@ export const MkMeter = domComponent<MkMeterProps>({
     unit: "unit",
     tone: "tone",
   },
+  events: {},
   displayName: "MkMeter",
 });

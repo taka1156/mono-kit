@@ -7,5 +7,6 @@ type MkSwitchProps = MkProps;
 export const MkSwitch = domComponent<MkSwitchProps>({
   tagName: "mk-switch",
   attributes: {},
+  events: {},
   displayName: "MkSwitch",
 });

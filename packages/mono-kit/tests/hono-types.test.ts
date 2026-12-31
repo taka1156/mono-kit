@@ -1,7 +1,38 @@
 import { describe, expectTypeOf, it } from "vite-plus/test";
+import type { MkAccentPickerEvents } from "../src/entries/mk-accent-picker";
+import type { MkDialogEvents } from "../src/entries/mk-dialog";
+import type { MkDropdownEvents } from "../src/entries/mk-dropdown";
+import type { MkListEvents } from "../src/entries/mk-list";
+import type { MkPopoverEvents } from "../src/entries/mk-popover";
+import type { MkSeekEvents } from "../src/entries/mk-seek";
+import type { MkSplashEvents } from "../src/entries/mk-splash";
+import type { MkTabsEvents } from "../src/entries/mk-tabs";
+import type { MkThemeToggleEvents } from "../src/entries/mk-theme-toggle";
+import type { MkToastEvents } from "../src/entries/mk-toast";
+import type { MkTocEvents } from "../src/entries/mk-toc";
+import type {
+  MkAccentPicker,
+  MkDropdown,
+  MkList,
+  MkPopover,
+  MkSeek,
+  MkSplash,
+  MkThemeToggle,
+  MkToast,
+  MkToc,
+} from "../src/hono";
+import { MkDialog, MkTabs } from "../src/hono";
 import { MkButton } from "../src/hono/mk-button";
 import { MkLinkCard } from "../src/hono/mk-link-card";
 import { MkMeter } from "../src/hono/mk-meter";
+
+// The event a handler prop of a wrapper receives.
+type Received<C extends (props: never) => object, K extends string> =
+  NonNullable<Parameters<C>[0][K & keyof Parameters<C>[0]]> extends (
+    e: infer E,
+  ) => void
+    ? E
+    : never;
 
 // Never called: the type checker reads these props (a wrapper takes them as a function component).
 const props = (): void => {
@@ -34,10 +65,68 @@ const props = (): void => {
   MkLinkCard({ "card-type": "summary" });
   // @ts-expect-error a number attribute takes a number or a numeric string
   MkMeter({ value: "three" });
+  MkTabs({
+    onChange: (e) => {
+      // @ts-expect-error index is a number
+      const index: string = e.detail.index;
+      expectTypeOf(index).toBeString();
+    },
+  });
+  MkDialog({
+    onClose: (e) => {
+      // @ts-expect-error reason is one of mk-dialog's close reasons
+      const reason: "backdrop" = e.detail.reason;
+      expectTypeOf(reason).toBeString();
+    },
+  });
+  // @ts-expect-error mk-tabs fires mk-change only
+  MkTabs({ onInput: () => undefined });
 };
 
 describe("Hono wrapper props", () => {
   it("takes the element's attributes, the standard ones and children, and rejects others", () => {
     expectTypeOf(props).toBeFunction();
+  });
+
+  it("types each handler with the CustomEvent of the component's event map", () => {
+    expectTypeOf<Received<typeof MkTabs, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkTabsEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkList, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkListEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkToc, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkTocEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkSeek, "onInput">>().toEqualTypeOf<
+      CustomEvent<MkSeekEvents["mk-input"]>
+    >();
+    expectTypeOf<Received<typeof MkSeek, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkSeekEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkDialog, "onClose">>().toEqualTypeOf<
+      CustomEvent<MkDialogEvents["mk-close"]>
+    >();
+    expectTypeOf<Received<typeof MkAccentPicker, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkAccentPickerEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkToast, "onClose">>().toEqualTypeOf<
+      CustomEvent<MkToastEvents["mk-close"]>
+    >();
+    expectTypeOf<Received<typeof MkSplash, "onClose">>().toEqualTypeOf<
+      CustomEvent<MkSplashEvents["mk-close"]>
+    >();
+    expectTypeOf<Received<typeof MkThemeToggle, "onChange">>().toEqualTypeOf<
+      CustomEvent<MkThemeToggleEvents["mk-change"]>
+    >();
+    expectTypeOf<Received<typeof MkPopover, "onToggle">>().toEqualTypeOf<
+      CustomEvent<MkPopoverEvents["mk-toggle"]>
+    >();
+    expectTypeOf<Received<typeof MkDropdown, "onToggle">>().toEqualTypeOf<
+      CustomEvent<MkDropdownEvents["mk-toggle"]>
+    >();
+    expectTypeOf<Received<typeof MkDropdown, "onSelect">>().toEqualTypeOf<
+      CustomEvent<MkDropdownEvents["mk-select"]>
+    >();
   });
 });

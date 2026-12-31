@@ -4,7 +4,7 @@
 // wrapper registers its elements. The props types come from the extracted data.
 import type { ApiAttribute, ComponentApi } from "./api.ts";
 import type { KitData } from "./kit.ts";
-import { componentDirs, named, pascal } from "./react.ts";
+import { componentDirs, handlerName, named, pascal } from "./react.ts";
 
 const key = (name: string) =>
   /^[a-z_$][\w$]*$/i.test(name) ? name : JSON.stringify(name);
@@ -22,17 +22,24 @@ const attributeType = (a: ApiAttribute) => {
 
 const propsType = (api: ComponentApi) => `${pascal(api.tag)}Props`;
 
+/** The event map a component declares and exports (Ph2), e.g. MkTabsEvents. */
+const eventsType = (api: ComponentApi) => `${api.className}Events`;
+
+// A handler takes the CustomEvent whose detail the component's event map gives.
+const handlerProp = (api: ComponentApi, event: string) =>
+  `  ${handlerName(event)}?: (event: CustomEvent<${eventsType(api)}[${JSON.stringify(event)}]>) => void;`;
+
 function propsDeclaration(api: ComponentApi): string {
-  if (!api.attributes.length) {
-    return `type ${propsType(api)} = MkProps;`;
-  }
-  return [
-    `type ${propsType(api)} = MkProps & {`,
+  const props = [
     ...api.attributes.map(
       (a) => `  ${key(propName(a))}?: ${attributeType(a)};`,
     ),
-    "};",
-  ].join("\n");
+    ...api.events.map((e) => handlerProp(api, e.name)),
+  ];
+  if (!props.length) {
+    return `type ${propsType(api)} = MkProps;`;
+  }
+  return [`type ${propsType(api)} = MkProps & {`, ...props, "};"].join("\n");
 }
 
 const attributesOption = (api: ComponentApi) =>
@@ -51,13 +58,26 @@ const wrapper = (api: ComponentApi) =>
     `export const ${pascal(api.tag)} = domComponent<${propsType(api)}>({`,
     `  tagName: ${JSON.stringify(api.tag)},`,
     ...attributesOption(api),
+    ...(api.events.length
+      ? [
+          "  events: {",
+          ...api.events.map(
+            (e) => `    ${handlerName(e.name)}: ${JSON.stringify(e.name)},`,
+          ),
+          "  },",
+        ]
+      : ["  events: {},"]),
     `  displayName: ${JSON.stringify(pascal(api.tag))},`,
     "});",
   ].join("\n");
 
 function domModule(dir: string, apis: Array<ComponentApi>): string {
+  const maps = apis
+    .flatMap((a) => (a.events.length ? [eventsType(a)] : []))
+    .sort((a, b) => a.localeCompare(b));
   return [
     `import "../entries/${dir}";`,
+    ...(maps.length ? [named(maps, `../entries/${dir}`, "import type")] : []),
     'import { domComponent } from "./_dom";',
     'import type { MkProps } from "./_props";',
     "",

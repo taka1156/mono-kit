@@ -15,5 +15,6 @@ export const MkLoading = domComponent<MkLoadingProps>({
     size: "size",
     label: "label",
   },
+  events: {},
   displayName: "MkLoading",
 });

@@ -23,5 +23,6 @@ export const MkButton = domComponent<MkButtonProps>({
     expanded: "aria-expanded",
     haspopup: "aria-haspopup",
   },
+  events: {},
   displayName: "MkButton",
 });

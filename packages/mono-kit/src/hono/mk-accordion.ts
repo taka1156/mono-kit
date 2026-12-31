@@ -7,5 +7,6 @@ type MkAccordionProps = MkProps;
 export const MkAccordion = domComponent<MkAccordionProps>({
   tagName: "mk-accordion",
   attributes: {},
+  events: {},
   displayName: "MkAccordion",
 });
