@@ -5,7 +5,7 @@
 import type { ComponentApi } from "./api.ts";
 import type { KitData } from "./kit.ts";
 
-const pascal = (tag: string) =>
+export const pascal = (tag: string) =>
   tag
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -15,7 +15,7 @@ const pascal = (tag: string) =>
 const dirOf = (api: ComponentApi) => api.path.split("/")[2];
 
 /** The tags of each component directory, in the order they are registered. */
-function reactDirs(d: KitData): Map<string, Array<ComponentApi>> {
+export function componentDirs(d: KitData): Map<string, Array<ComponentApi>> {
   const dirs = new Map<string, Array<ComponentApi>>();
   for (const api of d.components.flatMap((c) => c.api)) {
     const list = dirs.get(dirOf(api)) ?? [];
@@ -26,7 +26,7 @@ function reactDirs(d: KitData): Map<string, Array<ComponentApi>> {
 }
 
 // One import (or export … from) line as the formatter writes it: on one line when it fits in 80 columns.
-const named = (names: Array<string>, from: string, kw = "import") => {
+export const named = (names: Array<string>, from: string, kw = "import") => {
   const line = `${kw} { ${names.join(", ")} } from "${from}";`;
   return line.length <= 80
     ? line
@@ -140,7 +140,7 @@ function serverModule(dir: string, apis: Array<ComponentApi>): string {
  * browser, and the same under server/ for Node and Workers.
  */
 export function reactFiles(d: KitData): Record<string, string> {
-  const dirs = reactDirs(d);
+  const dirs = componentDirs(d);
   return {
     ...Object.fromEntries(
       [...dirs].map(([dir, apis]) => [`${dir}.ts`, browserModule(dir, apis)]),

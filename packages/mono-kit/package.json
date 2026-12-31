@@ -65,6 +65,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
+    "hono": "^5.0.5",
     "lit": "^3.3.3",
     "publint": "^0.3.25",
     "react": "^19.3.1",

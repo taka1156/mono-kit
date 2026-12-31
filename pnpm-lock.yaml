@@ -288,6 +288,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      hono:
+        specifier: ^5.0.5
+        version: 5.0.5
       lit:
         specifier: ^3.3.3
         version: 3.3.3
