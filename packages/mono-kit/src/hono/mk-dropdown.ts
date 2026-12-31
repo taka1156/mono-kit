@@ -7,7 +7,7 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkDropdownProps = MkProps<MkDropdownElement> & {
+type MkDropdownProps = MkProps<MkDropdownElement, "onToggle" | "onSelect"> & {
   open?: boolean;
   placement?: "bottom" | "top" | "left" | "right";
   onToggle?: (event: CustomEvent<MkDropdownEvents["mk-toggle"]>) => void;

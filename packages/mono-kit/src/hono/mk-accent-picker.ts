@@ -7,7 +7,7 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkAccentPickerProps = MkProps<MkAccentPickerElement> & {
+type MkAccentPickerProps = MkProps<MkAccentPickerElement, "onChange"> & {
   label?: string;
   size?: "sm";
   onChange?: (event: CustomEvent<MkAccentPickerEvents["mk-change"]>) => void;

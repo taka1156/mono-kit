@@ -3,7 +3,7 @@ import type { MkTocElement, MkTocEvents } from "../entries/mk-toc";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTocProps = MkProps<MkTocElement> & {
+type MkTocProps = MkProps<MkTocElement, "onChange"> & {
   label?: string;
   offset?: number | `${number}`;
   onChange?: (event: CustomEvent<MkTocEvents["mk-change"]>) => void;

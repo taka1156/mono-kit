@@ -7,7 +7,7 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkListProps = MkProps<MkListElement> & {
+type MkListProps = MkProps<MkListElement, "onChange"> & {
   label?: string;
   onChange?: (event: CustomEvent<MkListEvents["mk-change"]>) => void;
 };

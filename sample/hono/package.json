@@ -1,0 +1,19 @@
+{
+  "name": "@mono-kit/sample-hono",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview"
+  },
+  "dependencies": {
+    "hono": "^5.0.5",
+    "mono-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

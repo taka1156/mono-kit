@@ -6,7 +6,7 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkThemeToggleProps = MkProps<MkThemeToggleElement> & {
+type MkThemeToggleProps = MkProps<MkThemeToggleElement, "onChange"> & {
   theme?: "light" | "dark";
   label?: string;
   onChange?: (event: CustomEvent<MkThemeToggleEvents["mk-change"]>) => void;

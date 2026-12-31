@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+}
+main {
+  width: min(100% - 2 * var(--space-5), 640px);
+  margin: var(--space-6) auto;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}

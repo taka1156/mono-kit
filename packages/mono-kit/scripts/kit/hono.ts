@@ -36,7 +36,10 @@ const propertyOnly = (api: ComponentApi) =>
   api.properties.filter((p) => !p.attribute).map((p) => p.name);
 
 function propsDeclaration(api: ComponentApi): string {
-  const standard = `MkProps<${elementType(api)}>`;
+  const own = api.events.map((e) => JSON.stringify(handlerName(e.name)));
+  const standard = own.length
+    ? `MkProps<${elementType(api)}, ${own.join(" | ")}>`
+    : `MkProps<${elementType(api)}>`;
   const props = [
     ...api.attributes.map(
       (a) => `  ${key(propName(a))}?: ${attributeType(a)};`,
