@@ -1,8 +1,8 @@
 // pnpm build (in packages/mono-kit): builds the distribution into dist/ (not in Git), which the
-// site serves at /cp/ (apps/backend copies it there): components.js, tokens.css, catalog.md,
-// examples.md, custom-elements.json, data.json (the docs data). The type declarations go to
-// dist-types/ (not in Git, not served): components.d.ts from vp pack and hono.d.ts; the release
-// package holds dist/ and dist-types/.
+// site serves at /cp/ (apps/backend copies it there): components.js, mk-*.js, chunks/, tokens.css,
+// catalog.md, examples.md, custom-elements.json, data.json (the docs data). The type declarations
+// go to dist-types/ (not in Git, not served): components.d.ts, mk-*.d.ts and chunks/ from vp pack,
+// and hono.d.ts; the release package holds dist/ and dist-types/.
 // The docs are generated from the component code and src/catalog/; the build fails when they
 // disagree (see scripts/kit/kit.ts). SITE_URL sets the public site (default below); the docs
 // point at ${SITE_URL}cp/.
@@ -32,7 +32,8 @@ const baseUrl = `${site}cp`;
 rmSync(cp, { recursive: true, force: true });
 rmSync(typesDir, { recursive: true, force: true });
 
-// components.js (every component, Lit included, in one ES module) and dist-types/components.d.ts,
+// components.js (registers every component), mk-*.js (one component each, from src/entries/), the
+// chunks they share in chunks/ (Lit and _shared included, once), and their .d.ts in dist-types/,
 // built by vp pack (vite.config.ts).
 execFileSync("vp", ["pack"], { cwd: root, stdio: "inherit" });
 
