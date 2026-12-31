@@ -7,7 +7,7 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTabsProps = MkProps<MkTabsElement> & {
+type MkTabsProps = MkProps<MkTabsElement, "onChange"> & {
   variant?: "line" | "pill";
   label?: string;
   onChange?: (event: CustomEvent<MkTabsEvents["mk-change"]>) => void;

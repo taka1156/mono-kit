@@ -3,7 +3,7 @@ import type { MkPopoverElement, MkPopoverEvents } from "../entries/mk-popover";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkPopoverProps = MkProps<MkPopoverElement> & {
+type MkPopoverProps = MkProps<MkPopoverElement, "onToggle"> & {
   open?: boolean;
   placement?: "bottom" | "top" | "left" | "right";
   onToggle?: (event: CustomEvent<MkPopoverEvents["mk-toggle"]>) => void;

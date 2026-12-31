@@ -11,7 +11,7 @@ type MkToastRegionProps = MkProps<MkToastRegionElement> & {
   placement?: "bottom-end" | "bottom-start" | "top-end" | "top-start";
 };
 
-type MkToastProps = MkProps<MkToastElement> & {
+type MkToastProps = MkProps<MkToastElement, "onClose"> & {
   tone?: "info" | "ok" | "warn" | "danger";
   closeLabel?: string;
   onClose?: (event: CustomEvent<MkToastEvents["mk-close"]>) => void;

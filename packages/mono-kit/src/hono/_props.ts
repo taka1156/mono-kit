@@ -3,15 +3,29 @@
 // (true as an empty attribute; false and non-primitive values left out), the element's
 // properties without an attribute never go on the tag, and everything else (class, id, style,
 // slot, aria-*, data-*, children…) goes to the tag as hono/jsx takes it.
-import type { Child, CSSProperties, JSXNode, RefObject } from "hono/jsx";
+import type { Child, CSSProperties, JSX, JSXNode, RefObject } from "hono/jsx";
 
 /** A ref to the element: an object, or a callback that may return its cleanup. */
 export type MkRef<E> =
   | RefObject<E | null>
   | ((element: E | null) => void | (() => void));
 
-/** The standard attributes, children and the ref every wrapper takes. */
-export type MkProps<E extends HTMLElement> = {
+/** The DOM event handlers hono/jsx takes on a tag (onClick and the rest). */
+type DomEvents = {
+  [
+    K in keyof JSX.HTMLAttributes as K extends `on${string}` ? K : never
+  ]?: JSX.HTMLAttributes[K];
+};
+
+/**
+ * The standard attributes, the DOM event handlers, children and the ref every wrapper takes.
+ * `Own` names the wrapper's own handler props (onChange for mk-change…), which replace the DOM
+ * handlers of the same name.
+ */
+export type MkProps<E extends HTMLElement, Own extends string = never> = Omit<
+  DomEvents,
+  Own
+> & {
   class?: string;
   className?: string;
   id?: string;

@@ -79,13 +79,24 @@ const props = (): void => {
       expectTypeOf(reason).toBeString();
     },
   });
-  // @ts-expect-error mk-tabs fires mk-change only
+  MkButton({ onClick: () => undefined });
   MkTabs({ onInput: () => undefined });
+  // @ts-expect-error a DOM handler takes a function
+  MkButton({ onClick: "save()" });
 };
 
 describe("Hono wrapper props", () => {
-  it("takes the element's attributes, the standard ones and children, and rejects others", () => {
+  it("takes the element's attributes, the standard ones, DOM handlers and children, and rejects others", () => {
     expectTypeOf(props).toBeFunction();
+  });
+
+  it("types the DOM handlers with hono/jsx's events", () => {
+    expectTypeOf<
+      Received<typeof MkButton, "onClick">
+    >().toEqualTypeOf<MouseEvent>();
+    expectTypeOf<
+      Received<typeof MkTabs, "onInput">
+    >().toEqualTypeOf<InputEvent>();
   });
 
   it("types each handler with the CustomEvent of the component's event map", () => {
