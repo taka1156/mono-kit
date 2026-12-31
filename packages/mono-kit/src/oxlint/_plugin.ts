@@ -2,6 +2,7 @@
 // mk-* tags and the Mk* wrappers against the lists in data.ts. A plain object without imports, so
 // both linters load dist/oxlint.js as it is.
 import type { ESTree, Plugin, Rule } from "vite-plus/lint/plugins";
+import { parents } from "./_parents";
 import type { AttributeData, TagData } from "./_types";
 import { tags } from "./data";
 
@@ -173,6 +174,14 @@ const attributeNames = (target: Target) =>
       ]
     : Object.keys(target.data.attributes);
 
+// An HTML element or another custom element (div, my-tabs); an unknown mk-* tag is reported on
+// its own.
+const intrinsic = (name: ESTree.JSXElementName) =>
+  name.type === "JSXNamespacedName" ||
+  (name.type === "JSXIdentifier" &&
+    /^[a-z]/.test(name.name) &&
+    !name.name.startsWith("mk-"));
+
 const exportName = (name: ESTree.ModuleExportName) =>
   name.type === "Identifier" ? name.name : name.value;
 
@@ -193,6 +202,7 @@ const validUsage: Rule = {
       notNumber:
         '{{element}} の {{name}} は数値（{{name}}="{{value}}" は数値ではない）',
       unknownEvent: "{{name}} というイベントはない{{hint}}",
+      wrongParent: "{{element}} は {{parent}} の中に置く",
       unknownSlot: "{{element}} に {{slot}} という slot はない（{{slots}}）",
       falseString:
         '{{element}} の {{name}}="false" はオンになる（外すか {{name}}={false} にする）',
@@ -314,6 +324,31 @@ const validUsage: Rule = {
       });
     };
 
+    // A child tag (mk-tab) sits in its parent (mk-tabs), as a tag or a wrapper alike. A parent
+    // that is a component of the user's own (MyTabs) may render it, so that passes, as does an
+    // element with no parent in the JSX.
+    const checkParent = (node: ESTree.JSXOpeningElement, target: Target) => {
+      const required = Object.hasOwn(parents, target.tag)
+        ? parents[target.tag]
+        : undefined;
+      const parent = required && parentElement(node.parent);
+      if (!required || !parent) {
+        return;
+      }
+      const found = targetOf(parent.name, false);
+      if (found ? found.tag === required : !intrinsic(parent.name)) {
+        return;
+      }
+      context.report({
+        node: node.name,
+        messageId: "wrongParent",
+        data: {
+          element: target.wrapper ? target.data.wrapper : target.tag,
+          parent: target.wrapper ? tags[required].wrapper : required,
+        },
+      });
+    };
+
     return {
       Program(node) {
         for (const statement of node.body) {
@@ -356,6 +391,7 @@ const validUsage: Rule = {
         if (!target) {
           return;
         }
+        checkParent(node, target);
         const element = target.wrapper ? target.data.wrapper : target.tag;
         for (const attr of node.attributes) {
           if (

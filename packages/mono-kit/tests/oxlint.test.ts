@@ -276,6 +276,50 @@ describe("valid-usage: string APIs", () => {
   });
 });
 
+const tabs = 'import { MkTab, MkTabs } from "mono-kit/react/mk-tabs";\n';
+
+describe("valid-usage: parents", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      tsx("<mk-tabs><mk-tab /><mk-tab /></mk-tabs>"),
+      tsx("<mk-tabs><><mk-tab /></></mk-tabs>"),
+      tsx("<mk-tabs>{items.map((i) => <mk-tab key={i} />)}</mk-tabs>"),
+      tsx(`${tabs}<MkTabs><MkTab /></MkTabs>`),
+      tsx(`${tabs}<MkTabs><mk-tab /></MkTabs>`),
+      tsx(`${tabs}<mk-tabs><MkTab /></mk-tabs>`),
+      tsx("<MyTabs><mk-tab /></MyTabs>"),
+      tsx(`${tabs}<UI.Tabs><MkTab /></UI.Tabs>`),
+      tsx("const Tab = () => <mk-tab />;"),
+      tsx("<mk-radio-group><mk-radio /></mk-radio-group>"),
+      tsx("<mk-feed><mk-feed-item /></mk-feed>"),
+    ],
+    invalid: [
+      {
+        ...tsx("<div><mk-tab /></div>"),
+        errors: [{ message: "mk-tab は mk-tabs の中に置く" }],
+      },
+      {
+        ...tsx("<mk-list><mk-tab /></mk-list>"),
+        errors: [{ message: "mk-tab は mk-tabs の中に置く" }],
+      },
+      {
+        ...tsx(`${tabs}<div><MkTab /></div>`),
+        errors: [{ message: "MkTab は MkTabs の中に置く" }],
+      },
+      {
+        ...tsx(
+          'import { MkList } from "mono-kit/hono";\n<MkList><mk-menu-item /></MkList>',
+        ),
+        errors: [{ message: "mk-menu-item は mk-dropdown の中に置く" }],
+      },
+      {
+        ...tsx("<mk-dropdown><li><mk-menu-item /></li></mk-dropdown>"),
+        errors: [{ message: "mk-menu-item は mk-dropdown の中に置く" }],
+      },
+    ],
+  });
+});
+
 describe("valid-usage: dynamic values pass", () => {
   tester.run("valid-usage", plugin.rules["valid-usage"], {
     valid: [
