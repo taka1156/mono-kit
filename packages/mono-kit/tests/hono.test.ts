@@ -23,6 +23,20 @@ describe("Hono wrappers in hono/jsx/dom", () => {
     expect(customElements.get("mk-button")).toBe(MkButtonElement);
   });
 
+  it("exports each component directory's wrappers from its entry and from the barrel", async () => {
+    const [barrel, tabs] = await Promise.all([
+      import("mono-kit/hono"),
+      import("mono-kit/hono/mk-tabs"),
+    ]);
+    expect(new Set(Object.keys(tabs))).toStrictEqual(
+      new Set(["MkTab", "MkTabs"]),
+    );
+    expect(tabs.MkTabs).toBe(MkTabs);
+    expect(barrel.MkTabs).toBe(MkTabs);
+    expect(barrel.MkTab).toBe(MkTab);
+    expect(barrel.MkButton).toBe(MkButton);
+  });
+
   it("renders the tag with the element's attributes and the standard ones", () => {
     const host = mount(
       createElement(
