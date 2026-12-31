@@ -2,8 +2,8 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - master
 
 permissions:
   contents: write
@@ -13,29 +13,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check whether the package version is already released
+        id: version
+        run: |
+          version=$(node -p "require('./packages/mono-kit/package.json').version")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "tag v$version already exists, nothing to release"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: voidzero-dev/setup-vp@v1.23.2
+        if: steps.version.outputs.exists == 'false'
         with:
           node-version-file: .node-version
           cache: true
           run-install: |
             - args: ['--frozen-lockfile']
-      - name: Check the tag matches the package version
+      - if: steps.version.outputs.exists == 'false'
         run: |
-          version=$(node -p "require('./packages/mono-kit/package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "tag $GITHUB_REF_NAME does not match packages/mono-kit/package.json version $version"
-            exit 1
-          fi
-      - run: |
           vp run --filter mono-kit build
           vp pm pack --filter mono-kit --pack-destination "$RUNNER_TEMP/pack"
           vp run --filter mono-kit check:package --pack-destination "$RUNNER_TEMP/pack"
-      - name: Attach the package to the release
-        run: |
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/pack/*.tgz --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/pack/*.tgz --verify-tag --generate-notes
-          fi
+      - name: Create the tag and the release with the package
+        if: steps.version.outputs.exists == 'false'
+        run: gh release create "$TAG" "$RUNNER_TEMP"/pack/*.tgz --target "$GITHUB_SHA" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
