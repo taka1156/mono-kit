@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = join(import.meta.dirname, "..");
 const distDir = join(root, "dist");
@@ -82,6 +83,26 @@ checkSame(
   "dist-types/hono/mk-*.d.ts",
   generatedNames(join(typesDir, "hono"), ".d.ts"),
 );
+
+// dist/oxlint.js is loaded as it is by oxlint and ESLint: one file without imports, whose default
+// export is the plugin object.
+const oxlintPath = join(distDir, "oxlint.js");
+if (existsSync(oxlintPath)) {
+  if (
+    /\bimport\s*[\s("'{*]|\brequire\(/.test(readFileSync(oxlintPath, "utf8"))
+  ) {
+    errors.push("dist/oxlint.js imports a module");
+  }
+  const { default: plugin } = await import(pathToFileURL(oxlintPath).href);
+  if (
+    plugin?.meta?.name !== "mono-kit" ||
+    typeof plugin.rules?.["valid-usage"]?.create !== "function"
+  ) {
+    errors.push("dist/oxlint.js does not export the mono-kit plugin");
+  }
+} else {
+  errors.push("dist/oxlint.js missing");
+}
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const expectedExports = {
