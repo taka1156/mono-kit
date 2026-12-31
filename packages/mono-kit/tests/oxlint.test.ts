@@ -144,3 +144,58 @@ describe("valid-usage: literal attribute values", () => {
     ],
   });
 });
+
+const hono = 'import { MkCard } from "mono-kit/hono";\n';
+
+describe("valid-usage: slot names", () => {
+  tester.run("valid-usage", plugin.rules["valid-usage"], {
+    valid: [
+      tsx('<mk-card><img slot="image" /><p>本文</p></mk-card>'),
+      tsx('<mk-card><><span slot="title" /></></mk-card>'),
+      tsx('<mk-card>{items.map((i) => <a slot="actions" />)}</mk-card>'),
+      tsx(`${hono}<MkCard><img slot="image" /></MkCard>`),
+      tsx("<mk-card><span slot={name} /></mk-card>"),
+      tsx('<div><span slot="anything" /></div>'),
+      tsx('<mk-card><Foo icon={<b slot="x" />} /></mk-card>'),
+      tsx('import { MkCard } from "./ui"; <MkCard><b slot="x" /></MkCard>;'),
+    ],
+    invalid: [
+      {
+        ...tsx('<mk-card><img slot="photo" /></mk-card>'),
+        errors: [
+          {
+            message:
+              "mk-card に photo という slot はない（image / title / meta / actions）",
+          },
+        ],
+      },
+      {
+        ...tsx('<mk-card>{ok && <span slot="titel" />}</mk-card>'),
+        errors: [
+          {
+            message:
+              "mk-card に titel という slot はない（image / title / meta / actions）",
+          },
+        ],
+      },
+      {
+        ...tsx(`${hono}<MkCard><img slot="photo" /></MkCard>`),
+        errors: [
+          {
+            message:
+              "MkCard に photo という slot はない（image / title / meta / actions）",
+          },
+        ],
+      },
+      {
+        ...tsx('<mk-prose><h2 slot="title" /></mk-prose>'),
+        errors: [
+          {
+            message:
+              "mk-prose に title という slot はない（名前付き slot はない）",
+          },
+        ],
+      },
+    ],
+  });
+});

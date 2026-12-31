@@ -59,6 +59,37 @@ const valueProblem = (def: AttributeData, value: string) => {
   return def.values && !def.values.includes(value) ? "unknownValue" : undefined;
 };
 
+// The element whose child `node` (a JSXElement) is: through fragments and braces ({…map(…)}),
+// not through an attribute value.
+const parentElement = (
+  node: ESTree.Node,
+): ESTree.JSXOpeningElement | undefined => {
+  for (let at = node.parent; at; at = at.parent) {
+    if (at.type === "JSXElement") {
+      return at.openingElement;
+    }
+    if (at.type === "JSXAttribute") {
+      return undefined;
+    }
+  }
+  return undefined;
+};
+
+// The attribute `name` when its value is a string written in markup (name="value").
+const literalAttribute = (node: ESTree.JSXOpeningElement, name: string) => {
+  for (const attr of node.attributes) {
+    if (
+      attr.type === "JSXAttribute" &&
+      attr.name.type === "JSXIdentifier" &&
+      attr.name.name === name &&
+      attr.value?.type === "Literal"
+    ) {
+      return { node: attr.value, value: attr.value.value };
+    }
+  }
+  return undefined;
+};
+
 const exportName = (name: ESTree.ModuleExportName) =>
   name.type === "Identifier" ? name.name : name.value;
 
@@ -78,6 +109,7 @@ const validUsage: Rule = {
       unknownValue: '{{element}} の {{name}}="{{value}}" はない（{{values}}）',
       notNumber:
         '{{element}} の {{name}} は数値（{{name}}="{{value}}" は数値ではない）',
+      unknownSlot: "{{element}} に {{slot}} という slot はない（{{slots}}）",
       falseString:
         '{{element}} の {{name}}="false" はオンになる（外すか {{name}}={false} にする）',
     },
@@ -124,8 +156,11 @@ const validUsage: Rule = {
       }
     };
 
-    // The tag or wrapper an element names; reports a name that does not exist.
-    const targetOf = (name: ESTree.JSXElementName): Target | undefined => {
+    // The tag or wrapper an element names; with `report`, reports a name that does not exist.
+    const targetOf = (
+      name: ESTree.JSXElementName,
+      report: boolean,
+    ): Target | undefined => {
       if (name.type === "JSXIdentifier") {
         if (wrappers.has(name.name)) {
           return wrappers.get(name.name);
@@ -135,6 +170,9 @@ const validUsage: Rule = {
         }
         if (Object.hasOwn(tags, name.name)) {
           return { tag: name.name, data: tags[name.name], wrapper: false };
+        }
+        if (!report) {
+          return undefined;
         }
         context.report({
           node: name,
@@ -150,7 +188,7 @@ const validUsage: Rule = {
           : undefined;
       if (ns && name.type === "JSXMemberExpression") {
         const target = wrapperIn(name.property.name, ns.entry);
-        if (!target) {
+        if (!target && report) {
           context.report({
             node: name.property,
             messageId: "unknownWrapper",
@@ -162,6 +200,26 @@ const validUsage: Rule = {
       return undefined;
     };
 
+    // An element's slot="…" names a slot of its parent, when the parent is a tag or a wrapper.
+    const checkSlot = (node: ESTree.JSXOpeningElement) => {
+      const attr = literalAttribute(node, "slot");
+      const parent = attr && parentElement(node.parent);
+      const target = parent && targetOf(parent.name, false);
+      if (!attr || !target || target.data.slots.includes(attr.value)) {
+        return;
+      }
+      const named = target.data.slots.filter(Boolean);
+      context.report({
+        node: attr.node,
+        messageId: "unknownSlot",
+        data: {
+          element: target.wrapper ? target.data.wrapper : target.tag,
+          slot: attr.value,
+          slots: named.length ? named.join(" / ") : "名前付き slot はない",
+        },
+      });
+    };
+
     return {
       Program(node) {
         for (const statement of node.body) {
@@ -171,7 +229,8 @@ const validUsage: Rule = {
         }
       },
       JSXOpeningElement(node) {
-        const target = targetOf(node.name);
+        checkSlot(node);
+        const target = targetOf(node.name, true);
         if (!target) {
           return;
         }
