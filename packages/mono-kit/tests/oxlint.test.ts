@@ -1,6 +1,8 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, expect, it } from "vite-plus/test";
+import { parents } from "../src/oxlint/_parents";
 import plugin from "../src/oxlint/_plugin";
+import { tags } from "../src/oxlint/data";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -13,6 +15,13 @@ describe("mono-kit oxlint plugin", () => {
       "mono-kit/valid-usage": "error",
     });
     expect(plugin.configs.recommended.plugins["mono-kit"]).toBe(plugin);
+  });
+
+  it("knows every tag in the table of parents", () => {
+    for (const [child, parent] of Object.entries(parents)) {
+      expect(Object.keys(tags), child).toContain(child);
+      expect(Object.keys(tags), parent).toContain(parent);
+    }
   });
 });
 
