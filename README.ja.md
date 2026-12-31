@@ -173,6 +173,19 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 `react`（17、18、19）と `hono`（5）は省略できる peer dependency なので、使うラッパーのほうを入れる。Lit と `@lit/react` はパッケージに同梱している。
 
+パッケージの入口は 8 種類。`mono-kit`、`mono-kit/hono`、`mono-kit/react` が全部の部品で、どれにも `/mk-<部品>`（`src/components/` の部品のフォルダ名。`mk-tabs` など）を付けると 1 つの部品になる。`mk-tabs` と一緒の `mk-tab`、`mk-dropdown` と一緒の `mk-menu-item` のように、ほかの部品と一緒に定義したタグには自分の入口がなく、その部品の入口に入っている。
+
+| 入口 | 中身 |
+| --- | --- |
+| `mono-kit` | 全部の部品（`mk-*` 要素を全部登録する） |
+| `mono-kit/mk-*` | 1 つの部品（`mono-kit/mk-tabs`） |
+| `mono-kit/tokens.css` | トークン |
+| `mono-kit/hono` | Hono のラッパー全部 |
+| `mono-kit/hono/mk-*` | 1 つの部品の Hono のラッパー（`mono-kit/hono/mk-tabs`） |
+| `mono-kit/react` | React のラッパー全部 |
+| `mono-kit/react/mk-*` | 1 つの部品の React のラッパー（`mono-kit/react/mk-tabs`） |
+| `mono-kit/oxlint` | oxlint のプラグイン |
+
 #### 全部の部品
 
 ブラウザ側のエントリーでだけ import する（読み込むと `mk-*` 要素が登録されるので、SSG のサーバー側では import しない）。

@@ -173,6 +173,19 @@ A project with a build puts the release URL in its dependencies:
 
 `react` (17, 18 or 19) and `hono` (5) are optional peer dependencies: install the one whose wrappers you use. Lit and `@lit/react` are bundled in the package.
 
+The package has 8 entries. `mono-kit`, `mono-kit/hono` and `mono-kit/react` hold every component; add `/mk-<component>` (the component's folder name in `src/components/`, such as `mk-tabs`) to any of them for one component. A tag defined with another component, such as `mk-tab` with `mk-tabs` or `mk-menu-item` with `mk-dropdown`, has no entry of its own and comes with that component's.
+
+| Entry | Contents |
+| --- | --- |
+| `mono-kit` | Every component (registers all `mk-*` elements) |
+| `mono-kit/mk-*` | One component (`mono-kit/mk-tabs`) |
+| `mono-kit/tokens.css` | The tokens |
+| `mono-kit/hono` | Every Hono wrapper |
+| `mono-kit/hono/mk-*` | One component's Hono wrappers (`mono-kit/hono/mk-tabs`) |
+| `mono-kit/react` | Every React wrapper |
+| `mono-kit/react/mk-*` | One component's React wrappers (`mono-kit/react/mk-tabs`) |
+| `mono-kit/oxlint` | The oxlint plugin |
+
 #### Every component
 
 Import it in the browser entry only (loading it registers the `mk-*` elements, so not on the server side of SSG):
