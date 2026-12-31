@@ -174,8 +174,9 @@ const oneOf = <const T extends string>(
   value: string,
   options: ReadonlyArray<T>,
 ): T | undefined => options.find((option) => option === value);
+/** A number field's value: a number, or empty, which stays on the tag as value="" like before. */
 const isNumeric = (value: string): value is `${number}` =>
-  value.trim() !== "" && Number.isFinite(Number(value));
+  value === "" || Number.isFinite(Number(value));
 /** A control's value as a number attribute, or undefined (the attribute left out). */
 const numeric = (value: string) => (isNumeric(value) ? value : undefined);
 
