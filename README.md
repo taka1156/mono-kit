@@ -170,7 +170,7 @@ Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on G
 A project with a build puts the release URL in its dependencies:
 
 ```json
-"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.2.0/mono-kit-0.2.0.tgz"
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.3.0/mono-kit-0.3.0.tgz"
 ```
 
 `react` (17, 18 or 19) and `hono` (5) are optional peer dependencies: install the one whose wrappers you use. Lit and `@lit/react` are bundled in the package.
