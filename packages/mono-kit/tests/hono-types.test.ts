@@ -50,6 +50,7 @@ const props = (): void => {
     slot: "end",
     part: "button",
     role: "menuitem",
+    title: "Save",
     "aria-label": "Save",
     "data-id": 1,
   });

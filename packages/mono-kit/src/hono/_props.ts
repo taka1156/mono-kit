@@ -33,6 +33,7 @@ export type MkProps<E extends HTMLElement, Own extends string = never> = Omit<
   slot?: string;
   part?: string;
   role?: string;
+  title?: string;
   children?: Child;
   ref?: MkRef<E>;
   [aria: `aria-${string}`]: string | number | boolean | undefined;
