@@ -9,6 +9,7 @@
     "test:visual": "playwright test"
   },
   "devDependencies": {
+    "@fontsource/m-plus-1-code": "^5.3.2",
     "@fontsource/noto-sans-jp": "^5.3.2",
     "@playwright/test": "1.66.1",
     "hono": "^5.0.5",
