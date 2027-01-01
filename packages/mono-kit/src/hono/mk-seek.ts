@@ -3,7 +3,10 @@ import type { MkSeekElement, MkSeekEvents } from "../entries/mk-seek";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkSeekProps = MkProps<MkSeekElement, "onInput" | "onChange"> & {
+type MkSeekProps = MkProps<
+  MkSeekElement,
+  "value" | "min" | "max" | "label" | "onInput" | "onChange"
+> & {
   value?: number | `${number}`;
   min?: number | `${number}`;
   max?: number | `${number}`;

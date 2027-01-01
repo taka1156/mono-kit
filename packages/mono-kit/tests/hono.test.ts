@@ -51,7 +51,16 @@ describe("Hono wrappers in hono/jsx/dom", () => {
     const host = mount(
       createElement(
         MkTabs,
-        { variant: "pill", label: "Pages", class: "nav", "data-x": "1" },
+        {
+          variant: "pill",
+          label: "Pages",
+          class: "nav",
+          title: "Tabs",
+          hidden: true,
+          tabindex: 0,
+          lang: "ja",
+          "data-x": "1",
+        },
         createElement(MkTab, { selected: true, disabled: false }, "One"),
       ),
     );
@@ -59,6 +68,10 @@ describe("Hono wrappers in hono/jsx/dom", () => {
     expect(tabs).toBeInstanceOf(MkTabsElement);
     expect(tabs?.getAttribute("variant")).toBe("pill");
     expect(tabs?.getAttribute("class")).toBe("nav");
+    expect(tabs?.getAttribute("title")).toBe("Tabs");
+    expect(tabs?.hidden).toBe(true);
+    expect(tabs?.getAttribute("tabindex")).toBe("0");
+    expect(tabs?.getAttribute("lang")).toBe("ja");
     expect(tabs?.dataset.x).toBe("1");
     const tab = host.querySelector("mk-tab");
     expect(tab?.hasAttribute("selected")).toBe(true);

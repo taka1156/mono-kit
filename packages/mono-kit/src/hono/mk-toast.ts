@@ -7,11 +7,14 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkToastRegionProps = MkProps<MkToastRegionElement> & {
+type MkToastRegionProps = MkProps<MkToastRegionElement, "placement"> & {
   placement?: "bottom-end" | "bottom-start" | "top-end" | "top-start";
 };
 
-type MkToastProps = MkProps<MkToastElement, "onClose"> & {
+type MkToastProps = MkProps<
+  MkToastElement,
+  "tone" | "closeLabel" | "onClose"
+> & {
   tone?: "info" | "ok" | "warn" | "danger";
   closeLabel?: string;
   onClose?: (event: CustomEvent<MkToastEvents["mk-close"]>) => void;

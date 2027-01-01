@@ -7,14 +7,20 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkDropdownProps = MkProps<MkDropdownElement, "onToggle" | "onSelect"> & {
+type MkDropdownProps = MkProps<
+  MkDropdownElement,
+  "open" | "placement" | "onToggle" | "onSelect"
+> & {
   open?: boolean;
   placement?: "bottom" | "top" | "left" | "right";
   onToggle?: (event: CustomEvent<MkDropdownEvents["mk-toggle"]>) => void;
   onSelect?: (event: CustomEvent<MkDropdownEvents["mk-select"]>) => void;
 };
 
-type MkMenuItemProps = MkProps<MkMenuItemElement> & {
+type MkMenuItemProps = MkProps<
+  MkMenuItemElement,
+  "value" | "disabled" | "danger"
+> & {
   value?: string;
   disabled?: boolean;
   danger?: boolean;

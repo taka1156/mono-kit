@@ -30,13 +30,17 @@ describe("Hono wrappers on the server", () => {
         expanded: "true",
         className: "save",
         id: "save",
+        title: "Save",
+        hidden: true,
+        tabindex: 0,
+        lang: "ja",
         style: { color: "red" },
         "data-id": "1",
       },
       "Save",
     ).toString();
     expect(html).toBe(
-      '<mk-button variant="primary" disabled="" aria-expanded="true" class="save" id="save" style="color:red" data-id="1">Save</mk-button>',
+      '<mk-button variant="primary" disabled="" aria-expanded="true" class="save" id="save" title="Save" hidden="" tabindex="0" lang="ja" style="color:red" data-id="1">Save</mk-button>',
     );
   });
 

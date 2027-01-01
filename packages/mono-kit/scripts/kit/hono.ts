@@ -36,10 +36,28 @@ const propertyOnly = (api: ComponentApi) =>
   api.properties.filter((p) => !p.attribute).map((p) => p.name);
 
 function propsDeclaration(api: ComponentApi): string {
-  const own = api.events.map((e) => JSON.stringify(handlerName(e.name)));
+  const own = [
+    ...api.attributes.map((a) => propName(a)),
+    ...propertyOnly(api),
+    ...api.events.map((e) => handlerName(e.name)),
+  ].map((name) => JSON.stringify(name));
   const standard = own.length
     ? `MkProps<${elementType(api)}, ${own.join(" | ")}>`
     : `MkProps<${elementType(api)}>`;
+  // As the formatter writes it: on one line when it fits in 80 columns.
+  const head = (end: string) => {
+    const line = `type ${propsType(api)} = ${standard}${end}`;
+    if (line.length <= 80 || !own.length) {
+      return line;
+    }
+    const union = `  ${own.join(" | ")}`;
+    return [
+      `type ${propsType(api)} = MkProps<`,
+      `  ${elementType(api)},`,
+      ...(union.length <= 80 ? [union] : own.map((name) => `  | ${name}`)),
+      `>${end}`,
+    ].join("\n");
+  };
   const props = [
     ...api.attributes.map(
       (a) => `  ${key(propName(a))}?: ${attributeType(a)};`,
@@ -51,11 +69,9 @@ function propsDeclaration(api: ComponentApi): string {
     ...api.events.map((e) => handlerProp(api, e.name)),
   ];
   if (!props.length) {
-    return `type ${propsType(api)} = ${standard};`;
+    return head(";");
   }
-  return [`type ${propsType(api)} = ${standard} & {`, ...props, "};"].join(
-    "\n",
-  );
+  return [head(" & {"), ...props, "};"].join("\n");
 }
 
 const attributesOption = (api: ComponentApi) =>

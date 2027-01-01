@@ -3,7 +3,7 @@ import type { MkAvatarElement } from "../entries/mk-avatar";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkAvatarProps = MkProps<MkAvatarElement> & {
+type MkAvatarProps = MkProps<MkAvatarElement, "size"> & {
   size?: "sm" | "md" | "lg";
 };
 

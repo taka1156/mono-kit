@@ -7,13 +7,16 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkAccentPickerProps = MkProps<MkAccentPickerElement, "onChange"> & {
+type MkAccentPickerProps = MkProps<
+  MkAccentPickerElement,
+  "label" | "size" | "onChange"
+> & {
   label?: string;
   size?: "sm";
   onChange?: (event: CustomEvent<MkAccentPickerEvents["mk-change"]>) => void;
 };
 
-type MkAccentProps = MkProps<MkAccentElement> & {
+type MkAccentProps = MkProps<MkAccentElement, "value" | "selected"> & {
   value?: string;
   selected?: boolean;
 };

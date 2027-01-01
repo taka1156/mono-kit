@@ -22,6 +22,7 @@ import type {
   MkToc,
 } from "../src/hono";
 import { MkDialog, MkTabs } from "../src/hono";
+import type { MkProps } from "../src/hono/_props";
 import { MkButton } from "../src/hono/mk-button";
 import { MkLinkCard } from "../src/hono/mk-link-card";
 import { MkMeter } from "../src/hono/mk-meter";
@@ -50,6 +51,10 @@ const props = (): void => {
     slot: "end",
     part: "button",
     role: "menuitem",
+    title: "Save",
+    hidden: true,
+    tabindex: 0,
+    lang: "ja",
     "aria-label": "Save",
     "data-id": 1,
   });
@@ -59,6 +64,13 @@ const props = (): void => {
   MkButton({ variant: "link" });
   // @ts-expect-error size is one of sm / md / lg
   MkButton({ size: "xl" });
+  // @ts-expect-error mk-button has no href attribute
+  MkButton({ href: "/" });
+  // @ts-expect-error tabindex is a number
+  MkButton({ tabindex: "0" });
+  // A wrapper's own prop replaces the global attribute of the same name.
+  const own: MkProps<HTMLElement, "title"> & { title?: number } = { title: 1 };
+  expectTypeOf(own.title).toEqualTypeOf<number | undefined>();
   // @ts-expect-error mk-button has no href attribute
   MkButton({ href: "/" });
   // @ts-expect-error the prop is the element property cardType, not the attribute card-type

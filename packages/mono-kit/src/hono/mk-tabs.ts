@@ -7,13 +7,13 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTabsProps = MkProps<MkTabsElement, "onChange"> & {
+type MkTabsProps = MkProps<MkTabsElement, "variant" | "label" | "onChange"> & {
   variant?: "line" | "pill";
   label?: string;
   onChange?: (event: CustomEvent<MkTabsEvents["mk-change"]>) => void;
 };
 
-type MkTabProps = MkProps<MkTabElement> & {
+type MkTabProps = MkProps<MkTabElement, "selected" | "disabled"> & {
   selected?: boolean;
   disabled?: boolean;
 };

@@ -3,7 +3,16 @@ import type { MkButtonElement } from "../entries/mk-button";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkButtonProps = MkProps<MkButtonElement> & {
+type MkButtonProps = MkProps<
+  MkButtonElement,
+  | "variant"
+  | "size"
+  | "disabled"
+  | "loading"
+  | "label"
+  | "expanded"
+  | "haspopup"
+> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   disabled?: boolean;

@@ -3,7 +3,10 @@ import type { MkLinkElement } from "../entries/mk-link";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkLinkProps = MkProps<MkLinkElement> & {
+type MkLinkProps = MkProps<
+  MkLinkElement,
+  "href" | "target" | "rel" | "label"
+> & {
   href?: string;
   target?: string;
   rel?: string;

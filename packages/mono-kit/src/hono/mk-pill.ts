@@ -3,7 +3,7 @@ import type { MkPillElement } from "../entries/mk-pill";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkPillProps = MkProps<MkPillElement> & {
+type MkPillProps = MkProps<MkPillElement, "level"> & {
   level?: "muted" | "ok" | "warn" | "danger" | "accent";
 };
 

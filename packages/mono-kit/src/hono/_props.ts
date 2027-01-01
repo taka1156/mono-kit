@@ -17,15 +17,8 @@ type DomEvents = {
   ]?: JSX.HTMLAttributes[K];
 };
 
-/**
- * The standard attributes, the DOM event handlers, children and the ref every wrapper takes.
- * `Own` names the wrapper's own handler props (onChange for mk-change…), which replace the DOM
- * handlers of the same name.
- */
-export type MkProps<E extends HTMLElement, Own extends string = never> = Omit<
-  DomEvents,
-  Own
-> & {
+/** What every wrapper takes as written here, whatever the element declares. */
+type BaseProps<E extends HTMLElement> = {
   class?: string;
   className?: string;
   id?: string;
@@ -38,6 +31,38 @@ export type MkProps<E extends HTMLElement, Own extends string = never> = Omit<
   [aria: `aria-${string}`]: string | number | boolean | undefined;
   [data: `data-${string}`]: string | number | boolean | undefined;
 };
+
+/**
+ * The global HTML attributes hono/jsx takes on any tag (title, hidden, tabindex, lang…), without
+ * its catch-all index signature, the event handlers, dangerouslySetInnerHTML and the names
+ * BaseProps gives.
+ */
+type HtmlAttributes = {
+  [
+    K in keyof JSX.HTMLAttributes as string extends K
+      ? never
+      : number extends K
+        ? never
+        : K extends
+              | `on${string}`
+              | "dangerouslySetInnerHTML"
+              | keyof BaseProps<HTMLElement>
+          ? never
+          : K
+  ]?: JSX.HTMLAttributes[K];
+};
+
+/**
+ * The standard attributes, the DOM event handlers, children and the ref every wrapper takes.
+ * `Own` names the wrapper's own props (its element's attributes and properties and its handler
+ * props, onChange for mk-change…), which replace the global attributes and the DOM handlers of
+ * the same name.
+ */
+export type MkProps<E extends HTMLElement, Own extends string = never> = Omit<
+  HtmlAttributes & DomEvents,
+  Own
+> &
+  BaseProps<E>;
 
 /** A wrapper: a function component that renders its tag, in hono/jsx/dom and in hono/jsx. */
 export type MkComponent<P> = {
