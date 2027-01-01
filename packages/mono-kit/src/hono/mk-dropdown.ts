@@ -12,7 +12,7 @@ type MkDropdownProps = MkProps<
   "open" | "placement" | "onToggle" | "onSelect"
 > & {
   open?: boolean;
-  placement?: "bottom" | "top" | "left" | "right";
+  placement?: "bottom" | "bottom-end" | "top" | "top-end" | "left" | "right";
   onToggle?: (event: CustomEvent<MkDropdownEvents["mk-toggle"]>) => void;
   onSelect?: (event: CustomEvent<MkDropdownEvents["mk-select"]>) => void;
 };

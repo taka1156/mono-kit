@@ -795,7 +795,7 @@ export const components: Array<ComponentMeta> = [
     notes: [
       'トリガーのボタンを slot="trigger" に入れる。押すと開閉し、Esc と外側のクリックで閉じる',
       "開閉のたびに mk-toggle（detail.open）",
-      "placement は bottom・top・left・right。画面の端に当たったときの位置の調整はしない",
+      "placement は bottom・bottom-end（トリガーの右端に揃えて下）・top・top-end（トリガーの右端に揃えて上）・left・right。画面の端に当たったときの位置の調整はしない",
     ],
   },
   {

@@ -59,9 +59,17 @@ function propsDeclaration(api: ComponentApi): string {
     ].join("\n");
   };
   const props = [
-    ...api.attributes.map(
-      (a) => `  ${key(propName(a))}?: ${attributeType(a)};`,
-    ),
+    ...api.attributes.map((a) => {
+      const line = `  ${key(propName(a))}?: ${attributeType(a)};`;
+      const values = a.values ?? [];
+      // As the formatter writes a union that does not fit in 80 columns: one member a line.
+      return line.length <= 80 || !values.length
+        ? line
+        : [
+            `  ${key(propName(a))}?:`,
+            ...values.map((v) => `    | ${JSON.stringify(v)}`),
+          ].join("\n") + ";";
+    }),
     ...propertyOnly(api).map(
       (name) =>
         `  ${key(name)}?: ${elementType(api)}[${JSON.stringify(name)}];`,

@@ -19,6 +19,11 @@ export default defineConfig({
     viewport: { width: 800, height: 600 },
     deviceScaleFactor: 1,
     baseURL: "http://localhost:4173",
+    // Hinting and LCD (colored) antialiasing follow the font settings of the OS, so text would
+    // differ between machines.
+    launchOptions: {
+      args: ["--font-render-hinting=none", "--disable-lcd-text"],
+    },
   },
   webServer: {
     command:

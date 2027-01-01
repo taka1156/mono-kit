@@ -105,7 +105,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Table | `mk-table` (wraps a table element; `aria-sort` on a `th` draws the sort arrow, `data-num` right-aligns numbers, `data-actions` on the last cell lines up row buttons at the right) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
-| Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |
+| Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / bottom-end / top / top-end / left / right) |
 | Dropdown menu | `mk-dropdown` with `mk-menu-item` (`<hr>` between groups) |
 | Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
 | Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |
@@ -140,7 +140,7 @@ marked does not sanitize HTML, so run untrusted Markdown through a sanitizer suc
 - Build: `vp run build` also writes the catalog to `apps/frontend/dist/`; `vp run preview` serves it.
 - Online: the Worker serves the catalog at `/catalog` of the site, built by `vp run build`; the site's top page (`/`, `apps/frontend/src/index.html` + `src/top/`) introduces mono-kit and links to the pages. On the first visit it shows a splash (the OGP image as an animated SVG) that fades out by itself; `?debug=true` shows it every time. An old catalog URL `/?component=…` is sent on to `/catalog` (see [Worker and OGP API](#worker-and-ogp-api)).
 
-The catalog loads Noto Sans JP and JetBrains Mono from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
+The catalog loads Noto Sans JP and M PLUS 1 Code from Google Fonts. The theme, accent and control values you choose are kept in `localStorage`. The page content is sample text.
 
 ## Distribution for AI agents
 
@@ -288,7 +288,7 @@ Example: `?component=button&variant=danger&theme=dark&accent=cyan&isolate=1` aft
 
 ## Visual snapshot tests
 
-`apps/frontend/tests/visual/` holds Playwright screenshot tests of the built catalog: the test builds the catalog and opens `apps/frontend/dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/` (both under `apps/frontend/`). The test blocks Google Fonts, so the screenshots use the image's own fonts instead of the web fonts; they check layout and color, not the web fonts.
+`apps/frontend/tests/visual/` holds Playwright screenshot tests of the built catalog: the test builds the catalog and opens `apps/frontend/dist/` through `vite preview` (port 4173). The cases are listed in `tests/visual/cases.ts`; each case is taken in light and dark with the `cyan` accent, and the baselines are in `tests/visual/__screenshots__/` (both under `apps/frontend/`). The test answers the Google Fonts requests with the pinned `@fontsource/noto-sans-jp` and `@fontsource/m-plus-1-code` packages (`tests/visual/fonts.ts`), so the screenshots do not depend on the fonts of the OS.
 
 The same folder also has `choice-state.spec.ts`, which checks that `mk-checkbox`, `mk-radio` and `mk-switch` follow `checked` set from script without an event. `button-state.spec.ts` checks the icon-only name and that a loading `mk-button` lets no click through. `dialog.spec.ts`, `popover.spec.ts` and `dropdown.spec.ts` check how `mk-dialog`, `mk-popover` and `mk-dropdown` open and close (Esc, the close button or trigger, a click outside, focus return) and, for the menu, the keyboard. `list.spec.ts` checks the keyboard and selection of `mk-list`, and that the catalog's menu button opens and closes its side panel (left, below the header, not modal) and that a pick closes it. `kit-examples.spec.ts` renders each example of the distribution with the built `packages/mono-kit/dist/` files and checks that it uses only existing tags, attributes, values and slots and logs no errors (no screenshots; the test server also builds the distribution). Cases marked `shot: 'page'` (overlays) capture the whole viewport instead of the preview area.
 
