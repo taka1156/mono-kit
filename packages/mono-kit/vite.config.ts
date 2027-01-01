@@ -31,6 +31,7 @@ const base = {
     components: "src/components/index.ts",
     ...componentEntries,
     ...wrapperEntries,
+    ogp: "src/ogp/index.ts",
   },
   platform: "browser" as const,
   fixedExtension: false,

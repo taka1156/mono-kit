@@ -41,7 +41,8 @@ const LARGE_CARD = "summary_large_image";
 const isLarge = (cardType: string | undefined, w: number, h: number): boolean =>
   cardType === LARGE_CARD || (w >= 300 && h > 0 && w / h >= 1.2);
 
-// ogp-origin: the card reads its values from the OGP API of a mono-kit server (apps/backend),
+// ogp-origin: the card reads its values from the OGP API of a server that answers /api/ogp with
+// createOgpHandler of mono-kit/ogp (the mono-kit Worker in apps/backend does),
 // GET <origin>/api/ogp?url=<href>, which answers { title, description, image, url, cardType }.
 // The attribute holds only the server's origin; the card adds the path. One request per
 // endpoint and URL for the whole page, so the same link shown twice is read once (the API's
@@ -115,7 +116,8 @@ const hostOf = (href: string): string => {
  * width / height attributes when both are set, else its natural size once it has loaded.
  * <mk-link-card href="https://example.com/"><img slot="image" alt="">Title
  *   <span slot="description">Description</span><span slot="url">example.com</span></mk-link-card>
- * With ogp-origin (the origin of a mono-kit server, e.g. https://example.com) the card reads
+ * With ogp-origin (the origin of a server that answers /api/ogp with createOgpHandler of
+ * mono-kit/ogp, e.g. https://example.com) the card reads
  * the OGP of href from that server's /api/ogp and puts the image, title, description and
  * domain in itself. While it reads, the title and description show as skeleton bars; when it
  * cannot read them, what was written inside stays (with nothing inside, the URL and domain).

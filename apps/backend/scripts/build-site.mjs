@@ -3,8 +3,8 @@
 //   dist-site/           the pages of apps/frontend (the top page at /, catalog.html at /catalog, ogp.html at /ogp),
 //                        built with SITE_URL for the OGP tags
 //   dist-site/cp/        the distribution (packages/mono-kit/dist/) without the React and Hono
-//                        wrappers (react/, hono/ and the chunks only they import) and the oxlint
-//                        plugin (oxlint.js)
+//                        wrappers (react/, hono/ and the chunks only they import), the oxlint
+//                        plugin (oxlint.js) and the OGP API (ogp.js)
 //   dist-site/_headers   CORS and no-cache on /cp/*
 // Order: the distribution and the catalog are built first (they do not depend on each other),
 // then copied here. SITE_URL sets the public site (default below) for both.
@@ -40,7 +40,7 @@ execFileSync(
 rmSync(out, { recursive: true, force: true });
 cpSync(join(dir("@mono-kit/frontend"), "dist"), out, { recursive: true });
 // /cp/ serves the web components only. Every file outside react/, hono/ and chunks/ goes but
-// oxlint.js, and of the chunks, those the web component modules import (directly or through other
+// oxlint.js and ogp.js, and of the chunks, those the web component modules import (directly or through other
 // chunks).
 const kitDist = join(dir("mono-kit"), "dist");
 const kitFiles = readdirSync(kitDist, { recursive: true, withFileTypes: true })
@@ -52,7 +52,8 @@ const served = new Set(
       !f.startsWith("react/") &&
       !f.startsWith("hono/") &&
       !f.startsWith("chunks/") &&
-      f !== "oxlint.js",
+      f !== "oxlint.js" &&
+      f !== "ogp.js",
   ),
 );
 const pending = [...served].filter((f) => f.endsWith(".js"));

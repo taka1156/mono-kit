@@ -1,9 +1,9 @@
-// The OGP API (GET /api/ogp?url=...): fetches a public page and returns its OGP / Twitter Card
-// values as JSON, in the shape mk-link-card takes (title, description, image, url, cardType).
+// The fetch behind mono-kit/ogp (index.ts): fetches a public page and returns its OGP / Twitter
+// Card values in the shape mk-link-card takes (title, description, image, url, cardType).
 // It fetches on behalf of anyone who calls it, so the target is checked before every request:
-// only http(s), no loopback / private / link-local / reserved addresses, not this Worker's own
+// only http(s), no loopback / private / link-local / reserved addresses, not the server's own
 // host, and every redirect is checked the same way (redirects are followed by hand). A page on
-// this Worker's own host is read from its static assets instead (ownPage, readOwnPage).
+// the server's own host is read from its static assets instead (ownPage, readOwnPage).
 import { load } from "cheerio/slim";
 
 export type Ogp = {
@@ -130,7 +130,7 @@ const isBlockedV6 = (ip: string): boolean => {
 };
 
 /**
- * The URL to fetch, or null when it may not be fetched. selfHost is the host this Worker answers
+ * The URL to fetch, or null when it may not be fetched. selfHost is the host this server answers
  * on (so it never calls itself). Host names are compared without a trailing dot and in lower case;
  * the URL parser has already turned other IPv4 forms (decimal, hex, short) into dotted decimal.
  */
@@ -212,8 +212,8 @@ export async function fetchPage(
 }
 
 /**
- * This Worker's own page (same host as selfHost, outside /api/), or null. Such a URL is not
- * fetched over the network but read from the static assets with readOwnPage, so the Worker never
+ * The server's own page (same host as selfHost, outside /api/), or null. Such a URL is not
+ * fetched over the network but read from the static assets with readOwnPage, so the server never
  * calls itself.
  */
 export function ownPage(raw: string, selfHost: string): URL | null {
@@ -240,8 +240,8 @@ export function ownPage(raw: string, selfHost: string): URL | null {
 }
 
 /**
- * Reads one of this Worker's own pages from its static assets (the ASSETS binding, which does not
- * run the Worker). Redirects from the assets (such as /catalog.html to /catalog) are followed only
+ * Reads one of the server's own pages from its static assets (such as the ASSETS binding, which
+ * does not run the Worker). Redirects from the assets (such as /catalog.html to /catalog) are followed only
  * to another own page.
  */
 export async function readOwnPage(

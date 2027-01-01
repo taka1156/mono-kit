@@ -105,15 +105,15 @@ const WIDE_IMG =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
 const SQUARE_IMG =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
-// Link card に OGP 取得 API（apps/backend の GET /api/ogp）を読ませる例。ogp-origin にサーバーの
+// Link card に OGP 取得 API（mono-kit/ogp の createOgpHandler が答える GET /api/ogp）を読ませる例。ogp-origin にサーバーの
 // オリジンだけを渡すと、部品が /api/ogp を足して読み、中身を入れる
-const OGP_ORIGIN_EXAMPLE = `<!-- ogp-origin は Worker を置いたサーバーのオリジン。読んでいる間は骨組み、読めなければ中に書いた URL のカード -->
+const OGP_ORIGIN_EXAMPLE = `<!-- ogp-origin は mono-kit/ogp の createOgpHandler を /api/ogp につないだサーバーのオリジン。読んでいる間は骨組み、読めなければ中に書いた URL のカード -->
 <mk-link-card href="https://example.com/article" layout="auto" ogp-origin="https://example.com">
   https://example.com/article
 </mk-link-card>`;
 // 部品に読ませず、使う側で取得して組み立てる例。値は textContent と属性で入れ、HTML として解釈させない
 const OGP_API_EXAMPLE = `// GET /api/ogp?url=… は { title, description, image, url, cardType } を返す
-const API = 'https://example.com/api/ogp'; // Worker を置いたホスト
+const API = 'https://example.com/api/ogp'; // createOgpHandler を /api/ogp につないだホスト
 
 async function linkCard(href) {
   const card = document.createElement('mk-link-card');
@@ -484,7 +484,7 @@ export const stories: Array<Story> = [
   {
     id: "linkcard",
     name: "Link card",
-    desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。ogp-origin に mono-kit のサーバーのオリジンを渡すと、部品が /api/ogp から OGP を読んで中身を入れる（読んでいる間は骨組み、読めなければ中に書いた URL のカード）。',
+    desc: 'OGP 風のリンクカード。auto は card-type が summary_large_image か、画像が幅 300px 以上で横長（幅が高さの 1.2 倍以上）なら大きいカード（vert）、それ以外は小さいカード（row）。画像がなければ小さいカード。slot="image" が空なら画像の枠を出さない。続けて並べると間が空く。ogp-origin に mono-kit/ogp の createOgpHandler を /api/ogp につないだサーバーのオリジンを渡すと、部品が /api/ogp から OGP を読んで中身を入れる（読んでいる間は骨組み、読めなければ中に書いた URL のカード）。',
     c: [
       ["layout", "seg", ["row", "vert", "auto"]],
       ["image", "seg", ["placeholder", "wide", "square", "none"]],

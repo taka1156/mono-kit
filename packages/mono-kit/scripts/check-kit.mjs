@@ -104,6 +104,21 @@ if (existsSync(oxlintPath)) {
   errors.push("dist/oxlint.js missing");
 }
 
+// dist/ogp.js (mono-kit/ogp) runs on servers: one file without imports (cheerio bundled), whose
+// createOgpHandler makes the OGP API handler.
+const ogpPath = join(distDir, "ogp.js");
+if (existsSync(ogpPath)) {
+  if (/\bimport\s*[\s("'{*]|\brequire\(/.test(readFileSync(ogpPath, "utf8"))) {
+    errors.push("dist/ogp.js imports a module");
+  }
+  const { createOgpHandler } = await import(pathToFileURL(ogpPath).href);
+  if (typeof createOgpHandler !== "function") {
+    errors.push("dist/ogp.js does not export createOgpHandler");
+  }
+} else {
+  errors.push("dist/ogp.js missing");
+}
+
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const expectedExports = {
   "./mk-*": { types: "./dist-types/mk-*.d.ts", default: "./dist/mk-*.js" },
@@ -127,6 +142,7 @@ const expectedExports = {
     browser: "./dist/hono/mk-*.js",
     default: "./dist/hono/server/mk-*.js",
   },
+  "./ogp": { types: "./dist-types/ogp.d.ts", default: "./dist/ogp.js" },
   "./oxlint": "./dist/oxlint.js",
 };
 
