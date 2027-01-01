@@ -74,7 +74,7 @@ export default defineConfig({
       {
         // Workers Logs records only what goes through console, so the Worker may call console.error
         // (caught errors); console.log and the rest stay banned.
-        files: ["apps/backend/src/index.ts"],
+        files: ["packages/mono-kit/src/ogp/index.ts"],
         rules: { "no-console": ["error", { allow: ["error"] }] },
       },
       {

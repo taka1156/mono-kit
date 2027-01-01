@@ -34,6 +34,7 @@
       "browser": "./src/hono/mk-*.ts",
       "default": "./src/hono/server/mk-*.ts"
     },
+    "./ogp": "./src/ogp/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./kit/*": "./scripts/kit/*.ts",
     "./package.json": "./package.json"
@@ -68,6 +69,10 @@
         "browser": "./dist/hono/mk-*.js",
         "default": "./dist/hono/server/mk-*.js"
       },
+      "./ogp": {
+        "types": "./dist-types/ogp.d.ts",
+        "default": "./dist/ogp.js"
+      },
       "./oxlint": "./dist/oxlint.js",
       "./tokens.css": "./dist/tokens.css",
       "./package.json": "./package.json"
@@ -81,6 +86,7 @@
     "@lit/react": "^1.0.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cheerio": "^1.2.0",
     "happy-dom": "^21.0.4",
     "hono": "^5.0.5",
     "lit": "^3.3.3",
