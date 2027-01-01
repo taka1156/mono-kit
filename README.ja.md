@@ -288,7 +288,7 @@ lint: {
 
 ## 見た目の差分テスト
 
-`apps/frontend/tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストはカタログをビルドし、`apps/frontend/dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります（どちらも `apps/frontend/` の下）。テストでは Google Fonts の読み込みを止めているので、Web フォントではなくイメージに入っているフォントで撮ります。確かめるのは配置と色で、Web フォントの見た目は対象外です。
+`apps/frontend/tests/visual/` に、ビルドしたカタログを Playwright でスクリーンショットするテストがあります。テストはカタログをビルドし、`apps/frontend/dist/` を `vite preview`（ポート 4173）で開いて撮ります。撮る組み合わせは `tests/visual/cases.ts` に並べてあり、それぞれをライトとダーク、アクセント `cyan` で撮ります。基準画像は `tests/visual/__screenshots__/` にあります（どちらも `apps/frontend/` の下）。テストでは Google Fonts への要求に、版を固定した `@fontsource/noto-sans-jp` のフォントを返すので（`tests/visual/fonts.ts`）、OS のフォントに左右されません。JetBrains Mono は入れていないため、等幅の文字も Noto Sans JP で撮ります。
 
 同じフォルダの `choice-state.spec.ts` は、スクリプトがイベントなしで `checked` を書き換えても `mk-checkbox`・`mk-radio`・`mk-switch` の見た目が追従するかを確かめます。`button-state.spec.ts` は、アイコンだけの `mk-button` の読み上げ名と、loading の間に押しても何も起きないことを確かめます。`dialog.spec.ts`・`popover.spec.ts`・`dropdown.spec.ts` は、`mk-dialog`・`mk-popover`・`mk-dropdown` の開け閉め（Esc、閉じるボタンやトリガー、外側のクリック、フォーカスの戻り）と、メニューのキーボード操作を確かめます。`list.spec.ts` は、`mk-list` のキーボード操作と選択、カタログの Menu button がサイドパネル（ヘッダーの下の左、モーダルではない）を開け閉めし、部品を選ぶと閉じることを確かめます。`kit-examples.spec.ts` は、配布物の作例（部品ごとの最小例と画面パターン）を、ビルドした `packages/mono-kit/dist/` のファイルで表示し、存在するタグ・属性・値・slot だけを使っていて、エラーが出ないことを確かめます（スクリーンショットは撮りません。テスト用のサーバーは配布物もビルドします）。`shot: 'page'` を付けたケース（重ねて出す部品）は、プレビューの枠ではなく画面全体を撮ります。
 
