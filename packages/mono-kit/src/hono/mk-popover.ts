@@ -8,7 +8,7 @@ type MkPopoverProps = MkProps<
   "open" | "placement" | "onToggle"
 > & {
   open?: boolean;
-  placement?: "bottom" | "bottom-end" | "top" | "left" | "right";
+  placement?: "bottom" | "bottom-end" | "top" | "top-end" | "left" | "right";
   onToggle?: (event: CustomEvent<MkPopoverEvents["mk-toggle"]>) => void;
 };
 

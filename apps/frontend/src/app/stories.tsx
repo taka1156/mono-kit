@@ -941,7 +941,11 @@ export const stories: Array<Story> = [
     desc: "ボタンの横に出す小さな枠。もう一度押すか、Esc か外側のクリックで閉じる。位置は上下左右から選び、画面の端での位置の調整はしない。",
     c: [
       ["open", "seg", ["off", "on"]],
-      ["placement", "seg", ["bottom", "bottom-end", "top", "left", "right"]],
+      [
+        "placement",
+        "seg",
+        ["bottom", "bottom-end", "top", "top-end", "left", "right"],
+      ],
     ],
     r: (p) => (
       <MkPopover
@@ -949,6 +953,7 @@ export const stories: Array<Story> = [
           "bottom",
           "bottom-end",
           "top",
+          "top-end",
           "left",
           "right",
         ])}
@@ -968,7 +973,11 @@ export const stories: Array<Story> = [
     desc: "ボタンから開くメニュー。矢印キーと Home / End で移動し、Enter かクリックで選ぶ。Esc・Tab・外側のクリックで閉じる。選んだ後の処理は使う側が持つ。",
     c: [
       ["open", "seg", ["off", "on"]],
-      ["placement", "seg", ["bottom", "bottom-end", "top", "left", "right"]],
+      [
+        "placement",
+        "seg",
+        ["bottom", "bottom-end", "top", "top-end", "left", "right"],
+      ],
     ],
     r: (p) => (
       <MkDropdown
@@ -976,6 +985,7 @@ export const stories: Array<Story> = [
           "bottom",
           "bottom-end",
           "top",
+          "top-end",
           "left",
           "right",
         ])}

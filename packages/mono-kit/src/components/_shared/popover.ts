@@ -15,9 +15,9 @@ export type MkPopoverEvents = {
 // Shared by mk-popover and mk-dropdown. A trigger written by the consumer (slot="trigger")
 // opens a native popover (popover="auto": Esc and a click outside close it) placed next to
 // the trigger with CSS anchor positioning. placement: bottom (default), bottom-end (below,
-// aligned to the trigger's right edge), top, left or right. Where anchor positioning is not
-// supported, the popover opens just below the trigger (aligned to its right edge for
-// bottom-end).
+// aligned to the trigger's right edge), top, top-end (above, aligned to its right edge), left
+// or right. Where anchor positioning is not supported, the popover opens just below the
+// trigger (aligned to its right edge for bottom-end and top-end).
 // Collisions with the viewport edge are not handled.
 export abstract class MkPopoverBase extends LitElement {
   // Widened so a subclass can add its own (mk-dropdown adds mk-select).
@@ -59,6 +59,10 @@ export abstract class MkPopoverBase extends LitElement {
           position-area: top span-right;
           margin: 0 0 var(--space-2);
         }
+        :host([placement='top-end']) .pop {
+          position-area: top span-left;
+          margin: 0 0 var(--space-2);
+        }
         :host([placement='left']) .pop {
           position-area: left span-bottom;
           margin: 0 var(--space-2) 0 0;
@@ -72,7 +76,13 @@ export abstract class MkPopoverBase extends LitElement {
   ];
 
   declare open: boolean;
-  declare placement: "bottom" | "bottom-end" | "top" | "left" | "right";
+  declare placement:
+    | "bottom"
+    | "bottom-end"
+    | "top"
+    | "top-end"
+    | "left"
+    | "right";
   protected trigger: HTMLElement | null = null;
   private name = `--mk-anchor-${++count}`;
   private downOpen = false;
@@ -136,7 +146,7 @@ export abstract class MkPopoverBase extends LitElement {
       if (r) {
         pop.style.top = `${r.bottom + 4}px`;
         pop.style.left =
-          this.placement === "bottom-end"
+          this.placement === "bottom-end" || this.placement === "top-end"
             ? `${r.right - pop.getBoundingClientRect().width}px`
             : `${r.left}px`;
       }

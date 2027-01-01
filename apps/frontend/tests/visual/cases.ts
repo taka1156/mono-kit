@@ -321,6 +321,12 @@ export const cases: Array<Case> = [
     shot: "page",
   },
   {
+    name: "popover-top-end",
+    component: "popover",
+    params: { open: "on", placement: "top-end" },
+    shot: "page",
+  },
+  {
     name: "popover-left",
     component: "popover",
     params: { open: "on", placement: "left" },
@@ -349,6 +355,12 @@ export const cases: Array<Case> = [
     name: "dropdown-top",
     component: "dropdown",
     params: { open: "on", placement: "top" },
+    shot: "page",
+  },
+  {
+    name: "dropdown-top-end",
+    component: "dropdown",
+    params: { open: "on", placement: "top-end" },
     shot: "page",
   },
   {

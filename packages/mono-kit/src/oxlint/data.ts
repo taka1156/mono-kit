@@ -191,7 +191,7 @@ export const tags: Tags = {
       placement: {
         prop: "placement",
         type: "string",
-        values: ["bottom", "bottom-end", "top", "left", "right"],
+        values: ["bottom", "bottom-end", "top", "top-end", "left", "right"],
       },
     },
     properties: [],
@@ -491,7 +491,7 @@ export const tags: Tags = {
       placement: {
         prop: "placement",
         type: "string",
-        values: ["bottom", "bottom-end", "top", "left", "right"],
+        values: ["bottom", "bottom-end", "top", "top-end", "left", "right"],
       },
     },
     properties: [],
