@@ -7,8 +7,12 @@ import type {
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTabsProps = MkProps<MkTabsElement, "variant" | "label" | "onChange"> & {
+type MkTabsProps = MkProps<
+  MkTabsElement,
+  "variant" | "frame" | "label" | "onChange"
+> & {
   variant?: "line" | "pill";
+  frame?: "boxed" | "none";
   label?: string;
   onChange?: (event: CustomEvent<MkTabsEvents["mk-change"]>) => void;
 };
@@ -22,6 +26,7 @@ export const MkTabs = domComponent<MkTabsProps>({
   tagName: "mk-tabs",
   attributes: {
     variant: "variant",
+    frame: "frame",
     label: "label",
   },
   properties: [],

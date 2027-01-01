@@ -445,7 +445,12 @@ export const tags: Tags = {
       variant: {
         prop: "variant",
         type: "string",
-        values: ["boxed", "plain"],
+        values: ["line", "pill"],
+      },
+      frame: {
+        prop: "frame",
+        type: "string",
+        values: ["boxed", "none"],
       },
     },
     properties: [],
@@ -604,6 +609,11 @@ export const tags: Tags = {
         prop: "variant",
         type: "string",
         values: ["line", "pill"],
+      },
+      frame: {
+        prop: "frame",
+        type: "string",
+        values: ["boxed", "none"],
       },
       label: {
         prop: "label",

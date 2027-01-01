@@ -152,7 +152,7 @@ export const Nav = () => (
       </details>
       <details open>
         <summary>その他</summary>
-        <MkNav direction="vertical" variant="plain">
+        <MkNav direction="vertical" frame="none">
           <a href="./ogp">OGP 取得 API のサンプル</a>
         </MkNav>
       </details>

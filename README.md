@@ -88,12 +88,12 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Tag | `mk-tag` (put an `a` inside to make it a tag-shaped link; `aria-current` on the `a` marks the current one; an icon goes in `slot="icon"`) |
 | Callout | `mk-callout` |
 | Panel | `mk-panel` |
-| Tabs | `mk-tabs` with `mk-tab` |
+| Tabs | `mk-tabs` with `mk-tab` (`frame="none"` drops the frame inside another surface) |
 | Meter | `mk-meter` |
 | Seek bar | `mk-seek` (a seek bar on a range input; `mk-input` while it moves, `mk-change` when let go) |
 | Link card | `mk-link-card` |
 | Feed list | `mk-feed` with `mk-feed-item` (`slot="empty"` is shown while there are no items) |
-| Nav | `mk-nav` (wraps links; `variant="plain"` drops the frame inside a header or drawer) |
+| Nav | `mk-nav` (wraps links; `variant="pill"` fills the current link with the accent; `frame="none"` drops the frame inside a header or drawer) |
 | App bar | `mk-app-bar` (site header: `slot="brand"`, the default slot for the nav, `slot="actions"`, `slot="menu"`; narrower than `collapse` it hides the nav and shows the menu button; `sticky`) |
 | Table of contents | `mk-toc` (wraps links to headings; the link of the heading being read gets `aria-current="location"`; `data-level="3"` indents) |
 | Menu button | `mk-menu-button` (three-line icon; `expanded` turns it into an ×) |

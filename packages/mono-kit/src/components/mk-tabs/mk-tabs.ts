@@ -16,6 +16,8 @@ export type MkTabsEvents = {
 
 /**
  * Tabs to switch between views. variant="pill" fills the selected tab with the accent.
+ * frame="none" drops the frame (background, border and padding), for tabs that sit inside
+ * another surface, so no card is nested in it.
  * <mk-tabs label="Views"><mk-tab selected>One</mk-tab><mk-tab>Two</mk-tab></mk-tabs>
  * Clicking a tab selects it and fires `mk-change` with { index, tab }. Only the selected tab
  * is in the Tab order; ArrowLeft / ArrowRight, Home and End move to and select another tab.
@@ -25,7 +27,11 @@ export class MkTabs extends LitElement {
   static events = ["mk-change"] as const;
   declare static readonly eventTypes: MkTabsEvents;
 
-  static properties = { variant: { reflect: true }, label: {} };
+  static properties = {
+    variant: { reflect: true },
+    frame: { reflect: true },
+    label: {},
+  };
   static styles = [
     base,
     css`
@@ -37,6 +43,12 @@ export class MkTabs extends LitElement {
         border: 1px solid var(--line);
         border-radius: var(--radius-md);
       }
+      :host([frame='none']) div {
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+      }
       :host([variant='pill']) {
         --tab-on-bg: var(--accent);
         --tab-on-fg: var(--on-accent);
@@ -46,11 +58,13 @@ export class MkTabs extends LitElement {
   ];
 
   declare variant: "line" | "pill";
+  declare frame: "boxed" | "none";
   declare label?: string;
 
   constructor() {
     super();
     this.variant = "line";
+    this.frame = "boxed";
   }
 
   // Internal (called by mk-tab): recomputes which tab is in the Tab order after a change from outside.
