@@ -170,7 +170,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 ビルドのあるプロジェクトは、リリースの URL を依存に書く。
 
 ```json
-"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.4.0/mono-kit-0.4.0.tgz"
+"mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz"
 ```
 
 `react`（17、18、19）と `hono`（5）は省略できる peer dependency なので、使うラッパーのほうを入れる。Lit と `@lit/react` はパッケージに同梱している。
