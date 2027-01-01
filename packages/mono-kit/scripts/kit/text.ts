@@ -21,7 +21,7 @@ export const rules = [
   "見た目の調整は CSS 変数（トークン）の上書きと、部品が公開している ::part() だけで行う",
   "部品のイベントは mk-<起きたこと> の名前で、親へ伝わり Shadow DOM の外にも出る。中身は event.detail",
   "データの取得・送信・検証・並べ替え・絞り込み・状態管理・通知を出す消す判断・テーマの保存はアプリ側の処理。部品は見た目と、部品の中で完結する動き（開閉・キーボード操作など）だけを持つ",
-  "部品はフォントを読み込まない。--font / --mono が指す書体（Noto Sans JP、JetBrains Mono）を使いたいときは使う側が読み込む。読み込まなければ system-ui と monospace になる",
+  "部品はフォントを読み込まない。--font / --mono が指す書体（Noto Sans JP、M PLUS 1 Code）を使いたいときは使う側が読み込む。読み込まなければ system-ui と monospace になる",
 ];
 
 export const prohibitions = [

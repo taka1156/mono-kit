@@ -13,7 +13,7 @@
 --space-1:2px;--space-2:4px;--space-3:8px;--space-4:12px;--space-5:16px;--space-6:24px;
 --radius-sm:8px;--radius-md:10px;--radius-full:999px;--radius:var(--radius-md);
 --text-xs:.75rem;--text-sm:.85rem;--text-md:1rem;--text-lg:1.4rem;
---font:'Noto Sans JP',system-ui,sans-serif;--mono:'JetBrains Mono','Noto Sans JP',monospace}
+--font:'Noto Sans JP',system-ui,sans-serif;--mono:'M PLUS 1 Code','Noto Sans JP',monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [data-accent=teal]{--ac-d:#4fd8d0;--ac-l:#0e7470}[data-accent=cyan]{--ac-d:#00d4ff;--ac-l:#006aa3}
 [data-accent=sky]{--ac-d:#79c0ff;--ac-l:#0969da}[data-accent=indigo]{--ac-d:#9aa8ff;--ac-l:#4a4fd0}
