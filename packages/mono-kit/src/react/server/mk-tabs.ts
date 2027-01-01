@@ -8,6 +8,7 @@ export const MkTabs: typeof BrowserMkTabs = serverComponent({
   tagName: "mk-tabs",
   attributes: {
     variant: "variant",
+    frame: "frame",
     label: "label",
   },
   events: ["onChange"],

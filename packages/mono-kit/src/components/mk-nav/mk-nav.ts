@@ -5,7 +5,8 @@ import { defineElement } from "../_shared/define";
 /**
  * Site navigation. Put the links inside; aria-current="page" marks the current page.
  * A link focused from the keyboard shows an accent outline.
- * variant="plain" drops the frame (background, border and padding), for a nav that sits inside
+ * variant="pill" fills the current page's link with the accent.
+ * frame="none" drops the frame (background, border and padding), for a nav that sits inside
  * another surface such as mk-app-bar or a drawer (mk-dialog), so no card is nested in it.
  * <mk-nav direction="vertical"><a href="/" aria-current="page">Home</a><a href="/about">About</a></mk-nav>
  */
@@ -13,6 +14,7 @@ export class MkNav extends LitElement {
   static properties = {
     direction: { reflect: true },
     variant: { reflect: true },
+    frame: { reflect: true },
   };
 
   static styles = [
@@ -31,13 +33,13 @@ export class MkNav extends LitElement {
         flex-direction: column;
         width: 200px;
       }
-      :host([variant='plain']) nav {
+      :host([frame='none']) nav {
         padding: 0;
         background: none;
         border: 0;
         border-radius: 0;
       }
-      :host([variant='plain'][direction='vertical']) nav {
+      :host([frame='none'][direction='vertical']) nav {
         width: auto;
       }
       ::slotted(a) {
@@ -64,16 +66,23 @@ export class MkNav extends LitElement {
         color: var(--accent);
         box-shadow: inset 0 -2px 0 var(--accent);
       }
+      :host([variant='pill']) ::slotted(a[aria-current='page']) {
+        background: var(--accent);
+        color: var(--on-accent);
+        box-shadow: none;
+      }
     `,
   ];
 
   declare direction: "row" | "vertical";
-  declare variant: "boxed" | "plain";
+  declare variant: "line" | "pill";
+  declare frame: "boxed" | "none";
 
   constructor() {
     super();
     this.direction = "row";
-    this.variant = "boxed";
+    this.variant = "line";
+    this.frame = "boxed";
   }
 
   render() {

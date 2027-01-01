@@ -101,6 +101,16 @@ export const cases: Array<Case> = [
     component: "tabs",
     params: { style: "line", count: "3", disabled: "on" },
   },
+  {
+    name: "tabs-frame-none",
+    component: "tabs",
+    params: { style: "line", count: "3", frame: "none" },
+  },
+  {
+    name: "tabs-pill-frame-none",
+    component: "tabs",
+    params: { style: "pill", count: "3", frame: "none" },
+  },
 
   {
     name: "meter-auto-normal",
@@ -172,14 +182,24 @@ export const cases: Array<Case> = [
   { name: "nav-row", component: "nav", params: { direction: "row" } },
   { name: "nav-vertical", component: "nav", params: { direction: "vertical" } },
   {
-    name: "nav-plain-row",
+    name: "nav-frame-none-row",
     component: "nav",
-    params: { direction: "row", variant: "plain" },
+    params: { direction: "row", frame: "none" },
   },
   {
-    name: "nav-plain-vertical",
+    name: "nav-frame-none-vertical",
     component: "nav",
-    params: { direction: "vertical", variant: "plain" },
+    params: { direction: "vertical", frame: "none" },
+  },
+  {
+    name: "nav-pill-row",
+    component: "nav",
+    params: { direction: "row", style: "pill" },
+  },
+  {
+    name: "nav-pill-vertical",
+    component: "nav",
+    params: { direction: "vertical", style: "pill" },
   },
   {
     name: "menubutton-closed",

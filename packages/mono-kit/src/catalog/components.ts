@@ -233,6 +233,7 @@ export const components: Array<ComponentMeta> = [
     notes: [
       "タブを押すか矢印キー・Home・End で選ぶと mk-change が出る（detail.index と detail.tab）。中身の出し分けは使う側が mk-change で行う",
       "variant は line（既定、選択中に下線）か pill（選択中をアクセントで塗る）",
+      "frame は boxed（既定、枠付き）か none（枠なし）。ほかの面の上に置くときは none にして、枠の中に枠を重ねない",
       "label はタブの並びの読み上げ用の名前",
     ],
   },
@@ -346,7 +347,8 @@ export const components: Array<ComponentMeta> = [
     notes: [
       "direction は row（既定、横並び）か vertical（縦並び、サイドバー）",
       "a 要素は使う側が light DOM に書く",
-      "variant は boxed（既定、枠付き）か plain（枠なし）。mk-app-bar やドロワー（mk-dialog）の中など、ほかの面の上に置くときは plain にして、枠の中に枠を重ねない",
+      "variant は line（既定、今のページに下線）か pill（今のページをアクセントで塗る）",
+      "frame は boxed（既定、枠付き）か none（枠なし）。mk-app-bar やドロワー（mk-dialog）の中など、ほかの面の上に置くときは none にして、枠の中に枠を重ねない",
     ],
   },
   {
@@ -369,7 +371,7 @@ export const components: Array<ComponentMeta> = [
     example: `<mk-menu-button id="menu-button" label="メニュー"></mk-menu-button>
 <mk-dialog id="menu" placement="start" size="sm" close-label="閉じる">
   <span slot="header">メニュー</span>
-  <mk-nav direction="vertical" variant="plain">
+  <mk-nav direction="vertical" frame="none">
     <a href="/" aria-current="page">ホーム</a>
     <a href="/settings">設定</a>
   </mk-nav>
@@ -385,7 +387,7 @@ export const components: Array<ComponentMeta> = [
       "開いている間は expanded を付ける。読み上げで開いていることが伝わり、アイコンが × になる。閉じたら外す",
       'label は読み上げ用の名前。既定値が英語の "Menu" なので、日本語の画面では付ける',
       'ドロワーはボタンのある側から出す。画面の右端にあるボタン（mk-app-bar の slot="menu" など）なら placement="end"、左端なら placement="start"',
-      'ドロワーの中の mk-nav は variant="plain" にして、ドロワーの面の中に枠を重ねない',
+      'ドロワーの中の mk-nav は frame="none" にして、ドロワーの面の中に枠を重ねない',
     ],
   },
   {
@@ -407,7 +409,7 @@ export const components: Array<ComponentMeta> = [
     ],
     example: `<mk-app-bar sticky collapse="720">
   <a slot="brand" href="https://example.com/">サンプルのサイト</a>
-  <mk-nav variant="plain">
+  <mk-nav frame="none">
     <a href="https://example.com/" aria-current="page">ホーム</a>
     <a href="https://example.com/about">概要</a>
   </mk-nav>
@@ -415,7 +417,7 @@ export const components: Array<ComponentMeta> = [
   <mk-menu-button slot="menu" id="menu-button" label="メニュー"></mk-menu-button>
 </mk-app-bar>`,
     notes: [
-      'slot="brand" にサイト名やロゴ（a 要素など）、既定の slot に mk-nav（variant="plain" にして、ヘッダーの中に枠を重ねない）、slot="actions" に mk-theme-toggle などの操作、slot="menu" に mk-menu-button を入れる',
+      'slot="brand" にサイト名やロゴ（a 要素など）、既定の slot に mk-nav（frame="none" にして、ヘッダーの中に枠を重ねない）、slot="actions" に mk-theme-toggle などの操作、slot="menu" に mk-menu-button を入れる',
       'ヘッダーの幅が collapse（px、既定 720）より狭いと、既定の slot（ナビ）を隠して slot="menu" を出す。メニューのボタンは右端に出るので、ドロワーは右から（mk-dialog の placement="end"）開く。開くのは使う側',
       "sticky を付けると画面の上に貼り付く。中身の左右の余白は ::part(bar) で変えられる",
     ],

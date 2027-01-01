@@ -6,6 +6,7 @@ export const MkNav: typeof BrowserMkNav = serverComponent({
   attributes: {
     direction: "direction",
     variant: "variant",
+    frame: "frame",
   },
   events: [],
   displayName: "MkNav",

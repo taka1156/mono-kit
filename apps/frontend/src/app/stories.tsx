@@ -423,14 +423,18 @@ export const stories: Array<Story> = [
   {
     id: "tabs",
     name: "Tabs",
-    desc: "切り替えタブ。矢印キーと Home / End で移動して選ぶ。無効のタブは飛ばす。",
+    desc: '切り替えタブ。矢印キーと Home / End で移動して選ぶ。無効のタブは飛ばす。ほかの面の上では frame="none" で枠を外す。',
     c: [
       ["style", "seg", ["line", "pill"]],
+      ["frame", "seg", ["boxed", "none"]],
       ["count", "seg", ["2", "3", "4"]],
       ["disabled", "seg", ["off", "on"]],
     ],
     r: (p) => (
-      <MkTabs variant={oneOf(p.style, ["line", "pill"])}>
+      <MkTabs
+        variant={oneOf(p.style, ["line", "pill"])}
+        frame={when(p.frame === "none", "none")}
+      >
         {["GitHub", "Cloudflare", "PR", "設定"]
           .slice(0, +p.count)
           .map((t, i, a) => (
@@ -582,16 +586,18 @@ export const stories: Array<Story> = [
   {
     id: "nav",
     name: "Nav",
-    desc: 'サイト内ナビ。今いるページだけアクセント。mk-app-bar やドロワーの中では variant="plain" で枠を外す。',
+    desc: 'サイト内ナビ。今いるページだけアクセント。mk-app-bar やドロワーの中では frame="none" で枠を外す。',
     c: [
       ["direction", "seg", ["row", "vertical"]],
-      ["variant", "seg", ["boxed", "plain"]],
+      ["style", "seg", ["line", "pill"]],
+      ["frame", "seg", ["boxed", "none"]],
       ["current", "seg", ["一覧", "クイズ", "設定"]],
     ],
     r: (p) => (
       <MkNav
         direction={oneOf(p.direction, ["row", "vertical"])}
-        variant={when(p.variant === "plain", "plain")}
+        variant={when(p.style === "pill", "pill")}
+        frame={when(p.frame === "none", "none")}
       >
         {["一覧", "クイズ", "ロードマップ", "設定"].map((t) => (
           <a key={t} href="#" aria-current={when(t === p.current, "page")}>
@@ -629,7 +635,7 @@ export const stories: Array<Story> = [
         <a slot="brand" href="#">
           サンプルのサイト
         </a>
-        <MkNav variant="plain">
+        <MkNav frame="none">
           {["ホーム", "記事", "概要"].map((t) => (
             <a key={t} href="#" aria-current={when(t === p.current, "page")}>
               {t}
