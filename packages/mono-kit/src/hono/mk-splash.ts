@@ -3,7 +3,7 @@ import type { MkSplashElement, MkSplashEvents } from "../entries/mk-splash";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkSplashProps = MkProps<MkSplashElement, "onClose"> & {
+type MkSplashProps = MkProps<MkSplashElement, "open" | "onClose"> & {
   open?: boolean;
   onClose?: (event: CustomEvent<MkSplashEvents["mk-close"]>) => void;
 };

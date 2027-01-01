@@ -3,7 +3,7 @@ import type { MkTagElement } from "../entries/mk-tag";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTagProps = MkProps<MkTagElement> & {
+type MkTagProps = MkProps<MkTagElement, "selected"> & {
   selected?: boolean;
 };
 

@@ -3,7 +3,10 @@ import type { MkLinkCardElement } from "../entries/mk-link-card";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkLinkCardProps = MkProps<MkLinkCardElement> & {
+type MkLinkCardProps = MkProps<
+  MkLinkCardElement,
+  "layout" | "href" | "cardType" | "ogpOrigin"
+> & {
   layout?: "row" | "vert" | "auto";
   href?: string;
   cardType?: string;

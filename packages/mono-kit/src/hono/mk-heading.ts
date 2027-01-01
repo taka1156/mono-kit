@@ -3,7 +3,7 @@ import type { MkHeadingElement } from "../entries/mk-heading";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkHeadingProps = MkProps<MkHeadingElement> & {
+type MkHeadingProps = MkProps<MkHeadingElement, "variant"> & {
   variant?: "plain" | "accent" | "bar" | "under";
 };
 

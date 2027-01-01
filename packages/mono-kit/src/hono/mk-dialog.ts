@@ -3,7 +3,10 @@ import type { MkDialogElement, MkDialogEvents } from "../entries/mk-dialog";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkDialogProps = MkProps<MkDialogElement, "onClose"> & {
+type MkDialogProps = MkProps<
+  MkDialogElement,
+  "open" | "size" | "placement" | "closeLabel" | "onClose"
+> & {
   open?: boolean;
   size?: "sm" | "md" | "lg";
   placement?: "center" | "start" | "end" | "bottom";

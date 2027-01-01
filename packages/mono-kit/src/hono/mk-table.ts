@@ -3,7 +3,7 @@ import type { MkTableElement } from "../entries/mk-table";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkTableProps = MkProps<MkTableElement> & {
+type MkTableProps = MkProps<MkTableElement, "variant"> & {
   variant?: "plain" | "striped";
 };
 

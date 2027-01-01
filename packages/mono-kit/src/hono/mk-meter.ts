@@ -3,7 +3,10 @@ import type { MkMeterElement } from "../entries/mk-meter";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkMeterProps = MkProps<MkMeterElement> & {
+type MkMeterProps = MkProps<
+  MkMeterElement,
+  "value" | "max" | "unit" | "tone"
+> & {
   value?: number | `${number}`;
   max?: number | `${number}`;
   unit?: string;

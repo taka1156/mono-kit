@@ -5,7 +5,7 @@ import type { MkProps } from "./_props";
 
 type MkFeedProps = MkProps<MkFeedElement>;
 
-type MkFeedItemProps = MkProps<MkFeedItemElement> & {
+type MkFeedItemProps = MkProps<MkFeedItemElement, "href"> & {
   href?: string;
 };
 

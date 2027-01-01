@@ -3,7 +3,7 @@ import type { MkCalloutElement } from "../entries/mk-callout";
 import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
-type MkCalloutProps = MkProps<MkCalloutElement> & {
+type MkCalloutProps = MkProps<MkCalloutElement, "kind"> & {
   kind?: "point" | "info" | "warn" | "danger";
 };
 
