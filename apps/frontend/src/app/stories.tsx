@@ -105,7 +105,7 @@ const WIDE_IMG =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><rect width='1200' height='630' fill='%23888' fill-opacity='.25'/><circle cx='600' cy='315' r='120' fill='%23888'/></svg>";
 const SQUARE_IMG =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23888' fill-opacity='.25'/><circle cx='200' cy='200' r='90' fill='%23888'/></svg>";
-// Link card に OGP 取得 API（apps/backend の GET /api/ogp）を読ませる例。ogp-origin にサーバーの
+// Link card に OGP 取得 API（mono-kit/ogp の createOgpHandler が答える GET /api/ogp）を読ませる例。ogp-origin にサーバーの
 // オリジンだけを渡すと、部品が /api/ogp を足して読み、中身を入れる
 const OGP_ORIGIN_EXAMPLE = `<!-- ogp-origin は Worker を置いたサーバーのオリジン。読んでいる間は骨組み、読めなければ中に書いた URL のカード -->
 <mk-link-card href="https://example.com/article" layout="auto" ogp-origin="https://example.com">
