@@ -12,9 +12,9 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 
 | フォルダ | パッケージ | 中身 |
 | --- | --- | --- |
-| `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、配布物のビルド（`scripts/`）。Lit と `@lit/react` は同梱し、`react` と `hono` は省略できる peer dependency |
+| `packages/mono-kit/` | `mono-kit` | 部品、`src/tokens.css`、文書のメタデータ（`src/catalog/`）、OGP 取得 API のハンドラー（`src/ogp/`、`mono-kit/ogp`）、配布物のビルド（`scripts/`）。Lit、`@lit/react`、cheerio は同梱し、`react` と `hono` は省略できる peer dependency |
 | `apps/frontend/` | `@mono-kit/frontend` | ページ（Vite、`hono/jsx/dom`）：カタログ（marked、marked-alert、Shiki を使う）と OGP 取得 API のサンプルページ、Playwright のテスト |
-| `apps/backend/` | `@mono-kit/backend` | Cloudflare Worker（Hono、OGP 取得 API `/api/ogp`）と、カタログと配布物をまとめるサイトのビルド |
+| `apps/backend/` | `@mono-kit/backend` | Cloudflare Worker（Hono、`mono-kit/ogp` を使う OGP 取得 API `/api/ogp`）と、カタログと配布物をまとめるサイトのビルド |
 
 カタログは `mono-kit` パッケージのソースから部品をバンドルします（`import 'mono-kit'`、`mono-kit/tokens.css`）。サイトのビルドは `_headers` にパッケージの文書ツール（`mono-kit/kit/*`）を使います。
 
@@ -26,7 +26,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | `vp check` | 整形・lint・型のチェック（`vp check --fix` で直す） |
 | `vp run lint:css` | 部品のスタイルとカタログの HTML・CSS に Stylelint |
 | `vp run test:visual` | Playwright のテスト（[見た目の差分テスト](#見た目の差分テスト)） |
-| `vp run test`、`vp run dev:backend` | `/api/ogp` のテストと wrangler dev（`vp run build` のあと） |
+| `vp run test`、`vp run dev:backend` | テスト（OGP 取得 API と Worker のルートを含む）と wrangler dev（`vp run build` のあと） |
 
 ## 方針
 
@@ -165,7 +165,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 
 ### パッケージ（GitHub Release）
 
-タグ `vX.Y.Z` を push すると（git からでも、GitHub で新しいタグのリリースを公開してもよい）`.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する（リリースがまだなければ作る）。パッケージの中身は `/cp/` のファイル（`components.js`、`mk-*.js`、`chunks/`、`tokens.css`、文書）に、React と Hono のラッパー（`react/`、`hono/` と、それらだけが import するチャンク）、`oxlint.js`、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、同じく vp pack が出す部品別の入口と React・Hono のラッパーの宣言（`mk-*.d.ts`、`react/`、`hono/`）。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
+タグ `vX.Y.Z` を push すると（git からでも、GitHub で新しいタグのリリースを公開してもよい）`.github/workflows/release.yml` が動く。タグが `packages/mono-kit/package.json` の `version` と違えば失敗し、同じなら `packages/mono-kit` をビルドして、詰めた `mono-kit-X.Y.Z.tgz` をリリースに添付する（リリースがまだなければ作る）。パッケージの中身は `/cp/` のファイル（`components.js`、`mk-*.js`、`chunks/`、`tokens.css`、文書）に、React と Hono のラッパー（`react/`、`hono/` と、それらだけが import するチャンク）、`oxlint.js`、`ogp.js`（OGP 取得 API。`/cp/` では出さない）、`dist-types/` の型の宣言を足したもの。型の宣言は、vp pack が出す `components.d.ts`（`src/components/index.ts` が export する部品のクラスと、部品のファイルごとに宣言した `HTMLElementTagNameMap`。登録したタグに宣言がないとビルドが失敗する）と、同じく vp pack が出す部品別の入口、React・Hono のラッパー、OGP 取得 API の宣言（`mk-*.d.ts`、`react/`、`hono/`、`ogp.d.ts`）。`publishConfig.exports` がそれらを指し、workspace の中では今まで通りソースを使う。
 
 ビルドのあるプロジェクトは、リリースの URL を依存に書く。
 
@@ -173,9 +173,9 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz"
 ```
 
-`react`（17、18、19）と `hono`（5）は省略できる peer dependency なので、使うラッパーのほうを入れる。Lit と `@lit/react` はパッケージに同梱している。
+`react`（17、18、19）と `hono`（5）は省略できる peer dependency なので、使うラッパーのほうを入れる。Lit と `@lit/react` はパッケージに同梱し、cheerio は `mono-kit/ogp` にだけ同梱している。
 
-パッケージの入口は 8 種類。`mono-kit`、`mono-kit/hono`、`mono-kit/react` が全部の部品で、どれにも `/mk-<部品>`（`src/components/` の部品のフォルダ名。`mk-tabs` など）を付けると 1 つの部品になる。`mk-tabs` と一緒の `mk-tab`、`mk-dropdown` と一緒の `mk-menu-item` のように、ほかの部品と一緒に定義したタグには自分の入口がなく、その部品の入口に入っている。
+パッケージの入口は 9 種類。`mono-kit`、`mono-kit/hono`、`mono-kit/react` が全部の部品で、どれにも `/mk-<部品>`（`src/components/` の部品のフォルダ名。`mk-tabs` など）を付けると 1 つの部品になる。`mk-tabs` と一緒の `mk-tab`、`mk-dropdown` と一緒の `mk-menu-item` のように、ほかの部品と一緒に定義したタグには自分の入口がなく、その部品の入口に入っている。
 
 | 入口 | 中身 |
 | --- | --- |
@@ -187,6 +187,7 @@ marked は HTML を無害化しないので、信用できない Markdown は DO
 | `mono-kit/react` | React のラッパー全部 |
 | `mono-kit/react/mk-*` | 1 つの部品の React のラッパー（`mono-kit/react/mk-tabs`） |
 | `mono-kit/oxlint` | oxlint のプラグイン |
+| `mono-kit/ogp` | `mk-link-card` が `ogp-origin` で読む OGP 取得 API のハンドラー（サーバー用） |
 
 #### 全部の部品
 
@@ -249,11 +250,31 @@ lint: {
 },
 ```
 
+#### OGP 取得 API（サーバー）
+
+`ogp-origin` を付けた `mk-link-card` は `<オリジン>/api/ogp?url=<href>` を読む。`mono-kit/ogp` はその API を `Request` から `Response` を返すハンドラー（Fetch API の形）として持つので、Worker でも、Hono などのフレームワークのルートでも答えられる。答え方はこのリポジトリの Worker の `/api/ogp` と同じ（[Worker と OGP 取得 API](#worker-と-ogp-取得-api) を参照）。
+
+```ts
+import { Hono } from "hono";
+import { createOgpHandler } from "mono-kit/ogp";
+
+const ogp = createOgpHandler({ allowedOrigins: "https://example.com" });
+const app = new Hono();
+app.on(["GET", "OPTIONS"], "/api/ogp", (c) => ogp(c.req.raw));
+```
+
+| オプション | 意味 |
+| --- | --- |
+| `allowedOrigins` | 結果をブラウザーから読めるページのオリジン（カンマ区切り）。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書ける。未設定なら `Access-Control-Allow-Origin` を付けない（同じオリジンのページは読める） |
+| `assets` | リクエストと同じホストのページを読む先の `{ fetch(request) }`（Workers Assets の `ASSETS` バインディングなど）。未設定なら同じホストの URL は断る |
+
+GET と HEAD には値を、OPTIONS には CORS のプリフライト（204、`Access-Control-Allow-Methods: GET,OPTIONS`）を、ほかのメソッドには 405（`Allow: GET, HEAD, OPTIONS`）を返す。HTML を読む cheerio は `mono-kit/ogp` にだけ同梱し、ほかの入口には入らない。
+
 素の HTML のページは今まで通り `/cp/` を読み込む。
 
 ### Worker と OGP 取得 API
 
-`apps/backend/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/backend/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/backend/src/` の Hono アプリは `/api/*` だけに答えます。
+`apps/backend/dist-site/` は 1 つの Cloudflare Worker で出します（`apps/backend/wrangler.jsonc`）。`/cp/` を含む静的ファイルは Workers Assets が `_headers` のヘッダー付きで返し、`apps/backend/src/` の Hono アプリは `/api/*` だけに答えます。`/api/ogp` の GET と OPTIONS は `OGP_ALLOWED_ORIGINS` と `ASSETS` を渡した `mono-kit/ogp` の `createOgpHandler` に、ほかは静的ファイルに回します。
 
 `/ogp` のサンプルページ（`apps/frontend/src/ogp.html` と `src/ogp/`。カタログとは別のページで、カタログと同じく `hono/jsx/dom` の JSX で書き、同じ Vite の設定が 2 つめの入口としてビルドします。パスはファイル名で決まります。`.claude/skills/mono-kit-page` を参照）は、同じサイトの API を呼んで結果を `mk-link-card` で表示します。
 
@@ -270,7 +291,7 @@ lint: {
 
 ほかのオリジンのブラウザーが結果を読めるのは、Worker の変数 `OGP_ALLOWED_ORIGINS`（カンマ区切り）に載ったオリジンだけです。完全一致（`https://example.com`）、サブドメインのワイルドカード（`https://*.example.com`。`example.com` 自体は含まない）、`*` が書けます。未設定なら同じオリジンのページだけが読めます。変数は Cloudflare のダッシュボードで Worker に設定し、`wrangler.jsonc` の `keep_vars` でデプロイ後も残します。CORS が制限するのはブラウザーだけで、サーバーからは上の制限の範囲で誰でも呼べます。
 
-デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `vp run build` のあと `vp run dev:backend`（wrangler dev）で同じサイトを出せ、`vp run test` で `fetch` を差し替えて `/api/ogp` を確かめます。`kit.yml` が pull request のたびにそのテストと `wrangler deploy --dry-run` を回します。
+デプロイは Cloudflare の Workers Builds（Git 連携）で、ルートディレクトリは `apps/backend`、ビルドコマンドは `pnpm build`、デプロイコマンドは `npx wrangler deploy` です。アカウントは Cloudflare 側から渡り、リポジトリには持ちません。手元では `vp run build` のあと `vp run dev:backend`（wrangler dev）で同じサイトを出せ、`vp run test` で `fetch` を差し替えて OGP 取得 API を確かめます。`kit.yml` が pull request のたびにそのテストと `wrangler deploy --dry-run` を回します。
 
 ## URL で部品を開く
 

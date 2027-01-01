@@ -12,9 +12,9 @@ A pnpm workspace (`pnpm-workspace.yaml`; the pnpm version is pinned in `packageM
 
 | Folder | Package | Contents |
 | --- | --- | --- |
-| `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) and the distribution build (`scripts/`). Lit and `@lit/react` are bundled; `react` and `hono` are optional peer dependencies |
+| `packages/mono-kit/` | `mono-kit` | The components, `src/tokens.css`, the docs metadata (`src/catalog/`) the OGP API handler (`src/ogp/`, `mono-kit/ogp`) and the distribution build (`scripts/`). Lit, `@lit/react` and cheerio are bundled; `react` and `hono` are optional peer dependencies |
 | `apps/frontend/` | `@mono-kit/frontend` | The pages (Vite, `hono/jsx/dom`): the catalog (with marked, marked-alert, Shiki) and the OGP API sample page, and the Playwright tests |
-| `apps/backend/` | `@mono-kit/backend` | The Cloudflare Worker (Hono, the OGP API `/api/ogp`) and the site build that puts the catalog and the distribution together |
+| `apps/backend/` | `@mono-kit/backend` | The Cloudflare Worker (Hono, the OGP API `/api/ogp` from `mono-kit/ogp`) and the site build that puts the catalog and the distribution together |
 
 The catalog bundles the components from the `mono-kit` package's sources (`import 'mono-kit'`, `mono-kit/tokens.css`). The site build uses the package's docs tools (`mono-kit/kit/*`) for `_headers`.
 
@@ -26,7 +26,7 @@ The catalog bundles the components from the `mono-kit` package's sources (`impor
 | `vp check` | Formatting, lint and type checks (`vp check --fix` fixes what it can) |
 | `vp run lint:css` | Stylelint on the component styles and the catalog's HTML and CSS |
 | `vp run test:visual` | Playwright tests (see [Visual snapshot tests](#visual-snapshot-tests)) |
-| `vp run test`, `vp run dev:backend` | Tests of `/api/ogp`, and wrangler dev (after `vp run build`) |
+| `vp run test`, `vp run dev:backend` | Tests (the OGP API and the Worker's routes included), and wrangler dev (after `vp run build`) |
 
 ## Principles
 
@@ -165,7 +165,7 @@ The docs are in Japanese. Attributes, properties, events, slots and parts are re
 
 ### Package (GitHub Release)
 
-Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the files of `/cp/` (`components.js`, `mk-*.js`, `chunks/`, `tokens.css` and the docs), the React and Hono wrappers (`react/`, `hono/` and the chunks only they import), `oxlint.js` and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and those of the per-component entries and the React and Hono wrappers (`mk-*.d.ts`, `react/`, `hono/`), also from vp pack; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
+Pushing a tag `vX.Y.Z` (with git, or by publishing a release with a new tag on GitHub) runs `.github/workflows/release.yml`: it fails unless the tag matches `version` in `packages/mono-kit/package.json`, builds `packages/mono-kit` and attaches the packed `mono-kit-X.Y.Z.tgz` to the release, creating it when it does not exist yet. The package holds the files of `/cp/` (`components.js`, `mk-*.js`, `chunks/`, `tokens.css` and the docs), the React and Hono wrappers (`react/`, `hono/` and the chunks only they import), `oxlint.js`, `ogp.js` (the OGP API, not served at `/cp/`) and the type declarations in `dist-types/`: `components.d.ts`, emitted by vp pack (the component classes exported from `src/components/index.ts` and the `HTMLElementTagNameMap` entry each component file declares; the build fails when a registered tag has no entry), and those of the per-component entries, the React and Hono wrappers and the OGP API (`mk-*.d.ts`, `react/`, `hono/`, `ogp.d.ts`), also from vp pack; its `publishConfig.exports` point at them, while the workspace keeps using the sources.
 
 A project with a build puts the release URL in its dependencies:
 
@@ -173,9 +173,9 @@ A project with a build puts the release URL in its dependencies:
 "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz"
 ```
 
-`react` (17, 18 or 19) and `hono` (5) are optional peer dependencies: install the one whose wrappers you use. Lit and `@lit/react` are bundled in the package.
+`react` (17, 18 or 19) and `hono` (5) are optional peer dependencies: install the one whose wrappers you use. Lit and `@lit/react` are bundled in the package, and cheerio in `mono-kit/ogp` only.
 
-The package has 8 entries. `mono-kit`, `mono-kit/hono` and `mono-kit/react` hold every component; add `/mk-<component>` (the component's folder name in `src/components/`, such as `mk-tabs`) to any of them for one component. A tag defined with another component, such as `mk-tab` with `mk-tabs` or `mk-menu-item` with `mk-dropdown`, has no entry of its own and comes with that component's.
+The package has 9 entries. `mono-kit`, `mono-kit/hono` and `mono-kit/react` hold every component; add `/mk-<component>` (the component's folder name in `src/components/`, such as `mk-tabs`) to any of them for one component. A tag defined with another component, such as `mk-tab` with `mk-tabs` or `mk-menu-item` with `mk-dropdown`, has no entry of its own and comes with that component's.
 
 | Entry | Contents |
 | --- | --- |
@@ -187,6 +187,7 @@ The package has 8 entries. `mono-kit`, `mono-kit/hono` and `mono-kit/react` hold
 | `mono-kit/react` | Every React wrapper |
 | `mono-kit/react/mk-*` | One component's React wrappers (`mono-kit/react/mk-tabs`) |
 | `mono-kit/oxlint` | The oxlint plugin |
+| `mono-kit/ogp` | The OGP API handler that `mk-link-card` reads with `ogp-origin` (servers only) |
 
 #### Every component
 
@@ -249,11 +250,31 @@ lint: {
 },
 ```
 
+#### OGP API (servers)
+
+`mk-link-card` with `ogp-origin` reads `<origin>/api/ogp?url=<href>`. `mono-kit/ogp` has that API as a handler from a `Request` to a `Response` (the Fetch API), for any server that can answer with one: a Worker, or a route of Hono or another framework. It answers as the `/api/ogp` of this repository's Worker does (see [Worker and OGP API](#worker-and-ogp-api)).
+
+```ts
+import { Hono } from "hono";
+import { createOgpHandler } from "mono-kit/ogp";
+
+const ogp = createOgpHandler({ allowedOrigins: "https://example.com" });
+const app = new Hono();
+app.on(["GET", "OPTIONS"], "/api/ogp", (c) => ogp(c.req.raw));
+```
+
+| Option | Meaning |
+| --- | --- |
+| `allowedOrigins` | Origins whose browser pages may read the answers, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset: no `Access-Control-Allow-Origin` (same-origin pages still work) |
+| `assets` | `{ fetch(request) }` to read the pages of the request's own host from (such as the `ASSETS` binding of Workers Assets). Unset: URLs on the own host are refused |
+
+The handler answers GET and HEAD with the values, OPTIONS with a CORS preflight (204, `Access-Control-Allow-Methods: GET,OPTIONS`), and other methods with 405 (`Allow: GET, HEAD, OPTIONS`). cheerio, which reads the HTML, is bundled in `mono-kit/ogp` and in no other entry.
+
 Plain HTML pages keep loading `/cp/`.
 
 ### Worker and OGP API
 
-One Cloudflare Worker serves `apps/backend/dist-site/` (`apps/backend/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/backend/src/` answers only `/api/*`.
+One Cloudflare Worker serves `apps/backend/dist-site/` (`apps/backend/wrangler.jsonc`): static files, `/cp/` included, come from Workers Assets with the headers in `_headers`, and the Hono app in `apps/backend/src/` answers only `/api/*`: GET and OPTIONS of `/api/ogp` go to `createOgpHandler` of `mono-kit/ogp` with `OGP_ALLOWED_ORIGINS` and `ASSETS`, everything else to the assets.
 
 The sample page at `/ogp` (`apps/frontend/src/ogp.html` and `src/ogp/`, separate from the catalog; written in JSX with `hono/jsx/dom` like the catalog and built by the same Vite config as a second entry, its file name setting its path; see `.claude/skills/mono-kit-page`) calls the API on the same site and shows each answer with `mk-link-card`.
 
@@ -270,7 +291,7 @@ Errors are sent with `Cache-Control: no-store`. Workers Caching (`cache.enabled`
 
 Browsers on other origins can read the response only when their origin is listed in the `OGP_ALLOWED_ORIGINS` variable of the Worker, comma-separated: exact origins (`https://example.com`), subdomain wildcards (`https://*.example.com`, not matching `example.com` itself) or `*`. Unset, only same-origin pages can read it. Set it on the Worker in the Cloudflare dashboard; `keep_vars` in `wrangler.jsonc` keeps it across deploys. CORS only limits browsers: anyone can still call the API from a server, within the limits above.
 
-Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `vp run build` and then `vp run dev:backend` (wrangler dev) serve the same site, and `vp run test` tests `/api/ogp` with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every pull request.
+Deploys run on Cloudflare Workers Builds (Git integration) with `apps/backend` as the root directory, `pnpm build` as the build command and `npx wrangler deploy` as the deploy command; the account comes from Cloudflare, not from the repository. Locally, `vp run build` and then `vp run dev:backend` (wrangler dev) serve the same site, and `vp run test` tests the OGP API with a stubbed `fetch`. `kit.yml` runs that test and `wrangler deploy --dry-run` on every pull request.
 
 ## Opening a component by URL
 
