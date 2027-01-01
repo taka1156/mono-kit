@@ -173,9 +173,14 @@ function own(block: ClassBlock): Own {
     return { name: m[1], opts: m[2] };
   });
   const declared = Object.fromEntries(
-    [...t.matchAll(/declare (\w+)\??: ([^;]+);/g)].map((d) => [
+    [...t.matchAll(/declare (\w+)\??:\s+([^;]+);/g)].map((d) => [
       d[1],
-      singleQuoted(d[2].trim()),
+      singleQuoted(
+        d[2]
+          .trim()
+          .replace(/^\|\s*/, "")
+          .replaceAll(/\s+/g, " "),
+      ),
     ]),
   );
   const evBlock = staticBlock(t, "events");

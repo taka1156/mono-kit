@@ -105,7 +105,7 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force a mode; lea
 | Table | `mk-table` (wraps a table element; `aria-sort` on a `th` draws the sort arrow, `data-num` right-aligns numbers, `data-actions` on the last cell lines up row buttons at the right) |
 | Field | `mk-field` (lays out a label, a control, a hint and an error; `required` draws the required mark) |
 | Dialog | `mk-dialog` (a modal on a native `<dialog>`; `placement` start / end / bottom for a drawer or a sheet) |
-| Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / top / left / right) |
+| Popover | `mk-popover` (a native popover next to a trigger in `slot="trigger"`; `placement` bottom / bottom-end / top / left / right) |
 | Dropdown menu | `mk-dropdown` with `mk-menu-item` (`<hr>` between groups) |
 | Toast | `mk-toast` in `mk-toast-region` (the region is the fixed, read-out stack; the consumer adds and removes toasts) |
 | Accordion | `mk-accordion` (wraps native `details` elements; a shared `name` keeps one open) |

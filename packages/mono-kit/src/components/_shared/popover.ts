@@ -14,8 +14,10 @@ export type MkPopoverEvents = {
 
 // Shared by mk-popover and mk-dropdown. A trigger written by the consumer (slot="trigger")
 // opens a native popover (popover="auto": Esc and a click outside close it) placed next to
-// the trigger with CSS anchor positioning. placement: bottom (default), top, left or right.
-// Where anchor positioning is not supported, the popover opens just below the trigger.
+// the trigger with CSS anchor positioning. placement: bottom (default), bottom-end (below,
+// aligned to the trigger's right edge), top, left or right. Where anchor positioning is not
+// supported, the popover opens just below the trigger (aligned to its right edge for
+// bottom-end).
 // Collisions with the viewport edge are not handled.
 export abstract class MkPopoverBase extends LitElement {
   // Widened so a subclass can add its own (mk-dropdown adds mk-select).
@@ -50,6 +52,9 @@ export abstract class MkPopoverBase extends LitElement {
           position-area: bottom span-right;
           margin-top: var(--space-2);
         }
+        :host([placement='bottom-end']) .pop {
+          position-area: bottom span-left;
+        }
         :host([placement='top']) .pop {
           position-area: top span-right;
           margin: 0 0 var(--space-2);
@@ -67,7 +72,7 @@ export abstract class MkPopoverBase extends LitElement {
   ];
 
   declare open: boolean;
-  declare placement: "bottom" | "top" | "left" | "right";
+  declare placement: "bottom" | "bottom-end" | "top" | "left" | "right";
   protected trigger: HTMLElement | null = null;
   private name = `--mk-anchor-${++count}`;
   private downOpen = false;
@@ -130,7 +135,10 @@ export abstract class MkPopoverBase extends LitElement {
         ?.getBoundingClientRect();
       if (r) {
         pop.style.top = `${r.bottom + 4}px`;
-        pop.style.left = `${r.left}px`;
+        pop.style.left =
+          this.placement === "bottom-end"
+            ? `${r.right - pop.getBoundingClientRect().width}px`
+            : `${r.left}px`;
       }
     }
   }

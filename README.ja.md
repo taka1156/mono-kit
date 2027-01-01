@@ -105,7 +105,7 @@ pnpm のワークスペースです（`pnpm-workspace.yaml`。pnpm の版は `pa
 | Table | `mk-table`（table 要素を包む。`th` の `aria-sort` で並び順の矢印、`data-num` で数値を右寄せ、最後のセルの `data-actions` で行の操作ボタンを右端に並べる） |
 | Field | `mk-field`（ラベル・入力欄・補足・エラーを並べる。`required` で必須の印） |
 | Dialog | `mk-dialog`（ネイティブの `<dialog>` を使うモーダル。`placement` の start / end / bottom でドロワーやシート） |
-| Popover | `mk-popover`（`slot="trigger"` のボタンの横に出すネイティブの popover。`placement` は bottom / top / left / right） |
+| Popover | `mk-popover`（`slot="trigger"` のボタンの横に出すネイティブの popover。`placement` は bottom / bottom-end / top / left / right） |
 | Dropdown menu | `mk-dropdown` と `mk-menu-item`（区切りは `<hr>`） |
 | Toast | `mk-toast-region` の中の `mk-toast`（region は画面に固定した読み上げ用の置き場所。通知を足し引きするのは使う側） |
 | Accordion | `mk-accordion`（ネイティブの `details` を包む。同じ `name` で 1 つだけ開く） |

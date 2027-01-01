@@ -941,11 +941,17 @@ export const stories: Array<Story> = [
     desc: "ボタンの横に出す小さな枠。もう一度押すか、Esc か外側のクリックで閉じる。位置は上下左右から選び、画面の端での位置の調整はしない。",
     c: [
       ["open", "seg", ["off", "on"]],
-      ["placement", "seg", ["bottom", "top", "left", "right"]],
+      ["placement", "seg", ["bottom", "bottom-end", "top", "left", "right"]],
     ],
     r: (p) => (
       <MkPopover
-        placement={oneOf(p.placement, ["bottom", "top", "left", "right"])}
+        placement={oneOf(p.placement, [
+          "bottom",
+          "bottom-end",
+          "top",
+          "left",
+          "right",
+        ])}
         open={p.open === "on"}
       >
         <MkButton slot="trigger" variant="secondary">
@@ -962,11 +968,17 @@ export const stories: Array<Story> = [
     desc: "ボタンから開くメニュー。矢印キーと Home / End で移動し、Enter かクリックで選ぶ。Esc・Tab・外側のクリックで閉じる。選んだ後の処理は使う側が持つ。",
     c: [
       ["open", "seg", ["off", "on"]],
-      ["placement", "seg", ["bottom", "top", "left", "right"]],
+      ["placement", "seg", ["bottom", "bottom-end", "top", "left", "right"]],
     ],
     r: (p) => (
       <MkDropdown
-        placement={oneOf(p.placement, ["bottom", "top", "left", "right"])}
+        placement={oneOf(p.placement, [
+          "bottom",
+          "bottom-end",
+          "top",
+          "left",
+          "right",
+        ])}
         open={p.open === "on"}
       >
         <MkButton slot="trigger" variant="secondary">
@@ -994,7 +1006,7 @@ export const stories: Array<Story> = [
       [
         "placement",
         "seg",
-        ["bottom-end", "bottom-start", "top-end", "top-start"],
+        ["bottom-end", "bottom-start", "bottom-center", "top-end", "top-start"],
       ],
       ["action", "seg", ["on", "off"]],
     ],
@@ -1003,6 +1015,7 @@ export const stories: Array<Story> = [
         placement={oneOf(p.placement, [
           "bottom-end",
           "bottom-start",
+          "bottom-center",
           "top-end",
           "top-start",
         ])}

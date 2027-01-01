@@ -8,7 +8,12 @@ import { domComponent } from "./_dom";
 import type { MkProps } from "./_props";
 
 type MkToastRegionProps = MkProps<MkToastRegionElement, "placement"> & {
-  placement?: "bottom-end" | "bottom-start" | "top-end" | "top-start";
+  placement?:
+    | "bottom-end"
+    | "bottom-start"
+    | "bottom-center"
+    | "top-end"
+    | "top-start";
 };
 
 type MkToastProps = MkProps<

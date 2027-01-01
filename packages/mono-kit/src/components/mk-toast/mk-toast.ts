@@ -8,7 +8,7 @@ import { closeIcon } from "../_shared/icons";
  * The place where toasts appear: a fixed stack in a corner of the viewport that screen readers
  * read out (aria-live="polite"). Put it on the page once, before any toast, and add or remove
  * mk-toast inside it. Which toasts to show, for how long and how many is the consumer's job.
- * placement: bottom-end (default), bottom-start, top-end or top-start.
+ * placement: bottom-end (default), bottom-start, bottom-center, top-end or top-start.
  * <mk-toast-region placement="bottom-end"><mk-toast tone="ok">…</mk-toast></mk-toast-region>
  */
 export class MkToastRegion extends LitElement {
@@ -31,6 +31,11 @@ export class MkToastRegion extends LitElement {
         inset: auto auto var(--space-6) var(--space-6);
         align-items: flex-start;
       }
+      :host([placement='bottom-center']) .region {
+        inset: auto 0 var(--space-6);
+        margin-inline: auto;
+        align-items: center;
+      }
       :host([placement='top-end']) .region {
         inset: var(--space-6) var(--space-6) auto auto;
       }
@@ -44,7 +49,12 @@ export class MkToastRegion extends LitElement {
     `,
   ];
 
-  declare placement: "bottom-end" | "bottom-start" | "top-end" | "top-start";
+  declare placement:
+    | "bottom-end"
+    | "bottom-start"
+    | "bottom-center"
+    | "top-end"
+    | "top-start";
 
   constructor() {
     super();
